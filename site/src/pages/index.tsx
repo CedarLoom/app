@@ -10,7 +10,7 @@ cd app
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run build`;
 
-const check = `cd my-project
+const check = `cd ../my-project
 node ../app/packages/cli/bin/cedarloom.js doctor`;
 
 const open = `node ../app/packages/app/bin/cedarloom-app.js`;
