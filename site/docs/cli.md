@@ -20,6 +20,18 @@
 | `runs show <run>`                            | Shows a run and its steps.                                                                    |
 | `undo <run>`                                 | Undoes a run, as a run of its own.                                                            |
 
+## Read-only views
+
+Three commands give scripts and integrations a project's state as JSON with `--json`. They change nothing and need no Orca: `gh` reads GitHub, and `git` the fetched default branch.
+
+| Command                        | What it does                                                                                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bots plan`                    | Lists the bots that `cedarloom.json` on `origin/HEAD` plans, each with the model and effort of the cl-workflow model map, and `present` where Orca has the bot. Without the file, none. |
+| `inbox [<owner/repo>...]`      | Lists the open `cl:needs-human` issues: a body with a `What:` line and lettered options as its options, any other body as text.                                                         |
+| `runs state [<owner/repo>...]` | Per repository: the ready issues in pick order, the open pull requests with checks and review, and whether the default branch is red.                                                   |
+
+Without `<owner/repo>`, `inbox` and `runs state` read the repository of the current folder. The documents' schemas are `BotsPlan`, `Inbox` and `RunsState` in [project-views.ts](https://github.com/CedarLoom/app/blob/main/packages/core/src/project-views.ts).
+
 ## Plans and undo
 
 A command that changes files shows its plan and stops. Add `--yes` to apply the plan as a run. `undo <run>` reverts a run in the same way: a plan first, a new run with `--yes`.
