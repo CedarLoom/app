@@ -320,6 +320,10 @@ msgid "cli.value-not-json"
 msgstr "{argument} must be JSON; write a text value in quotes, for example '\"opus\"'."
 
 #. js-lingui-explicit-id
+msgid "policy.invalid"
+msgstr "The cedarloom.json on the default branch of {repository} is not a policy CedarLoom can read."
+
+#. js-lingui-explicit-id
 msgid "process.failed"
 msgstr "{command} {status, select, null {did not start or was stopped by a signal} other {stopped with exit code {status}}}: {stderr}"
 

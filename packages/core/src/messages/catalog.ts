@@ -58,6 +58,7 @@ export const MESSAGE_IDS = [
   'plugin.too-old',
   'plugin.trust-bypassed',
   'plugin.untrusted',
+  'policy.invalid',
   'process.failed',
   'process.output-invalid',
   'project.git-unreadable',
@@ -145,6 +146,7 @@ export interface MessagePlaceholders {
   'plugin.too-old': 'root' | 'version';
   'plugin.trust-bypassed': 'root';
   'plugin.untrusted': 'id';
+  'policy.invalid': 'repository';
   'process.failed': 'command' | 'status' | 'stderr';
   'process.output-invalid': 'command';
   'project.git-unreadable': 'path';

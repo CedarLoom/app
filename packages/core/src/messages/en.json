@@ -235,6 +235,11 @@
       ["id"],
       " is not cl-workflow from the CedarLoom marketplace, so CedarLoom will not run its generator."
     ],
+    "policy.invalid": [
+      "The cedarloom.json on the default branch of ",
+      ["repository"],
+      " is not a policy CedarLoom can read."
+    ],
     "process.failed": [
       ["command"],
       " ",

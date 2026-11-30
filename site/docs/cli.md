@@ -30,6 +30,8 @@ Three commands give scripts and integrations a project's state as JSON with `--j
 | `inbox [<owner/repo>...]`      | Lists the open `cl:needs-human` issues: a body with a `What:` line and lettered options as its options, any other body as text.                                                         |
 | `runs state [<owner/repo>...]` | Per repository: the ready issues in pick order, the open pull requests with checks and review, and whether the default branch is red.                                                   |
 
+A ready issue is one the coordinator may pick: open, with the `startLabel` and every `issues.labels` entry of `cedarloom.json` on the default branch (without a `startLabel`, none is ready), without `cl:needs-human`, `cl:in-progress` or `cl:deferred`, named in no `Issue: <owner/repo>#<n>` line of an open owner question, without a merged or open pull request from a `<type>/<n>-<slug>` branch, and written by the repository owner, a `trustedAuthors` login or someone with write access.
+
 Without `<owner/repo>`, `inbox` and `runs state` read the repository of the current folder. The documents' schemas are `BotsPlan`, `Inbox` and `RunsState` in [project-views.ts](https://github.com/CedarLoom/app/blob/main/packages/core/src/project-views.ts).
 
 ## Plans and undo
