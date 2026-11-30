@@ -336,5 +336,9 @@ msgid "project.no-default-branch"
 msgstr "The project has no fetched default branch at origin/HEAD. Run git remote set-head origin --auto, then try again."
 
 #. js-lingui-explicit-id
+msgid "question.answer-invalid"
+msgstr "The newest owner answer on {repository}#{number} starts with \"Owner answer (\" but is not in the form \"Owner answer (date): option.\", so the issues it names cannot be read as held or released."
+
+#. js-lingui-explicit-id
 msgid "repository.invalid"
 msgstr "{repository} is not a repository name in the form owner/repo."

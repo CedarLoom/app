@@ -65,6 +65,7 @@ export const MESSAGE_IDS = [
   'project.no-default-branch',
   'project.not-found',
   'project.path-unresolvable',
+  'question.answer-invalid',
   'recovery.skipped',
   'repository.invalid',
   'run.already-undone',
@@ -153,6 +154,7 @@ export interface MessagePlaceholders {
   'project.no-default-branch': never;
   'project.not-found': 'cwd';
   'project.path-unresolvable': 'path';
+  'question.answer-invalid': 'number' | 'repository';
   'recovery.skipped': 'path' | 'run';
   'repository.invalid': 'repository';
   'run.already-undone': 'by' | 'run';

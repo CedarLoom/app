@@ -268,6 +268,13 @@
       ["path"],
       " cannot be resolved, so CedarLoom cannot tell which state store belongs to this project. Nothing was changed."
     ],
+    "question.answer-invalid": [
+      "The newest owner answer on ",
+      ["repository"],
+      "#",
+      ["number"],
+      " starts with \"Owner answer (\" but is not in the form \"Owner answer (date): option.\", so the issues it names cannot be read as held or released."
+    ],
     "recovery.skipped": [
       ["path"],
       " was left from the interrupted run ",

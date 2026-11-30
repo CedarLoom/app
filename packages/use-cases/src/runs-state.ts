@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import { Priority, type RunsState } from '@cedarloom/core';
 import { z } from 'zod';
 import { failed, type Output, parsedOutput, type Runner, runnerOf } from './process-output.ts';
+import { Question, waitedOn, type Writes } from './question-holds.ts';
 import { type RepositoriesRequest, repositoriesOf } from './repositories.ts';
 import { type Answer, stopped } from './workflows.ts';
 
@@ -10,12 +12,17 @@ type PullRequest = Project['pullRequests'][number];
 const QUESTION_LABEL = 'cl:needs-human';
 // An owner question, a held issue and a parked one wait whatever their start label.
 const HELD = new Set([QUESTION_LABEL, 'cl:in-progress', 'cl:deferred']);
+// The CedarLoom labels the coordinator's policy reader refuses as startLabel.
+const OTHER_LABELS = new Set(['cl:plan', QUESTION_LABEL, 'cl:deferred', 'cl:in-progress', 'cl:follow-up', 'cl:triage']);
 // A member or collaborator may have only the Read role, so each counts as trusted only with write access.
 const ASSOCIATED = new Set(['MEMBER', 'COLLABORATOR']);
 const WRITERS = new Set(['admin', 'write']);
 const LOGIN = /^[A-Za-z0-9_-]+$/;
-// The work issues an owner question holds back from the pick, one line each.
-const NAMED_ISSUE = /^Issue: ([A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+)#([1-9]\d*)\r?$/gm;
+// gh issue list reads the first 100 comments of each issue; gh issue view reads them all.
+const COMMENTS_LIMIT = 100;
+const QUESTION_FIELDS = 'number,comments,author,body';
+// The comment that pins an approved goal card's title and body.
+const CARD = /^Approved card: sha256 ([0-9a-f]{64})$/;
 const RED = new Set(['FAILURE', 'ERROR']);
 const FAILING = new Set(['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT', 'ACTION_REQUIRED', 'STARTUP_FAILURE']);
 const WAITING = new Set(['PENDING', 'EXPECTED']);
@@ -37,10 +44,17 @@ const Branch = z.object({
   }),
 });
 // The fields of cedarloom.json that decide which issues the coordinator picks.
+// Like the coordinator's reader, it drops issues.repository and refuses sandbox and a start label that is another
+// CedarLoom label.
 const Policy = z.object({
-  startLabel: z.string().min(1).optional(),
+  startLabel: z
+    .string()
+    .min(1)
+    .refine((label) => !OTHER_LABELS.has(label.toLowerCase()))
+    .optional(),
   trustedAuthors: z.array(z.string()).optional(),
   issues: z.object({ labels: z.array(z.string().min(1)).min(1).optional() }).optional(),
+  sandbox: z.never().optional(),
 });
 type Policy = z.infer<typeof Policy>;
 // gh api --paginate --slurp prints one array per page of the REST issues list.
@@ -54,13 +68,25 @@ const Issues = z.array(
       labels: z.array(z.object({ name: z.string() })),
       user: z.object({ login: z.string() }).nullable(),
       author_association: z.string(),
+      body: z.string().nullable(),
+      comments: z.number().int(),
       pull_request: z.unknown().optional(),
     }),
   ),
 );
 type Issue = z.infer<typeof Issues>[number][number];
+// gh api --paginate --slurp prints one array per page of the REST issue comments list.
+const IssueComments = z.array(
+  z.array(
+    z.object({
+      body: z.string().optional(),
+      created_at: z.string(),
+      user: z.object({ login: z.string() }).nullable(),
+      author_association: z.string(),
+    }),
+  ),
+);
 const Branches = z.array(z.object({ headRefName: z.string(), state: z.string(), isCrossRepository: z.boolean() }));
-const Questions = z.array(z.object({ author: z.object({ login: z.string() }).nullable(), body: z.string() }));
 const Permission = z.object({ permission: z.string() });
 const Check = z.object({
   status: z.string().optional(),
@@ -127,8 +153,6 @@ const priorities = (run: Runner, repository: string, numbers: number[]): Output<
 const rank = (priority: Priority | null): number =>
   priority === null ? Priority.options.length : Priority.options.indexOf(priority);
 
-type Writes = (login: string | undefined) => Output<boolean>;
-
 // Whether a login has write access to the repository (maintain reads as write); a failed lookup refuses, so nobody
 // counts on a guess.
 const writersOf = (run: Runner, repository: string): Writes => {
@@ -145,23 +169,33 @@ const writersOf = (run: Runner, repository: string): Writes => {
   };
 };
 
-// The issue numbers that an open owner question names in an Issue line; only a trusted asker's question holds, since
-// anyone can open an issue that names one.
+// The issue numbers that open owner questions still wait on. An answer takes cl:needs-human off its question, so the
+// questions whose body names an issue of the repository count too. Only a trusted asker's question holds, since anyone
+// can open an issue that names one.
 const heldOf = (run: Runner, repository: string, policy: Policy, writes: Writes): Output<Set<number>> => {
-  const args = ['issue', 'list', '-R', repository, '--label', QUESTION_LABEL, '--state', 'open', '--limit', '1000'];
-  const listed = run.json('gh', [...args, '--json', 'author,body'], Questions);
-  if ('refusal' in listed) return listed;
-  const held = new Set<number>();
-  for (const { author, body } of listed.value) {
-    const named = [...body.matchAll(NAMED_ISSUE)]
-      .filter(([, name]) => name?.toLowerCase() === repository.toLowerCase())
-      .map(([, , number]) => Number(number));
-    if (named.length === 0) continue;
-    const asks = trustedAsker(author?.login, policy, writes);
-    if ('refusal' in asks) return asks;
-    if (asks.value) for (const number of named) held.add(number);
+  const asked: Question[] = [];
+  for (const filter of [
+    ['--label', QUESTION_LABEL],
+    ['--search', `"Issue: ${repository}#" in:body`],
+  ]) {
+    const args = ['issue', 'list', '-R', repository, ...filter, '--state', 'open', '--limit', '1000'];
+    const listed = run.json('gh', [...args, '--json', QUESTION_FIELDS], z.array(Question));
+    if ('refusal' in listed) return listed;
+    for (const question of listed.value) {
+      const asks = trustedAsker(question.author?.login, policy, writes);
+      if ('refusal' in asks) return asks;
+      if (!asks.value) continue;
+      if (question.comments.length < COMMENTS_LIMIT) {
+        asked.push(question);
+        continue;
+      }
+      const viewed = ['issue', 'view', String(question.number), '-R', repository, '--json', QUESTION_FIELDS];
+      const read = run.json('gh', viewed, Question);
+      if ('refusal' in read) return read;
+      asked.push(read.value);
+    }
   }
-  return { value: held };
+  return waitedOn(repository, asked, writes);
 };
 
 // A question's author is trusted as a trustedAuthors login or with write access; gh prints an App as app/<slug>, which
@@ -171,12 +205,62 @@ const trustedAsker = (author: string | undefined, policy: Policy, writes: Writes
   return login !== undefined && policy.trustedAuthors?.includes(login) === true ? { value: true } : writes(login);
 };
 
-// An issue's author is trusted as the repository owner, a trustedAuthors login, or a member or collaborator with write
-// access.
-const trustedAuthor = (issue: Issue, policy: Policy, writes: Writes): Output<boolean> => {
-  if (issue.author_association === 'OWNER') return { value: true };
-  if (issue.user !== null && policy.trustedAuthors?.includes(issue.user.login) === true) return { value: true };
-  return ASSOCIATED.has(issue.author_association) ? writes(issue.user?.login) : { value: false };
+// The author of an issue or comment is trusted as the repository owner, a trustedAuthors login, or a member or
+// collaborator with write access.
+const trustedAuthor = (
+  written: Pick<Issue, 'author_association' | 'user'>,
+  policy: Policy,
+  writes: Writes,
+): Output<boolean> => {
+  if (written.author_association === 'OWNER') return { value: true };
+  if (written.user !== null && policy.trustedAuthors?.includes(written.user.login) === true) return { value: true };
+  return ASSOCIATED.has(written.author_association) ? writes(written.user?.login) : { value: false };
+};
+
+type Trusts = (written: Pick<Issue, 'author_association' | 'user'>) => Output<boolean>;
+
+const cardHashOf = (body: string | undefined): string | undefined => CARD.exec(body?.trim() ?? '')?.[1];
+
+// The hash that the newest Approved card comment of a trusted author pins, if any.
+const pinnedHash = (comments: z.infer<typeof IssueComments>[number], trusts: Trusts): Output<string | undefined> => {
+  let pinned: { hash: string; at: string } | undefined;
+  for (const comment of comments) {
+    const hash = cardHashOf(comment.body);
+    if (hash === undefined) continue;
+    const trusted = trusts(comment);
+    if ('refusal' in trusted) return trusted;
+    if (trusted.value && (pinned === undefined || comment.created_at >= pinned.at)) {
+      pinned = { hash, at: comment.created_at };
+    }
+  }
+  return { value: pinned?.hash };
+};
+
+// Whether an issue still holds the title and body that its approval pinned; a card edited after its approval waits for
+// a new one.
+const cardHolds = (run: Runner, repository: string, issue: Issue, trusts: Trusts): Output<boolean> => {
+  if (issue.comments === 0) return { value: true };
+  const args = ['api', '--paginate', '--slurp', `repos/${repository}/issues/${issue.number}/comments?per_page=100`];
+  const listed = run.json('gh', args, IssueComments);
+  if ('refusal' in listed) return listed;
+  const pinned = pinnedHash(listed.value.flat(), trusts);
+  if ('refusal' in pinned) return pinned;
+  const text = `${issue.title}\n${issue.body ?? ''}`;
+  return { value: pinned.value === undefined || pinned.value === createHash('sha256').update(text).digest('hex') };
+};
+
+// The candidates written by a trusted author whose card, if approved, is unchanged.
+const approvedOf = (run: Runner, repository: string, candidates: Issue[], trusts: Trusts): Output<Issue[]> => {
+  const approved: Issue[] = [];
+  for (const issue of candidates) {
+    const trusted = trusts(issue);
+    if ('refusal' in trusted) return trusted;
+    if (!trusted.value) continue;
+    const card = cardHolds(run, repository, issue, trusts);
+    if ('refusal' in card) return card;
+    if (card.value) approved.push(issue);
+  }
+  return { value: approved };
 };
 
 // The head branches of the merged pull requests and of the open ones from the repository itself: anyone can open one
@@ -193,8 +277,8 @@ const branchesOf = (run: Runner, repository: string): Output<string[]> => {
 };
 
 // The issues the coordinator may pick, as its precheck filters them: open, with the start label and every issues.labels
-// entry, no held label, named by no open owner question, no merged pull request or open one from the repository with a
-// <type>/<number>-<slug> branch, and written by a trusted author.
+// entry, no held label, named by no open owner question that waits on it, no merged pull request or open one from the
+// repository with a <type>/<number>-<slug> branch, written by a trusted author, and no card edited after its approval.
 const pickableOf = (run: Runner, repository: string, policy: Policy): Output<Issue[]> => {
   if (policy.startLabel === undefined) return { value: [] };
   const labels = [policy.startLabel, ...(policy.issues?.labels ?? [])];
@@ -218,13 +302,7 @@ const pickableOf = (run: Runner, repository: string, policy: Policy): Output<Iss
         !held.value.has(issue.number) &&
         !branches.value.some((branch) => branch.includes(`/${issue.number}-`)),
     );
-  const pickable: Issue[] = [];
-  for (const issue of candidates) {
-    const trusted = trustedAuthor(issue, policy, writes);
-    if ('refusal' in trusted) return trusted;
-    if (trusted.value) pickable.push(issue);
-  }
-  return { value: pickable };
+  return approvedOf(run, repository, candidates, (written) => trustedAuthor(written, policy, writes));
 };
 
 // The issues the coordinator may pick, in pick order: by Priority, then oldest first.
