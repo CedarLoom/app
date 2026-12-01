@@ -25,10 +25,6 @@ for package in core use-cases cli app; do
   # The package's prepack script builds it, so a tarball never holds a stale dist.
   pnpm --filter "@cedarloom/$package" pack --pack-destination "$work"
 done
-if [ -n "$keep" ]; then
-  cp "$work"/cedarloom-*.tgz "$keep"
-fi
-
 # zod comes from the installed workspace, the version the lockfile pins, so npm needs no registry lookup for it. The
 # override serves it only to packages that declare zod, so a missing declaration still fails.
 zod=$(pnpm --filter @cedarloom/core exec node -p "require('node:path').dirname(require.resolve('zod/package.json'))")
@@ -78,4 +74,8 @@ export * as core from '@cedarloom/core';
 export * as useCases from '@cedarloom/use-cases';
 EOF
 "$repo/node_modules/.bin/tsc" --project tsconfig.json
+# Kept only once every check passed, so the folder never holds tarballs that failed one.
+if [ -n "$keep" ]; then
+  cp "$work"/cedarloom-*.tgz "$keep"
+fi
 echo "packed: cedarloom, cloom and cedarloom-app run from the packed tarballs, and their declarations typecheck"
