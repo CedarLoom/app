@@ -1,4 +1,5 @@
 export { ApplyRefusal, DoctorReport, DoctorResult, RunList, UndoApplied, UndoApply, UndoPreview } from './api.ts';
+export { AgentName, BotHomeRun, SnapshotId } from './bot-home.ts';
 export { canonicalHash, canonicalJson, type Hasher, JsonValue } from './canonical-json.ts';
 export { type Edit, edited } from './edit.ts';
 export { Code, Finding, Params, Refusal } from './finding.ts';
@@ -12,6 +13,7 @@ export {
 } from './message-text.ts';
 export type { MessagePlaceholders } from './messages/catalog.ts';
 export { ApprovalOption, BotsPlan, Inbox, Priority, RunsState } from './project-views.ts';
+export { Loosening, loosening } from './permission-loosening.ts';
 export { CreateFile, DeleteFile, Hash, PlanOperation, PlanPreview, planHash, ReplaceFile } from './plan.ts';
 export { Action, Run, RunId, RunOperation, RunSummary, SettingsEntry } from './run.ts';
 export { type SwitchRecord, type SwitchTarget, switchedOff, switchedOn } from './settings-switch.ts';

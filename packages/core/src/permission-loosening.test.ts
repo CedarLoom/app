@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { loosening } from './permission-loosening.ts';
+
+const settings = (value: unknown): string => JSON.stringify(value);
+const base = {
+  permissions: { allow: ['Read'], deny: ['Bash(rm:*)'], ask: ['Bash(git push:*)'], defaultMode: 'default' },
+  sandbox: { enabled: true },
+  env: { CEDARLOOM_ROLE: 'builder', OTHER: 'a' },
+};
+const withPermissions = (permissions: Record<string, unknown>) => ({
+  ...base,
+  permissions: { ...base.permissions, ...permissions },
+});
+
+describe('loosening of settings.json', () => {
+  it.each([
+    ['an added allow rule', withPermissions({ allow: ['Read', 'Bash(curl:*)'] }), 'permissions.allow', 'Bash(curl:*)'],
+    ['a removed deny rule', withPermissions({ deny: [] }), 'permissions.deny', 'Bash(rm:*)'],
+    ['a removed ask rule', withPermissions({ ask: [] }), 'permissions.ask', 'Bash(git push:*)'],
+    ['a changed defaultMode', withPermissions({ defaultMode: 'bypassPermissions' }), 'permissions.defaultMode', null],
+    [
+      'an added permissions key',
+      withPermissions({ additionalDirectories: ['/'] }),
+      'permissions.additionalDirectories',
+      null,
+    ],
+    ['a changed sandbox', { ...base, sandbox: { enabled: false } }, 'sandbox', null],
+    ['a removed sandbox', { permissions: base.permissions, env: base.env }, 'sandbox', null],
+    ['a changed role', { ...base, env: { CEDARLOOM_ROLE: 'coordinator', OTHER: 'a' } }, 'env.CEDARLOOM_ROLE', null],
+  ])('%s loosens', (_, after, key, rule) => {
+    expect(loosening('settings.json', settings(base), settings(after))).toEqual([{ path: 'settings.json', key, rule }]);
+  });
+
+  it.each([
+    ['an added deny rule', withPermissions({ deny: ['Bash(rm:*)', 'WebFetch'] })],
+    ['an added ask rule', withPermissions({ ask: ['Bash(git push:*)', 'Edit'] })],
+    ['a removed allow rule', withPermissions({ allow: [] })],
+    ['another variable', { ...base, env: { CEDARLOOM_ROLE: 'builder', OTHER: 'b' } }],
+    ['another key', { ...base, model: 'opus' }],
+  ])('%s does not loosen', (_, after) => {
+    expect(loosening('settings.json', settings(base), settings(after))).toEqual([]);
+  });
+
+  it('a new file with an allow rule loosens', () => {
+    expect(loosening('settings.json', null, settings({ permissions: { allow: ['Bash'] } }))).toEqual([
+      { path: 'settings.json', key: 'permissions.allow', rule: 'Bash' },
+    ]);
+  });
+
+  it('text that is no JSON object loosens', () => {
+    expect(loosening('settings.json', settings(base), '[]')).toEqual([{ path: 'settings.json', key: '', rule: null }]);
+  });
+});
+
+describe('loosening of pre-merge.json', () => {
+  it.each([
+    ['a change', '{"checks":["test"]}', '{"checks":[]}'],
+    ['a removal', '{"checks":["test"]}', null],
+    ['a creation', null, '{"checks":["test"]}'],
+  ])('%s loosens', (_, before, after) => {
+    expect(loosening('pre-merge.json', before, after)).toEqual([{ path: 'pre-merge.json', key: '', rule: null }]);
+  });
+});
+
+it('another file does not loosen', () => {
+  expect(loosening('CLAUDE.md', 'a', 'b')).toEqual([]);
+});

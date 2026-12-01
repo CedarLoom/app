@@ -496,6 +496,15 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'bots.home-missing'
+          | 'bots.home-not-folder'
+          | 'bots.live-file-kept'
+          | 'bots.loosening-unconfirmed'
+          | 'bots.name-invalid'
+          | 'bots.root-missing'
+          | 'bots.snapshot-missing'
+          | 'bots.snapshot-skipped'
+          | 'bots.source-missing'
           | 'cli.bad-value'
           | 'cli.confirm-required'
           | 'cli.flag-conflict'
@@ -585,7 +594,16 @@ export interface components {
         /** @enum {string} */
         kind: 'apply' | 'undo';
         /** @enum {string} */
-        action: 'workflow.new' | 'workflow.edit' | 'workflow.generate' | 'workflow.off' | 'workflow.on' | 'undo';
+        action:
+          | 'workflow.new'
+          | 'workflow.edit'
+          | 'workflow.generate'
+          | 'workflow.off'
+          | 'workflow.on'
+          | 'bot.install'
+          | 'bot.snapshot'
+          | 'bot.restore'
+          | 'undo';
         subject: string | null;
         /** @enum {string} */
         status: 'running' | 'done' | 'failed' | 'interrupted';
@@ -601,7 +619,16 @@ export interface components {
       /** @enum {string} */
       kind: 'apply' | 'undo';
       /** @enum {string} */
-      action: 'workflow.new' | 'workflow.edit' | 'workflow.generate' | 'workflow.off' | 'workflow.on' | 'undo';
+      action:
+        | 'workflow.new'
+        | 'workflow.edit'
+        | 'workflow.generate'
+        | 'workflow.off'
+        | 'workflow.on'
+        | 'bot.install'
+        | 'bot.snapshot'
+        | 'bot.restore'
+        | 'undo';
       subject: string | null;
       /** @enum {string} */
       status: 'running' | 'done' | 'failed' | 'interrupted';
@@ -720,6 +747,15 @@ export interface components {
             | 'apply.recovered'
             | 'apply.unsettled'
             | 'apply.write-mismatch'
+            | 'bots.home-missing'
+            | 'bots.home-not-folder'
+            | 'bots.live-file-kept'
+            | 'bots.loosening-unconfirmed'
+            | 'bots.name-invalid'
+            | 'bots.root-missing'
+            | 'bots.snapshot-missing'
+            | 'bots.snapshot-skipped'
+            | 'bots.source-missing'
             | 'cli.bad-value'
             | 'cli.confirm-required'
             | 'cli.flag-conflict'
@@ -815,6 +851,15 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'bots.home-missing'
+          | 'bots.home-not-folder'
+          | 'bots.live-file-kept'
+          | 'bots.loosening-unconfirmed'
+          | 'bots.name-invalid'
+          | 'bots.root-missing'
+          | 'bots.snapshot-missing'
+          | 'bots.snapshot-skipped'
+          | 'bots.source-missing'
           | 'cli.bad-value'
           | 'cli.confirm-required'
           | 'cli.flag-conflict'
@@ -905,7 +950,16 @@ export interface components {
         /** @enum {string} */
         kind: 'apply' | 'undo';
         /** @enum {string} */
-        action: 'workflow.new' | 'workflow.edit' | 'workflow.generate' | 'workflow.off' | 'workflow.on' | 'undo';
+        action:
+          | 'workflow.new'
+          | 'workflow.edit'
+          | 'workflow.generate'
+          | 'workflow.off'
+          | 'workflow.on'
+          | 'bot.install'
+          | 'bot.snapshot'
+          | 'bot.restore'
+          | 'undo';
         subject: string | null;
         /** @enum {string} */
         status: 'running' | 'done' | 'failed' | 'interrupted';
@@ -936,6 +990,15 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'bots.home-missing'
+          | 'bots.home-not-folder'
+          | 'bots.live-file-kept'
+          | 'bots.loosening-unconfirmed'
+          | 'bots.name-invalid'
+          | 'bots.root-missing'
+          | 'bots.snapshot-missing'
+          | 'bots.snapshot-skipped'
+          | 'bots.source-missing'
           | 'cli.bad-value'
           | 'cli.confirm-required'
           | 'cli.flag-conflict'
@@ -1039,6 +1102,15 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'bots.home-missing'
+        | 'bots.home-not-folder'
+        | 'bots.live-file-kept'
+        | 'bots.loosening-unconfirmed'
+        | 'bots.name-invalid'
+        | 'bots.root-missing'
+        | 'bots.snapshot-missing'
+        | 'bots.snapshot-skipped'
+        | 'bots.source-missing'
         | 'cli.bad-value'
         | 'cli.confirm-required'
         | 'cli.flag-conflict'
@@ -1131,6 +1203,15 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'bots.home-missing'
+        | 'bots.home-not-folder'
+        | 'bots.live-file-kept'
+        | 'bots.loosening-unconfirmed'
+        | 'bots.name-invalid'
+        | 'bots.root-missing'
+        | 'bots.snapshot-missing'
+        | 'bots.snapshot-skipped'
+        | 'bots.source-missing'
         | 'cli.bad-value'
         | 'cli.confirm-required'
         | 'cli.flag-conflict'
@@ -1244,6 +1325,15 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'bots.home-missing'
+          | 'bots.home-not-folder'
+          | 'bots.live-file-kept'
+          | 'bots.loosening-unconfirmed'
+          | 'bots.name-invalid'
+          | 'bots.root-missing'
+          | 'bots.snapshot-missing'
+          | 'bots.snapshot-skipped'
+          | 'bots.source-missing'
           | 'cli.bad-value'
           | 'cli.confirm-required'
           | 'cli.flag-conflict'
@@ -1333,7 +1423,16 @@ export interface components {
         /** @enum {string} */
         kind: 'apply' | 'undo';
         /** @enum {string} */
-        action: 'workflow.new' | 'workflow.edit' | 'workflow.generate' | 'workflow.off' | 'workflow.on' | 'undo';
+        action:
+          | 'workflow.new'
+          | 'workflow.edit'
+          | 'workflow.generate'
+          | 'workflow.off'
+          | 'workflow.on'
+          | 'bot.install'
+          | 'bot.snapshot'
+          | 'bot.restore'
+          | 'undo';
         subject: string | null;
         /** @enum {string} */
         status: 'running' | 'done' | 'failed' | 'interrupted';
@@ -1349,7 +1448,16 @@ export interface components {
       /** @enum {string} */
       kind: 'apply' | 'undo';
       /** @enum {string} */
-      action: 'workflow.new' | 'workflow.edit' | 'workflow.generate' | 'workflow.off' | 'workflow.on' | 'undo';
+      action:
+        | 'workflow.new'
+        | 'workflow.edit'
+        | 'workflow.generate'
+        | 'workflow.off'
+        | 'workflow.on'
+        | 'bot.install'
+        | 'bot.snapshot'
+        | 'bot.restore'
+        | 'undo';
       subject: string | null;
       /** @enum {string} */
       status: 'running' | 'done' | 'failed' | 'interrupted';
@@ -1468,6 +1576,15 @@ export interface components {
             | 'apply.recovered'
             | 'apply.unsettled'
             | 'apply.write-mismatch'
+            | 'bots.home-missing'
+            | 'bots.home-not-folder'
+            | 'bots.live-file-kept'
+            | 'bots.loosening-unconfirmed'
+            | 'bots.name-invalid'
+            | 'bots.root-missing'
+            | 'bots.snapshot-missing'
+            | 'bots.snapshot-skipped'
+            | 'bots.source-missing'
             | 'cli.bad-value'
             | 'cli.confirm-required'
             | 'cli.flag-conflict'
@@ -1563,6 +1680,15 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'bots.home-missing'
+          | 'bots.home-not-folder'
+          | 'bots.live-file-kept'
+          | 'bots.loosening-unconfirmed'
+          | 'bots.name-invalid'
+          | 'bots.root-missing'
+          | 'bots.snapshot-missing'
+          | 'bots.snapshot-skipped'
+          | 'bots.source-missing'
           | 'cli.bad-value'
           | 'cli.confirm-required'
           | 'cli.flag-conflict'
@@ -1653,7 +1779,16 @@ export interface components {
         /** @enum {string} */
         kind: 'apply' | 'undo';
         /** @enum {string} */
-        action: 'workflow.new' | 'workflow.edit' | 'workflow.generate' | 'workflow.off' | 'workflow.on' | 'undo';
+        action:
+          | 'workflow.new'
+          | 'workflow.edit'
+          | 'workflow.generate'
+          | 'workflow.off'
+          | 'workflow.on'
+          | 'bot.install'
+          | 'bot.snapshot'
+          | 'bot.restore'
+          | 'undo';
         subject: string | null;
         /** @enum {string} */
         status: 'running' | 'done' | 'failed' | 'interrupted';
@@ -1684,6 +1819,15 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'bots.home-missing'
+          | 'bots.home-not-folder'
+          | 'bots.live-file-kept'
+          | 'bots.loosening-unconfirmed'
+          | 'bots.name-invalid'
+          | 'bots.root-missing'
+          | 'bots.snapshot-missing'
+          | 'bots.snapshot-skipped'
+          | 'bots.source-missing'
           | 'cli.bad-value'
           | 'cli.confirm-required'
           | 'cli.flag-conflict'
@@ -1787,6 +1931,15 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'bots.home-missing'
+        | 'bots.home-not-folder'
+        | 'bots.live-file-kept'
+        | 'bots.loosening-unconfirmed'
+        | 'bots.name-invalid'
+        | 'bots.root-missing'
+        | 'bots.snapshot-missing'
+        | 'bots.snapshot-skipped'
+        | 'bots.source-missing'
         | 'cli.bad-value'
         | 'cli.confirm-required'
         | 'cli.flag-conflict'
@@ -1879,6 +2032,15 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'bots.home-missing'
+        | 'bots.home-not-folder'
+        | 'bots.live-file-kept'
+        | 'bots.loosening-unconfirmed'
+        | 'bots.name-invalid'
+        | 'bots.root-missing'
+        | 'bots.snapshot-missing'
+        | 'bots.snapshot-skipped'
+        | 'bots.source-missing'
         | 'cli.bad-value'
         | 'cli.confirm-required'
         | 'cli.flag-conflict'

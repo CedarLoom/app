@@ -25,7 +25,7 @@ import {
 } from './project-files.ts';
 import { recover, unsettledBy } from './recover.ts';
 import type { NewRun, RunStore } from './store.ts';
-import { blockOnWay, inWriteRoots, isDenied, isPortable } from './write-roots.ts';
+import { blockOnWay, inWriteRoots, isDenied, isPortable, type RootKind } from './write-roots.ts';
 
 /**
  * The points between the crash-ordered parts of one step: the new file written beside its target, the old file set
@@ -36,6 +36,8 @@ export type Boundary = 'temp-written' | 'set-aside' | 'linked' | 'written';
 export interface ApplyRequest {
   /** The project root, absolute; the plan's paths are relative to it. */
   root: string;
+  /** What the root is; a project by default. */
+  kind?: RootKind | undefined;
   plan: PlanPreview;
   run: Pick<NewRun, 'kind' | 'action' | 'subject' | 'undoes' | 'generatedFrom'>;
   /** What a recovery right before, on the same held store, reported; the apply's findings start with it. */
@@ -163,9 +165,9 @@ export const fileKey = (path: string): string =>
  * write roots, where it may not look, or where a link is on the way, as the probe must not write out of the project.
  * Where both paths exist, lstat decides without a write.
  */
-export const sameFile = (root: string, first: string, path: string): boolean | Refusal => {
+export const sameFile = (root: string, first: string, path: string, kind?: RootKind): boolean | Refusal => {
   if (fileKey(first) !== fileKey(path)) return false;
-  const outside = [first, path].find((each) => !inWriteRoots(each));
+  const outside = [first, path].find((each) => !inWriteRoots(each, kind));
   if (outside !== undefined) return refusal('plan.path-outside-roots', outside);
   return orDenied(path, path, () => {
     const way = wayRefusal(root, first) ?? wayRefusal(root, path);
@@ -223,8 +225,8 @@ const planProblem = (root: string, op: PlanOperation, position: number, nested: 
   nameProblem(root, op.path, position) ?? (nested ? refusal('plan.path-nested', op.path) : textProblem(op));
 
 // An undo restores names a run found on this disk, and a delete writes no name.
-const whereProblem = (op: PlanOperation, restores: boolean): Refusal | undefined => {
-  if (!inWriteRoots(op.path)) return refusal('plan.path-outside-roots', op.path);
+const whereProblem = (op: PlanOperation, restores: boolean, kind?: RootKind): Refusal | undefined => {
+  if (!inWriteRoots(op.path, kind)) return refusal('plan.path-outside-roots', op.path);
   return !restores && op.after !== null && !isPortable(op.path)
     ? refusal('plan.name-not-portable', op.path)
     : undefined;
@@ -235,11 +237,12 @@ export const precheck = (
   root: string,
   operations: readonly PlanOperation[],
   restores: boolean,
+  kind?: RootKind,
 ): Refusal | undefined => {
   const chains = new Map<string, Chain>();
   const folders = new Set<string>();
   for (const [position, op] of operations.entries()) {
-    const outside = whereProblem(op, restores);
+    const outside = whereProblem(op, restores, kind);
     if (outside !== undefined) return outside;
     const key = fileKey(op.path);
     const above = folderKeys(op.path);
@@ -435,12 +438,12 @@ const steps = (context: Step, operations: readonly PlanOperation[]): Refusal | n
  * findings of StepFailed report, and throws StepFailed.
  */
 export const apply = (store: RunStore, request: ApplyRequest, at: At = () => undefined): Applied => {
-  const { root, plan, run, earlier = [], modes = new Map() } = request;
+  const { root, kind, plan, run, earlier = [], modes = new Map() } = request;
   const findings = [...earlier, ...recover(store, root)];
   const { operations } = plan;
   if (operations.length === 0) return { run: null, refusal: null, findings };
   const problem =
-    unsettledBy(findings) ?? precheck(root, operations, run.undoes !== null) ?? linksProblem(root, operations);
+    unsettledBy(findings) ?? precheck(root, operations, run.undoes !== null, kind) ?? linksProblem(root, operations);
   if (problem !== undefined) return { run: null, refusal: problem, findings };
   const journaled = operations.map((op, position) => journal(op, request.entries?.get(position)));
   const begun = store.begin({ ...run, planHash: plan.planHash, operations: journaled });

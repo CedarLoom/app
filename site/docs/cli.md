@@ -45,6 +45,42 @@ cedarloom runs list
 cedarloom undo <run> --yes
 ```
 
+## Agent homes
+
+Four commands write the files of an agent home, `~/.orca/bots/<name>/`, where `<name>` is `cl-` followed by lowercase letters, digits and hyphens. Only this folder takes their writes: `~` is the account's home folder from the system's user database, and no setting, environment variable or argument names another one. Each command is a run with a plan, a backup of each file it replaces, a record of the files it creates and an undo, in the home's own store.
+
+| Command                          | What it does                                                                                  |
+| -------------------------------- | --------------------------------------------------------------------------------------------- |
+| `bots install <name> <dir>`      | Writes each text file below `<dir>` into the home at the same relative path.                  |
+| `bots snapshot <name>`           | Copies every UTF-8 text file of the home into `.cedarloom/snapshots/<snapshot>/` in the home. |
+| `bots restore <name> <snapshot>` | Writes the files of a snapshot back into the home.                                            |
+| `bots undo <name> <run>`         | Undoes a run of the home as a run of its own, every file or none.                             |
+
+- Without `--yes` a command shows its plan and changes nothing (exit code 4, `cli.confirm-required`).
+- A plan that loosens the home's permissions applies only with `--yes --loosen`; with `--yes` alone it is refused with `bots.loosening-unconfirmed`, and `loosening` lists each change. A loosening is, in `settings.json`, an added `permissions.allow` rule, a removed `permissions.deny` or `permissions.ask` rule, any other change under `permissions` (such as `defaultMode`), any change under `sandbox` or of `env.CEDARLOOM_ROLE`, or text that is not a JSON object; and any change of `pre-merge.json`, creating or removing it included. An added deny or ask rule and a removed allow rule are not.
+- Files Claude Code rewrites while it runs (`.claude.json` and its backups, `history.jsonl`, and the files below `backups/`, `projects/`, `sessions/`, `session-env/`, `shell-snapshots/`, `todos/`, `file-history/` and `statsig/`) are copied by `snapshot`; `install` and `restore` write them only where the home has none and list each one they keep in `plan.skipped` as `bots.live-file-kept`.
+- `undo` refuses with `undo.file-changed` when a file the run wrote changed since; nothing is restored then.
+- With `--json` the result is `BotHomeRun` in [bot-home.ts](https://github.com/CedarLoom/app/blob/main/packages/core/src/bot-home.ts): `name`, `action`, `snapshot`, `plan` (paths relative to `~`), `loosening` (each with `path`, `key` and `rule`), `applied` and `run`. A refusal before there is a plan leaves `result` null.
+
+| Refusal                      | When                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| `bots.name-invalid`          | The name is not `cl-` followed by lowercase letters, digits and hyphens.  |
+| `bots.root-missing`          | `~/.orca/bots` does not exist.                                            |
+| `bots.home-missing`          | The named home does not exist.                                            |
+| `bots.home-not-folder`       | The home, or a folder on the way to it, is a file.                        |
+| `plan.symlink`               | The home, a folder on the way to it or in it, or a source file is a link. |
+| `plan.path-outside-roots`    | A path is outside the home, such as one in a `.git` folder.               |
+| `bots.source-missing`        | `<dir>` of `install` is not a readable folder.                            |
+| `bots.snapshot-missing`      | The home has no such snapshot.                                            |
+| `bots.loosening-unconfirmed` | The plan loosens the home's permissions and `--loosen` is missing.        |
+| `undo.file-changed`          | A file the run wrote changed after the run.                               |
+
+```bash
+cedarloom bots install cl-builder ./bot-files         # shows the plan
+cedarloom bots install cl-builder ./bot-files --yes   # applies it, unless it loosens
+cedarloom bots undo cl-builder <run> --yes --loosen
+```
+
 ## Edit a workflow
 
 | Command                                  | What it does                                                         |
@@ -64,6 +100,7 @@ cedarloom undo <run> --yes
 | Option                | Effect                                                                                   |
 | --------------------- | ---------------------------------------------------------------------------------------- |
 | `--yes`               | Applies the plan of a command that changes files.                                        |
+| `--loosen`            | With `--yes`, applies a plan that loosens an agent home's permissions.                   |
 | `--json`              | Prints one JSON document instead of text.                                                |
 | `--plugin-root <dir>` | Uses this cl-workflow folder instead of the installed plugin. Its origin is not checked. |
 | `--help`, `-h`        | Shows the usage of a command.                                                            |

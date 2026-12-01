@@ -1,0 +1,49 @@
+import { isUtf8 } from 'node:buffer';
+import { join } from 'node:path';
+import { type Finding, type PlanOperation, planHash } from '@cedarloom/core';
+import { apply } from './apply.ts';
+import { confirmed, type HomeOutcome, type HomeRequest, inHome } from './bot-home-run.ts';
+import { listing } from './home-listing.ts';
+import { fileAt, sha256 } from './project-files.ts';
+import { operation } from './undo.ts';
+import { inWriteRoots } from './write-roots.ts';
+
+/** The folder of an agent home's snapshots, relative to the home. */
+export const SNAPSHOTS = '.cedarloom/snapshots';
+
+/**
+ * bots snapshot: copies every UTF-8 text file of the agent home, live files included, into a new snapshot folder of the
+ * home as one run; a link or another file is skipped with bots.snapshot-skipped.
+ */
+export const snapshotBot = (request: HomeRequest): HomeOutcome =>
+  inHome(request, ({ home, store }) => {
+    const snapshot = request.clock.now().toISOString().replace(/[:.]/g, '-');
+    const found = listing(join(request.account, home));
+    const skipped: Finding[] = found.links.map((path) => ({
+      code: 'bots.snapshot-skipped',
+      severity: 'warning',
+      params: { path: `${home}/${path}` },
+    }));
+    const operations: PlanOperation[] = [];
+    for (const relative of found.files.toSorted()) {
+      const path = `${home}/${relative}`;
+      if (relative.startsWith(`${SNAPSHOTS}/`) || !inWriteRoots(path, 'agent-home')) continue;
+      const file = fileAt(join(request.account, path));
+      if (typeof file === 'object' && isUtf8(file.bytes)) {
+        operations.push(operation(`${home}/${SNAPSHOTS}/${snapshot}/${relative}`, null, file.bytes.toString('utf8')));
+      } else skipped.push({ code: 'bots.snapshot-skipped', severity: 'warning', params: { path } });
+    }
+    const plan = { planHash: planHash(operations, sha256), operations, skipped };
+    return confirmed(request, home, { action: 'snapshot', snapshot, plan, findings: [] }, () =>
+      apply(
+        store,
+        {
+          root: request.account,
+          kind: 'agent-home',
+          plan,
+          run: { kind: 'apply', action: 'bot.snapshot', subject: request.name, undoes: null, generatedFrom: [] },
+        },
+        request.at,
+      ),
+    );
+  });

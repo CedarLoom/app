@@ -1,0 +1,257 @@
+import { mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { type ApplyRequest, apply, StepFailed } from './apply.ts';
+import type { HomeRequest } from './bot-home-run.ts';
+import { installBot, restoreBot } from './bot-install.ts';
+import { snapshotBot } from './bot-snapshot.ts';
+import { undoBot } from './bot-undo.ts';
+import { create, failAt, fresh, store, text, thrownBy } from './test-fixtures.ts';
+import { inWriteRoots } from './write-roots.ts';
+
+const HOME = '.orca/bots/cl-a';
+
+// An account home folder with the agent home cl-a holding these files, a source folder and a store folder.
+const account = (files: Record<string, string> = {}) => {
+  const root = fresh();
+  mkdirSync(join(root, HOME), { recursive: true });
+  for (const [path, content] of Object.entries(files)) writeFileSync(join(root, HOME, path), content);
+  return { root, source: fresh(), state: fresh(), clock: ids('r1', 'u1', 'u2') };
+};
+
+const ids = (...names: string[]) => ({
+  now: () => new Date('2026-11-18T22:17:39.123Z'),
+  newRunId: () => names.shift() ?? 'r9',
+});
+
+type Place = Pick<ReturnType<typeof account>, 'root' | 'state' | 'clock'>;
+
+const requestFor = ({ root, state, clock }: Place, change: Partial<HomeRequest> = {}): HomeRequest => ({
+  account: root,
+  name: 'cl-a',
+  storeDirOf: () => state,
+  clock,
+  yes: true,
+  loosen: false,
+  ...change,
+});
+
+const install = (
+  place: ReturnType<typeof account>,
+  files: Record<string, string>,
+  change: Partial<HomeRequest> = {},
+) => {
+  for (const [path, content] of Object.entries(files)) {
+    mkdirSync(join(place.source, path, '..'), { recursive: true });
+    writeFileSync(join(place.source, path), content);
+  }
+  return installBot({ ...requestFor(place, change), from: place.source, cwd: place.root });
+};
+
+const inHome = (root: string, path: string): string | null => text(join(root, HOME, path));
+
+describe('agent home names and paths', () => {
+  it.each(['cl-../x', 'CL-a', 'other', 'cl-', 'cl-a/b'])('refuses the name %s and writes nothing', (name) => {
+    const place = account();
+    expect(installBot({ ...requestFor(place, { name }), from: place.source, cwd: place.root })).toEqual({
+      result: null,
+      findings: [],
+      refusal: { code: 'bots.name-invalid', params: { name } },
+    });
+    expect(readdirSync(place.state)).toEqual([]);
+  });
+
+  it.each([
+    ['.orca/bots/cl-a/settings.json', true],
+    ['.orca/bots/cl-a/.cedarloom/snapshots/s/a.md', true],
+    ['.orca/bots/cl-a', false],
+    ['.orca/bots/other/settings.json', false],
+    ['.orca/bots/CL-a/settings.json', false],
+    ['.orca/bots/cl-a/../cl-b/settings.json', false],
+    ['.orca/bots/cl-a/.git/config', false],
+    ['.orca/settings.json', false],
+    ['.claude/settings.json', false],
+  ])('takes %s as in the agent home roots: %s', (path, inside) => {
+    expect(inWriteRoots(path, 'agent-home')).toBe(inside);
+  });
+
+  it('keeps an agent home path outside the project roots', () => {
+    expect(inWriteRoots('.orca/bots/cl-a/settings.json')).toBe(false);
+  });
+
+  it.each(['.orca/bots/other/settings.json', '.orca/settings.json', 'settings.json'])(
+    'refuses a run that writes %s outside the agent homes',
+    (path) => {
+      const place = account();
+      const plan = { planHash: 'a'.repeat(64), operations: [create(path, 'x')], skipped: [] };
+      const run: ApplyRequest['run'] = {
+        kind: 'apply',
+        action: 'bot.install',
+        subject: 'cl-a',
+        undoes: null,
+        generatedFrom: [],
+      };
+      expect(apply(store(place.state), { root: place.root, kind: 'agent-home', plan, run })).toEqual({
+        run: null,
+        refusal: { code: 'plan.path-outside-roots', params: { path } },
+        findings: [],
+      });
+      expect(text(join(place.root, path))).toBeNull();
+    },
+  );
+});
+
+describe('links on the way to an agent home', () => {
+  it('refuses a home that is a link', () => {
+    const place = account();
+    const elsewhere = fresh();
+    symlinkSync(elsewhere, join(place.root, '.orca/bots/cl-b'), 'junction');
+    expect(installBot({ ...requestFor(place, { name: 'cl-b' }), from: place.source, cwd: place.root })).toEqual({
+      result: null,
+      findings: [],
+      refusal: { code: 'plan.symlink', params: { path: '~/.orca/bots/cl-b' } },
+    });
+    expect(readdirSync(elsewhere)).toEqual([]);
+  });
+
+  it('refuses a folder in the home that is a link, and writes none of the plan', () => {
+    const place = account();
+    const elsewhere = fresh();
+    symlinkSync(elsewhere, join(place.root, HOME, 'skills'), 'junction');
+    const installed = install(place, { 'a.md': 'a', 'skills/b.md': 'b' });
+    expect(installed.refusal).toEqual({ code: 'plan.symlink', params: { path: `${HOME}/skills` } });
+    expect(installed.result?.applied).toBe(false);
+    expect(readdirSync(elsewhere)).toEqual([]);
+    expect(inHome(place.root, 'a.md')).toBeNull();
+  });
+});
+
+describe('a missing root', () => {
+  it('refuses without .orca/bots and creates nothing', () => {
+    const root = fresh();
+    const state = fresh();
+    expect(snapshotBot(requestFor({ root, state, clock: ids() }))).toEqual({
+      result: null,
+      findings: [],
+      refusal: { code: 'bots.root-missing', params: { path: '~/.orca/bots' } },
+    });
+    expect([readdirSync(root), readdirSync(state)]).toEqual([[], []]);
+  });
+
+  it('refuses a home that does not exist', () => {
+    const place = account();
+    expect(snapshotBot(requestFor(place, { name: 'cl-b' })).refusal).toEqual({
+      code: 'bots.home-missing',
+      params: { path: '~/.orca/bots/cl-b' },
+    });
+    expect(readdirSync(join(place.root, '.orca/bots'))).toEqual(['cl-a']);
+  });
+});
+
+describe('install', () => {
+  it('shows the plan without yes and changes nothing', () => {
+    const place = account({ 'CLAUDE.md': 'old' });
+    const shown = install(place, { 'CLAUDE.md': 'new', 'a.md': 'a' }, { yes: false });
+    expect(shown.refusal).toBeNull();
+    expect(shown.result?.plan.operations.map(({ kind, path }) => [kind, path])).toEqual([
+      ['replace', `${HOME}/CLAUDE.md`],
+      ['create', `${HOME}/a.md`],
+    ]);
+    expect([shown.result?.applied, inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'a.md')]).toEqual([
+      false,
+      'old',
+      null,
+    ]);
+  });
+
+  it('keeps a live file Claude Code rewrites', () => {
+    const place = account({ '.claude.json': '{"numStartups":3}' });
+    const installed = install(place, { '.claude.json': '{}', 'a.md': 'a' });
+    expect(installed.result?.plan.skipped).toEqual([
+      { code: 'bots.live-file-kept', severity: 'info', params: { path: `${HOME}/.claude.json` } },
+    ]);
+    expect([inHome(place.root, '.claude.json'), inHome(place.root, 'a.md')]).toEqual(['{"numStartups":3}', 'a']);
+  });
+});
+
+describe('a loosening', () => {
+  it('applies only with the second confirmation', () => {
+    const place = account();
+    const files = { 'settings.json': '{"permissions":{"allow":["Bash"]}}' };
+    const first = install(place, files);
+    expect([first.refusal, first.result?.loosening, inHome(place.root, 'settings.json')]).toEqual([
+      { code: 'bots.loosening-unconfirmed', params: {} },
+      [{ path: `${HOME}/settings.json`, key: 'permissions.allow', rule: 'Bash' }],
+      null,
+    ]);
+    const second = install(place, files, { loosen: true });
+    expect([second.refusal, second.result?.applied, inHome(place.root, 'settings.json')]).toEqual([
+      null,
+      true,
+      '{"permissions":{"allow":["Bash"]}}',
+    ]);
+  });
+
+  it('of an undo that removes a deny rule asks again', () => {
+    const place = account({ 'settings.json': '{"permissions":{"deny":[]}}' });
+    expect(install(place, { 'settings.json': '{"permissions":{"deny":["WebFetch"]}}' }).refusal).toBeNull();
+    const asked = undoBot({ ...requestFor(place), run: 'r1' });
+    expect([asked.refusal, asked.result?.loosening]).toEqual([
+      { code: 'bots.loosening-unconfirmed', params: {} },
+      [{ path: `${HOME}/settings.json`, key: 'permissions.deny', rule: 'WebFetch' }],
+    ]);
+    expect(inHome(place.root, 'settings.json')).toBe('{"permissions":{"deny":["WebFetch"]}}');
+    expect(undoBot({ ...requestFor(place, { loosen: true }), run: 'r1' }).refusal).toBeNull();
+    expect(inHome(place.root, 'settings.json')).toBe('{"permissions":{"deny":[]}}');
+  });
+});
+
+describe('undo', () => {
+  it('refuses a home that changed after the run and restores nothing', () => {
+    const place = account({ 'CLAUDE.md': 'old' });
+    expect(install(place, { 'CLAUDE.md': 'new', 'a.md': 'a' }).refusal).toBeNull();
+    writeFileSync(join(place.root, HOME, 'a.md'), 'edited');
+    expect(undoBot({ ...requestFor(place), run: 'r1' })).toEqual({
+      result: null,
+      findings: [],
+      refusal: { code: 'undo.file-changed', params: { path: `${HOME}/a.md` } },
+    });
+    expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'a.md')]).toEqual(['new', 'edited']);
+  });
+
+  it('takes every file of a run that failed mid-run back', () => {
+    const place = account({ 'CLAUDE.md': 'old' });
+    const failed = thrownBy(() =>
+      install(place, { 'CLAUDE.md': 'new', 'a.md': 'a' }, { at: failAt('temp-written', 1) }),
+    );
+    expect(failed).toBeInstanceOf(StepFailed);
+    expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'a.md')]).toEqual(['new', null]);
+    const undone = undoBot({ ...requestFor(place), run: 'r1' });
+    expect([undone.refusal, undone.result?.applied]).toEqual([null, true]);
+    expect([inHome(place.root, 'CLAUDE.md'), readdirSync(join(place.root, HOME))]).toEqual(['old', ['CLAUDE.md']]);
+  });
+});
+
+describe('snapshot and restore', () => {
+  it('restores the files of a snapshot', () => {
+    const place = account({ 'CLAUDE.md': 'old', '.claude.json': '{"numStartups":1}' });
+    const taken = snapshotBot(requestFor(place));
+    expect([taken.refusal, taken.result?.snapshot]).toEqual([null, '2026-11-18T22-17-39-123Z']);
+    writeFileSync(join(place.root, HOME, 'CLAUDE.md'), 'new');
+    writeFileSync(join(place.root, HOME, '.claude.json'), '{"numStartups":2}');
+    const restored = restoreBot({ ...requestFor(place), snapshot: '2026-11-18T22-17-39-123Z' });
+    expect([restored.refusal, inHome(place.root, 'CLAUDE.md'), inHome(place.root, '.claude.json')]).toEqual([
+      null,
+      'old',
+      '{"numStartups":2}',
+    ]);
+  });
+
+  it('refuses a snapshot that does not exist', () => {
+    const place = account();
+    expect(restoreBot({ ...requestFor(place), snapshot: '../x' }).refusal).toEqual({
+      code: 'bots.snapshot-missing',
+      params: { path: '../x' },
+    });
+  });
+});

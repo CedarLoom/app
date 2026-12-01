@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { isReservedName } from '@cedarloom/core';
+import { AgentName, isReservedName } from '@cedarloom/core';
 import { entryAt, errorCode } from './project-files.ts';
 
 // Windows ignores trailing dots and spaces in a name and compares names without case, so ".GIT." is ".git" there, and
@@ -8,10 +8,23 @@ const isGit = (part: string): boolean => /^(?:\.git|git~\d+)$/i.test(part.replac
 // "\\" and ":" separate paths and name alternate data streams on Windows.
 const isName = (part: string): boolean => part !== '' && part !== '.' && part !== '..' && !/[\\:\0]/.test(part);
 
-/** Whether a project-relative path is a file below `.claude/` or `.cedarloom/workflows/` and outside every `.git` folder. */
-export const inWriteRoots = (path: string): boolean => {
+/**
+ * What a run's root is: a project, or with `agent-home` the account's home folder, where only the agent homes
+ * `.orca/bots/<name>/` take writes.
+ */
+export type RootKind = 'project' | 'agent-home';
+
+const inAgentHome = ([first, second, name, ...rest]: string[]): boolean =>
+  first === '.orca' && second === 'bots' && AgentName.safeParse(name).success && rest.length > 0;
+
+/**
+ * Whether a root-relative path is a file outside every `.git` folder and, in a project, below `.claude/` or
+ * `.cedarloom/workflows/`, or with `agent-home` below `.orca/bots/<name>/` for a name AgentName allows.
+ */
+export const inWriteRoots = (path: string, kind: RootKind = 'project'): boolean => {
   const parts = path.split('/');
   if (!parts.every(isName) || parts.some(isGit)) return false;
+  if (kind === 'agent-home') return inAgentHome(parts);
   const [first, second] = parts;
   return (
     (first === '.claude' && parts.length > 1) || (first === '.cedarloom' && second === 'workflows' && parts.length > 2)

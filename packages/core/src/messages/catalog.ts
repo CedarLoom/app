@@ -14,6 +14,15 @@ export const MESSAGE_IDS = [
   'apply.recovered',
   'apply.unsettled',
   'apply.write-mismatch',
+  'bots.home-missing',
+  'bots.home-not-folder',
+  'bots.live-file-kept',
+  'bots.loosening-unconfirmed',
+  'bots.name-invalid',
+  'bots.root-missing',
+  'bots.snapshot-missing',
+  'bots.snapshot-skipped',
+  'bots.source-missing',
   'cli.bad-value',
   'cli.confirm-required',
   'cli.flag-conflict',
@@ -103,6 +112,15 @@ export interface MessagePlaceholders {
   'apply.recovered': 'path' | 'run';
   'apply.unsettled': 'path' | 'run';
   'apply.write-mismatch': 'path' | 'run';
+  'bots.home-missing': 'path';
+  'bots.home-not-folder': 'path';
+  'bots.live-file-kept': 'path';
+  'bots.loosening-unconfirmed': never;
+  'bots.name-invalid': 'name';
+  'bots.root-missing': 'path';
+  'bots.snapshot-missing': 'path';
+  'bots.snapshot-skipped': 'path';
+  'bots.source-missing': 'path';
   'cli.bad-value': 'flag' | 'value';
   'cli.confirm-required': never;
   'cli.flag-conflict': 'flags';
