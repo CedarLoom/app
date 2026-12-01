@@ -1,3 +1,4 @@
+import { basename, join } from 'node:path';
 import type { BotHomeRun, Refusal } from '@cedarloom/core';
 import {
   type HomeOutcome,
@@ -5,6 +6,7 @@ import {
   installBot,
   restoreBot,
   snapshotBot,
+  stateDir,
   storeDir,
   undoBot,
 } from '@cedarloom/use-cases';
@@ -41,8 +43,9 @@ const requestOf = (io: Io, name: string, yes: boolean, loosen: boolean): HomeReq
   // The user database's home folder, never HOME, so no variable moves the root.
   account: io.accountHome(),
   name,
-  // Beside the store a project at the same folder would have, as its journal paths start at the account's home folder.
-  storeDirOf: (home) => `${storeDir({ ...io, projectRoot: home })}-agent-home`,
+  // Named apart from a project store at the same folder, as its journal paths start at the account's home folder; a
+  // relative CEDARLOOM_STATE_DIR resolves from the working folder, never inside the home.
+  storeDirOf: (home) => join(stateDir(io), `${basename(storeDir({ ...io, projectRoot: home }))}-agent-home`),
   clock: io.clock,
   yes,
   loosen,

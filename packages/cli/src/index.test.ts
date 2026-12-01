@@ -865,3 +865,15 @@ describe('bots install', () => {
     expect(readdirSync(accountHome)).toEqual([]);
   });
 });
+
+it('keeps the store of an agent home out of the home with a relative state folder', () => {
+  const accountHome = fresh();
+  const cwd = fresh();
+  mkdirSync(join(accountHome, '.orca/bots/cl-a'), { recursive: true });
+  const shown = ran(['bots', 'snapshot', 'cl-a', '--json'], cwd, {
+    accountHome: () => accountHome,
+    env: { CEDARLOOM_STATE_DIR: 'state' },
+  });
+  expect(shown.code).toBe(4);
+  expect([readdirSync(join(accountHome, '.orca/bots/cl-a')), readdirSync(cwd)]).toEqual([[], ['state']]);
+});
