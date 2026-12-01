@@ -15,9 +15,16 @@ export type Loosening = z.infer<typeof Loosening>;
 type Found = Omit<Loosening, 'path'>;
 type Members = Record<string, JsonValue>;
 
-const SETTINGS = 'settings.json';
+// The settings files Claude Code reads in a home, the project ones included for a bot that works in its home.
+const SETTINGS = new Set([
+  'settings.json',
+  'settings.local.json',
+  '.claude/settings.json',
+  '.claude/settings.local.json',
+]);
 const PRE_MERGE = 'pre-merge.json';
-const ROLE = 'CEDARLOOM_ROLE';
+// The keys that run or switch off hooks and plugins, where the guards live, and the command that supplies the API key.
+const GUARDED = ['apiKeyHelper', 'disableAllHooks', 'enabledPlugins', 'hooks', 'sandbox'];
 
 const isMembers = (value: JsonValue | undefined): value is Members =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -56,41 +63,48 @@ const listLoosening = (
   return to.filter((rule) => !from.includes(rule)).map((rule) => ({ key, rule }));
 };
 
-const permissionsLoosening = (before: JsonValue | undefined, after: JsonValue | undefined): Found[] => {
+// How each member of an object setting loosens, by `each`; a side that is no object loosens as a whole where they differ.
+const membersLoosening = (
+  key: string,
+  before: JsonValue | undefined,
+  after: JsonValue | undefined,
+  each: (key: string, was: JsonValue | undefined, is: JsonValue | undefined) => Found[],
+): Found[] => {
   const [was, is] = [before ?? {}, after ?? {}];
-  if (!isMembers(was) || !isMembers(is)) return same(before, after) ? [] : [{ key: 'permissions', rule: null }];
+  if (!isMembers(was) || !isMembers(is)) return same(before, after) ? [] : [{ key, rule: null }];
   const names = [...new Set([...Object.keys(was), ...Object.keys(is)])].toSorted();
-  return names.flatMap((name) => {
-    const key = `permissions.${name}`;
-    if (name === 'allow') return listLoosening(key, was[name], is[name], true);
-    if (name === 'deny' || name === 'ask') return listLoosening(key, was[name], is[name], false);
-    return same(was[name], is[name]) ? [] : [{ key, rule: null }];
-  });
+  return names.flatMap((name) => each(`${key}.${name}`, was[name], is[name]));
 };
 
-const roleOf = (members: Members): JsonValue | undefined => {
-  const env = members['env'];
-  return isMembers(env) ? env[ROLE] : env;
+const changed = (key: string, was: JsonValue | undefined, is: JsonValue | undefined): Found[] =>
+  same(was, is) ? [] : [{ key, rule: null }];
+
+const permissionLoosening = (key: string, was: JsonValue | undefined, is: JsonValue | undefined): Found[] => {
+  if (key === 'permissions.allow') return listLoosening(key, was, is, true);
+  if (key === 'permissions.deny' || key === 'permissions.ask') return listLoosening(key, was, is, false);
+  return changed(key, was, is);
 };
 
 const settingsLoosening = (before: string | null, after: string | null): Found[] => {
   const [was, is] = [membersOf(before), membersOf(after)];
   if (was === undefined || is === undefined) return [{ key: '', rule: null }];
   return [
-    ...permissionsLoosening(was['permissions'], is['permissions']),
-    ...(same(was['sandbox'], is['sandbox']) ? [] : [{ key: 'sandbox', rule: null }]),
-    ...(same(roleOf(was), roleOf(is)) ? [] : [{ key: `env.${ROLE}`, rule: null }]),
+    ...membersLoosening('permissions', was['permissions'], is['permissions'], permissionLoosening),
+    ...GUARDED.flatMap((key) => changed(key, was[key], is[key])),
+    ...membersLoosening('env', was['env'], is['env'], changed),
   ];
 };
 
 /**
  * How changing one home-relative file from `before` to `after` (null: no file) loosens the home's permissions. In
- * `settings.json`: an added `permissions.allow` rule, a removed `permissions.deny` or `permissions.ask` rule, any other
- * change under `permissions` (such as `defaultMode`), any change under `sandbox` or of `env.CEDARLOOM_ROLE`, and a text
- * on either side that is not a JSON object. `pre-merge.json`: any change, its creation and removal included.
+ * `settings.json`, `settings.local.json` and both in `.claude/`: an added `permissions.allow` rule, a removed
+ * `permissions.deny` or `permissions.ask` rule, any other change under `permissions` (such as `defaultMode`), any
+ * change of `apiKeyHelper`, `disableAllHooks`, `enabledPlugins`, `hooks`, `sandbox` or a variable in `env`, and a text
+ * on either side that is not a JSON object. `pre-merge.json`: any change, its creation and removal included. `path` is
+ * compared as given: the caller folds it where the disk ignores case.
  */
 export const loosening = (path: string, before: string | null, after: string | null): Loosening[] => {
   if (before === after) return [];
   if (path === PRE_MERGE) return [{ path, key: '', rule: null }];
-  return path === SETTINGS ? settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule })) : [];
+  return SETTINGS.has(path) ? settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule })) : [];
 };
