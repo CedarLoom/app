@@ -30,6 +30,9 @@ jobs:
     concurrency:
       group: ${{ github.workflow }}-release-please
       cancel-in-progress: false
+    # The App's private key is a secret of this environment (deployment branch main only), so a workflow pushed on
+    # another branch cannot read it, as it could a repository secret.
+    environment: release
     permissions:
       contents: write
       pull-requests: write
