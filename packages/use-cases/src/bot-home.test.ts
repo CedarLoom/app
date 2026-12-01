@@ -328,6 +328,15 @@ describe('snapshot and restore', () => {
     expect(statSync(copy).mode & 0o777).toBe(0o600);
   });
 
+  it.skipIf(process.platform === 'win32')('makes the folders of a snapshot private', () => {
+    const place = account();
+    mkdirSync(join(place.root, HOME, 'projects'), { mode: 0o700 });
+    writeFileSync(join(place.root, HOME, 'projects/a.md'), 'a');
+    expect(snapshotBot(requestFor(place)).refusal).toBeNull();
+    const folders = ['.cedarloom', '.cedarloom/snapshots', '.cedarloom/snapshots/2026-11-18T22-17-39-123Z/projects'];
+    expect(folders.map((path) => statSync(join(place.root, HOME, path)).mode & 0o777)).toEqual([0o700, 0o700, 0o700]);
+  });
+
   it('names no snapshot for an empty home', () => {
     const place = account();
     expect(snapshotBot(requestFor(place)).result).toMatchObject({ snapshot: null, applied: true, run: null });

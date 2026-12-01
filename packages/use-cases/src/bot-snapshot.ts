@@ -60,6 +60,8 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
           kind: { agentHome: request.name },
           plan,
           modes,
+          // Private folders, as a copy's privacy may come from a folder above it in the home.
+          folderMode: 0o700,
           run: { kind: 'apply', action: 'bot.snapshot', subject: request.name, undoes: null, generatedFrom: [] },
         },
         request.at,

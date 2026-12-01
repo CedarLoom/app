@@ -44,6 +44,8 @@ export interface ApplyRequest {
   earlier?: Finding[];
   /** The permission bits of the file each create writes, by its position in the plan; a new file's default otherwise. */
   modes?: ReadonlyMap<number, number>;
+  /** The permission bits of each folder a step makes, before the umask; 0o777 otherwise. */
+  folderMode?: number;
   /** The settings entries each operation writes or removes, by its position in the plan; none otherwise. */
   entries?: ReadonlyMap<number, SettingsEntry[]>;
 }
@@ -65,6 +67,7 @@ interface Step {
   root: string;
   at: At;
   modes: ReadonlyMap<number, number>;
+  folderMode: number;
 }
 
 /** A step that stopped: its refusal, and whether it changed its path before. */
@@ -375,7 +378,7 @@ const step = (context: Step, position: number, op: PlanOperation): Stop | undefi
     mode = file.mode;
     if (op.afterHash === null) store.deleting(run, position, mode);
   }
-  const made = makeFolders(dirname(path), 0o777, levels(op.path));
+  const made = makeFolders(dirname(path), context.folderMode, levels(op.path));
   if (made > 0) store.madeFolders(run, position, made);
   const relinked = wayRefusal(root, op.path);
   if (relinked !== undefined) return untouched(relinked);
@@ -438,7 +441,7 @@ const steps = (context: Step, operations: readonly PlanOperation[]): Refusal | n
  * findings of StepFailed report, and throws StepFailed.
  */
 export const apply = (store: RunStore, request: ApplyRequest, at: At = () => undefined): Applied => {
-  const { root, kind, plan, run, earlier = [], modes = new Map() } = request;
+  const { root, kind, plan, run, earlier = [], modes = new Map(), folderMode = 0o777 } = request;
   const findings = [...earlier, ...recover(store, root)];
   const { operations } = plan;
   if (operations.length === 0) return { run: null, refusal: null, findings };
@@ -449,7 +452,11 @@ export const apply = (store: RunStore, request: ApplyRequest, at: At = () => und
   const begun = store.begin({ ...run, planHash: plan.planHash, operations: journaled });
   if (!begun.ok) return { run: null, refusal: begun.refusal, findings };
   try {
-    return { run: begun.value, refusal: steps({ store, run: begun.value, root, at, modes }, operations), findings };
+    return {
+      run: begun.value,
+      refusal: steps({ store, run: begun.value, root, at, modes, folderMode }, operations),
+      findings,
+    };
   } catch (error) {
     // Settled now where the filesystem allows, so the run is not listed as running while this process holds the store.
     const after = afterRecovery(store, root, error);
