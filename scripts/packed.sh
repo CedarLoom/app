@@ -27,7 +27,10 @@ zod=$(pnpm --filter @cedarloom/core exec node -p "require('node:path').dirname(r
 
 cd "$work"
 echo '{ "private": true, "overrides": { "zod": "file:./zod.tgz" } }' >package.json
-npm install --ignore-scripts --no-audit --no-fund "$tarballs"/cedarloom-*.tgz
+# By name and version, so tarballs of an earlier version in a kept folder stay out.
+npm install --ignore-scripts --no-audit --no-fund \
+  "$tarballs/cedarloom-core-$expected.tgz" "$tarballs/cedarloom-use-cases-$expected.tgz" \
+  "$tarballs/cedarloom-cli-$expected.tgz" "$tarballs/cedarloom-app-$expected.tgz"
 for bin in cedarloom cloom cedarloom-app; do
   found=$(npx --no-install "$bin" --version)
   if [ "$found" != "$expected" ]; then
