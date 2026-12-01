@@ -1,6 +1,7 @@
 import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
+import { cedarloomSitesColumn } from './cedarloom-sites';
 import { repoFacts } from './scripts/repo-facts.mts';
 
 const slug = 'CedarLoom/app';
@@ -16,10 +17,7 @@ const footer: Preset.ThemeConfig['footer'] = {
         { label: 'License', href: `${repo}/blob/main/LICENSE` },
       ],
     },
-    {
-      title: 'CedarLoom',
-      items: [{ label: 'The plugins', href: 'https://cedarloom.github.io/cedarloom/' }],
-    },
+    cedarloomSitesColumn('App'),
   ],
   copyright: 'Code and docs under the MIT license. The CedarLoom name and logos are not.',
 };
