@@ -8,7 +8,8 @@ name: Release
 #
 # The release pull request opens with a GitHub App token when one is configured, so that its required checks run without
 # approval (a pull request changed with GITHUB_TOKEN starts no runs until someone approves them). Without one the job
-# falls back to GITHUB_TOKEN, and a maintainer starts the runs on the release pull request.
+# falls back to GITHUB_TOKEN, and a maintainer starts the runs on the release pull request; the tag ruleset on v* lets
+# only the App create the release tag (docs/releasing.md).
 on:
   push:
     branches: [main]
@@ -99,15 +100,15 @@ jobs:
             if [ -z "$found" ]; then echo "@cedarloom/$package@$version is not on npm"; missing=true; fi
           done
           if [ "$missing" = true ] && [ "$tagged" != "$SHA" ]; then
-            echo "::error::v$version names $tagged, not $SHA: npm provenance records the run's commit, so rerun the Release run of $tagged"
+            echo "::error::v$version names $tagged, not $SHA: npm provenance records the run's commit, so only the Release run of $tagged publishes it; rerun that run unless it is still in progress"
             exit 1
           fi
           echo "missing=$missing" >> "$GITHUB_OUTPUT"
-      # The commit the tag names, which the gate found to be this run's commit.
+      # This run's commit, which the gate found the tag names; by SHA, so a tag moved after the gate changes nothing.
       - if: ${{ steps.gate.outputs.missing == 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: refs/tags/v${{ steps.gate.outputs.version }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - if: ${{ steps.gate.outputs.missing == 'true' }}
         name: The tagged commit carries the version
