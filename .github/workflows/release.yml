@@ -134,6 +134,8 @@ jobs:
             ${{ runner.temp }}/tarballs/cedarloom-app-*.tgz
           if-no-files-found: error
           retention-days: 7
+          # "Re-run all jobs" uploads the tarballs again under the same name.
+          overwrite: true
 
   # Holds the OIDC token, so it checks out nothing and runs no repository code: it publishes the tarballs `build` made.
   publish:

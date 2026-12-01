@@ -53,7 +53,7 @@ How the `cedarloom` and `cloom` commands and `cedarloom-app` reach npm, so that 
 
 ## Recovery when a tagged commit cannot publish
 
-A failed release is rerun from the run of the release merge ("Re-run failed jobs"); a run of any later commit refuses to publish it (above). Every rerun rebuilds the same tagged commit, so a failure in its content (npm rejects a package, a check fails only on the runner) stays. Then:
+A failed release is rerun from the run of the release merge; a run of any later commit refuses to publish it (above). "Re-run failed jobs" keeps a `build` that succeeded and reuses its tarballs while their artifact exists (7 days); after that, use "Re-run all jobs", which builds them again. Either way the rerun builds the same tagged commit, so a failure in its content (npm rejects a package, a check fails only on the runner) stays. Then:
 
 1. Push the fix to `main` with a `fix:` commit and merge the next release pull request (the next patch version); the gate follows the new root version.
 2. The stuck version stays a tag and a GitHub Release without (all of) its npm packages: edit its release notes to say so.
