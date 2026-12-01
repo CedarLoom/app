@@ -38,7 +38,7 @@ const config = async (): Promise<Config> => ({
   onBrokenAnchors: 'throw',
   markdown: { hooks: { onBrokenMarkdownLinks: 'throw' } },
   // The logos stay in brand/ under their own terms; the site serves them from there.
-  staticDirectories: ['../brand'],
+  staticDirectories: ['static', '../brand'],
   i18n: { defaultLocale: 'en', locales: ['en'] },
   presets: [
     [
@@ -62,6 +62,7 @@ const config = async (): Promise<Config> => ({
       title: 'CedarLoom app',
       logo: { alt: '', src: 'cedarloom-icon.svg' },
       items: [
+        { to: '/getting-started', label: 'Getting started', position: 'left' },
         { to: '/cli', label: 'Command line', position: 'left' },
         { to: '/web-ui', label: 'Web UI', position: 'left' },
         // Read once per build: the browser makes no request to GitHub.
