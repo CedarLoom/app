@@ -333,6 +333,19 @@ describe('snapshot and restore', () => {
     expect(snapshotBot(requestFor(place)).result).toMatchObject({ snapshot: null, applied: true, run: null });
   });
 
+  it('refuses a snapshot that stopped part way and restores nothing', () => {
+    const place = account({ 'a.md': 'a', 'b.md': 'b' });
+    expect(thrownBy(() => snapshotBot(requestFor(place, { at: failAt('temp-written', 1) })))).toBeInstanceOf(
+      StepFailed,
+    );
+    writeFileSync(join(place.root, HOME, 'a.md'), 'new');
+    expect(restoreBot({ ...requestFor(place), snapshot: '2026-11-18T22-17-39-123Z' }).refusal).toEqual({
+      code: 'bots.snapshot-incomplete',
+      params: { path: '2026-11-18T22-17-39-123Z' },
+    });
+    expect(inHome(place.root, 'a.md')).toBe('new');
+  });
+
   it('refuses a snapshot that does not exist', () => {
     const place = account();
     expect(restoreBot({ ...requestFor(place), snapshot: '../x' }).refusal).toEqual({

@@ -11,7 +11,7 @@ import {
 import { isCredentials } from './agent-home.ts';
 import { apply, wayRefusal } from './apply.ts';
 import { confirmed, type HomeOutcome, type HomeRequest, inHome, type Place, stopped } from './bot-home-run.ts';
-import { SNAPSHOTS } from './bot-snapshot.ts';
+import { DONE, SNAPSHOTS } from './bot-snapshot.ts';
 import { listing } from './home-listing.ts';
 import { entryAt, errorCode, fileAt, sha256 } from './project-files.ts';
 import { operation } from './undo.ts';
@@ -137,6 +137,9 @@ export const restoreBot = (request: HomeRequest & { snapshot: string }): HomeOut
     const block = blockOnWay(request.account, folder);
     if (block?.found === 'link') return stopped(refusal('plan.symlink', block.at));
     if (block !== undefined || entryAt(join(request.account, folder)) === undefined) return stopped(missing);
+    if (entryAt(join(request.account, `${folder}${DONE}`))?.isFile() !== true) {
+      return stopped(refusal('bots.snapshot-incomplete', snapshot));
+    }
     return written(request, place, {
       action: 'restore',
       snapshot,

@@ -372,6 +372,10 @@ msgid "bots.snapshot-missing"
 msgstr "The agent home has no snapshot {path}. Nothing was changed."
 
 #. js-lingui-explicit-id
+msgid "bots.snapshot-incomplete"
+msgstr "The snapshot {path} stopped before all its files were copied, so it cannot be restored. Nothing was changed."
+
+#. js-lingui-explicit-id
 msgid "bots.live-file-kept"
 msgstr "{path} is a file Claude Code rewrites while it runs, so CedarLoom kept the existing file."
 

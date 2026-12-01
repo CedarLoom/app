@@ -12,6 +12,9 @@ import { inWriteRoots } from './write-roots.ts';
 /** The folder of an agent home's snapshots, relative to the home. */
 export const SNAPSHOTS = '.cedarloom/snapshots';
 
+/** The ending of the file beside a snapshot's folder that marks the snapshot as complete. */
+export const DONE = '.done';
+
 /**
  * bots snapshot: copies every UTF-8 text file of the agent home, live files included, into a new snapshot folder of the
  * home as one run; a link or another file is skipped with bots.snapshot-skipped, the login file with
@@ -43,6 +46,9 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
         operations.push(operation(`${home}/${SNAPSHOTS}/${snapshot}/${relative}`, null, file.bytes.toString('utf8')));
       } else skipped.push({ code: 'bots.snapshot-skipped', severity: 'warning', params: { path } });
     }
+    // The last step, so a run that stops part way leaves a snapshot that restore refuses.
+    if (operations.length > 0)
+      operations.push(operation(`${home}/${SNAPSHOTS}/${snapshot}${DONE}`, null, `${snapshot}\n`));
     const plan = { planHash: planHash(operations, sha256), operations, skipped };
     // An empty home gives no snapshot folder to restore from.
     const taken = operations.length === 0 ? null : snapshot;

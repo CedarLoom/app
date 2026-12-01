@@ -49,6 +49,11 @@
       " is not an agent home name. A name starts with cl- and holds only lowercase letters, digits and hyphens."
     ],
     "bots.root-missing": [["path"], " does not exist, so there is no agent home to write to. Nothing was changed."],
+    "bots.snapshot-incomplete": [
+      "The snapshot ",
+      ["path"],
+      " stopped before all its files were copied, so it cannot be restored. Nothing was changed."
+    ],
     "bots.snapshot-missing": ["The agent home has no snapshot ", ["path"], ". Nothing was changed."],
     "bots.snapshot-skipped": [
       ["path"],

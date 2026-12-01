@@ -21,6 +21,7 @@ export const MESSAGE_IDS = [
   'bots.loosening-unconfirmed',
   'bots.name-invalid',
   'bots.root-missing',
+  'bots.snapshot-incomplete',
   'bots.snapshot-missing',
   'bots.snapshot-skipped',
   'bots.source-missing',
@@ -121,6 +122,7 @@ export interface MessagePlaceholders {
   'bots.loosening-unconfirmed': never;
   'bots.name-invalid': 'name';
   'bots.root-missing': 'path';
+  'bots.snapshot-incomplete': 'path';
   'bots.snapshot-missing': 'path';
   'bots.snapshot-skipped': 'path';
   'bots.source-missing': 'path';

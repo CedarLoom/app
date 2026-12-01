@@ -73,6 +73,7 @@ Four commands write the files of an agent home, `~/.orca/bots/<name>/`, where `<
 | `plan.path-outside-roots`    | A path is outside the home, such as one in a `.git` folder.                                                                  |
 | `bots.source-missing`        | `<dir>` of `install` is not a readable folder.                                                                               |
 | `bots.snapshot-missing`      | The home has no such snapshot.                                                                                               |
+| `bots.snapshot-incomplete`   | The snapshot run stopped before its last step, so `<snapshot>.done` beside its folder is missing.                            |
 | `bots.store-in-home`         | The state store would lie inside the home, such as with a relative `CEDARLOOM_STATE_DIR` and the working folder in the home. |
 | `bots.loosening-unconfirmed` | The plan loosens the home's permissions and `--loosen` is missing.                                                           |
 | `undo.file-changed`          | A file the run wrote changed after the run.                                                                                  |
