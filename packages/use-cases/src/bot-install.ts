@@ -8,7 +8,7 @@ import {
   type Refusal,
   SnapshotId,
 } from '@cedarloom/core';
-import { apply } from './apply.ts';
+import { apply, wayRefusal } from './apply.ts';
 import { confirmed, type HomeOutcome, type HomeRequest, inHome, type Place, stopped } from './bot-home-run.ts';
 import { SNAPSHOTS } from './bot-snapshot.ts';
 import { listing } from './home-listing.ts';
@@ -22,8 +22,14 @@ const LIVE =
 
 const refusal = (code: Refusal['code'], path: string): Refusal => ({ code, params: { path } });
 
+/** A source file's text and permission bits. */
+interface Text {
+  text: string;
+  mode: number;
+}
+
 // The text files below a source folder by their relative paths; a link or a file that is not UTF-8 text refuses.
-const sourceTexts = (folder: string, shownAs: string): Map<string, string> | Refusal => {
+const sourceTexts = (folder: string, shownAs: string): Map<string, Text> | Refusal => {
   let found: { files: string[]; links: string[] };
   try {
     found = listing(folder);
@@ -33,24 +39,34 @@ const sourceTexts = (folder: string, shownAs: string): Map<string, string> | Ref
   }
   const [link] = found.links;
   if (link !== undefined) return refusal('plan.symlink', `${shownAs}/${link}`);
-  const texts = new Map<string, string>();
+  const texts = new Map<string, Text>();
   for (const path of found.files.toSorted()) {
     const file = fileAt(join(folder, path));
     if (typeof file !== 'object' || !isUtf8(file.bytes)) return refusal('plan.not-text', `${shownAs}/${path}`);
-    texts.set(path, file.bytes.toString('utf8'));
+    texts.set(path, { text: file.bytes.toString('utf8'), mode: file.mode });
   }
   return texts;
 };
 
-// The plan that writes each text into the home: a create or a replace where it differs, none for a live file that exists.
-const writePlan = (account: string, home: string, texts: Map<string, string>): PlanPreview | Refusal => {
+// The plan that writes each text into the home: a create or a replace where it differs, none for a live file that
+// exists; a create keeps the source file's permission bits.
+const writePlan = (
+  account: string,
+  home: string,
+  texts: Map<string, Text>,
+): { plan: PlanPreview; modes: Map<number, number> } | Refusal => {
   const operations: PlanOperation[] = [];
+  const modes = new Map<number, number>();
   const skipped: Finding[] = [];
-  for (const [relative, text] of texts) {
+  for (const [relative, { text, mode }] of texts) {
     const path = `${home}/${relative}`;
     if (!inWriteRoots(path, 'agent-home')) return refusal('plan.path-outside-roots', path);
+    // Before the read, so a linked folder in the home never shows text from outside it.
+    const way = wayRefusal(account, path);
+    if (way !== undefined) return way;
     const found = fileAt(join(account, path));
     if (found === 'absent') {
+      modes.set(operations.length, mode);
       operations.push(operation(path, null, text));
       continue;
     }
@@ -63,20 +79,21 @@ const writePlan = (account: string, home: string, texts: Map<string, string>): P
     const current = found.bytes.toString('utf8');
     if (current !== text) operations.push(operation(path, current, text));
   }
-  return { planHash: planHash(operations, sha256), operations, skipped };
+  return { plan: { planHash: planHash(operations, sha256), operations, skipped }, modes };
 };
 
 /** What a write run writes into the home: the texts of a folder, or what stopped reading them. */
 interface Source {
   action: 'install' | 'restore';
   snapshot: string | null;
-  texts: Map<string, string> | Refusal;
+  texts: Map<string, Text> | Refusal;
 }
 
 const written = (request: HomeRequest, { home, store }: Place, { action, snapshot, texts }: Source): HomeOutcome => {
   if (!(texts instanceof Map)) return stopped(texts);
-  const plan = writePlan(request.account, home, texts);
-  if ('code' in plan) return stopped(plan);
+  const planned = writePlan(request.account, home, texts);
+  if ('code' in planned) return stopped(planned);
+  const { plan, modes } = planned;
   return confirmed(request, home, { action, snapshot, plan, findings: [] }, () =>
     apply(
       store,
@@ -84,6 +101,7 @@ const written = (request: HomeRequest, { home, store }: Place, { action, snapsho
         root: request.account,
         kind: 'agent-home',
         plan,
+        modes,
         run: { kind: 'apply', action: `bot.${action}`, subject: request.name, undoes: null, generatedFrom: [] },
       },
       request.at,

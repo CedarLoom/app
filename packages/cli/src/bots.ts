@@ -20,7 +20,8 @@ const textOf = ({ plan, loosening, applied, run }: BotHomeRun): string => {
   const loosens = columns(
     loosening.map(({ path, key, rule }) => [message('output.bots-loosening'), path, key, rule ?? '']),
   );
-  return `${steps}${loosens}${applied && run !== null ? `${message('output.bots-applied', { run })}\n` : ''}`;
+  const kept = plan.skipped.map(({ code, params }) => `${message(code, params)}\n`).join('');
+  return `${steps}${kept}${loosens}${applied && run !== null ? `${message('output.bots-applied', { run })}\n` : ''}`;
 };
 
 // Without --yes a shown plan waits for its confirmation.
@@ -38,9 +39,10 @@ const outcomeOf = (outcome: HomeOutcome, yes: boolean): Outcome => ({
 
 const requestOf = (io: Io, name: string, yes: boolean, loosen: boolean): HomeRequest => ({
   // The user database's home folder, never HOME, so no variable moves the root.
-  account: io.accountHome,
+  account: io.accountHome(),
   name,
-  storeDirOf: (home) => storeDir({ ...io, projectRoot: home }),
+  // Beside the store a project at the same folder would have, as its journal paths start at the account's home folder.
+  storeDirOf: (home) => `${storeDir({ ...io, projectRoot: home })}-agent-home`,
   clock: io.clock,
   yes,
   loosen,

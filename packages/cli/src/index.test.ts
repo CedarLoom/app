@@ -76,7 +76,9 @@ const ran = (argv: string[], cwd: string, change: Partial<Io> = {}) => {
     ...machine,
     // A home of its own, so no doctor run reads the plugins or settings of the checkout it runs in.
     home: fresh(),
-    accountHome: fresh(),
+    accountHome: () => {
+      throw new Error('only a bots test reads the account home');
+    },
     node: '26.13.0',
     version: '0.0.0',
     required: '>=26',
@@ -833,7 +835,7 @@ describe('bots install', () => {
     const source = fresh();
     mkdirSync(join(accountHome, '.orca/bots/cl-a'), { recursive: true });
     writeFileSync(join(source, 'CLAUDE.md'), 'a');
-    const shown = ran(['bots', 'install', 'cl-a', source, '--json'], source, { accountHome });
+    const shown = ran(['bots', 'install', 'cl-a', source, '--json'], source, { accountHome: () => accountHome });
     expect(shown).toMatchObject({
       code: 4,
       document: {
@@ -854,7 +856,9 @@ describe('bots install', () => {
 
   it('refuses without ~/.orca/bots', () => {
     const accountHome = fresh();
-    expect(ran(['bots', 'install', 'cl-a', '.', '--yes', '--json'], accountHome, { accountHome })).toMatchObject({
+    expect(
+      ran(['bots', 'install', 'cl-a', '.', '--yes', '--json'], accountHome, { accountHome: () => accountHome }),
+    ).toMatchObject({
       code: 3,
       document: { result: null, refusals: [{ code: 'bots.root-missing', params: { path: '~/.orca/bots' } }] },
     });

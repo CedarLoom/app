@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type ApplyRequest, apply, StepFailed } from './apply.ts';
@@ -119,8 +119,11 @@ describe('links on the way to an agent home', () => {
     const elsewhere = fresh();
     symlinkSync(elsewhere, join(place.root, HOME, 'skills'), 'junction');
     const installed = install(place, { 'a.md': 'a', 'skills/b.md': 'b' });
-    expect(installed.refusal).toEqual({ code: 'plan.symlink', params: { path: `${HOME}/skills` } });
-    expect(installed.result?.applied).toBe(false);
+    expect(installed).toEqual({
+      result: null,
+      findings: [],
+      refusal: { code: 'plan.symlink', params: { path: `${HOME}/skills` } },
+    });
     expect(readdirSync(elsewhere)).toEqual([]);
     expect(inHome(place.root, 'a.md')).toBeNull();
   });
@@ -245,6 +248,19 @@ describe('snapshot and restore', () => {
       'old',
       '{"numStartups":2}',
     ]);
+  });
+
+  it.skipIf(process.platform === 'win32')('keeps a private file private in the snapshot', () => {
+    const place = account({ '.claude.json': '{}' });
+    chmodSync(join(place.root, HOME, '.claude.json'), 0o600);
+    expect(snapshotBot(requestFor(place)).refusal).toBeNull();
+    const copy = join(place.root, HOME, '.cedarloom/snapshots/2026-11-18T22-17-39-123Z/.claude.json');
+    expect(statSync(copy).mode & 0o777).toBe(0o600);
+  });
+
+  it('names no snapshot for an empty home', () => {
+    const place = account();
+    expect(snapshotBot(requestFor(place)).result).toMatchObject({ snapshot: null, applied: true, run: null });
   });
 
   it('refuses a snapshot that does not exist', () => {

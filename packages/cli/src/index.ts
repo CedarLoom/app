@@ -136,9 +136,7 @@ export const run = (manifest: { version: string; engines: { node: string } }): v
     },
     home: homedir(),
     // Read only by a bots command; the user database's entry, which no variable changes.
-    get accountHome() {
-      return userInfo().homedir;
-    },
+    accountHome: () => userInfo().homedir,
     platform: process.platform,
     realpath: realpathSync.native,
     node: process.versions.node,
