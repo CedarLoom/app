@@ -8,11 +8,20 @@ const required = manifest.engines.node;
 const found = process.versions.node;
 const json = process.argv.includes('--json');
 
+// The catalog of core: from the workspace package, or from the copy the build ships beside the bundle that inlines core.
+function coreCatalog() {
+  try {
+    return require('@cedarloom/core/messages/en.json');
+  } catch {
+    return require('@cedarloom/app/core-messages.json');
+  }
+}
+
 // The English text of a code from the catalog of core, or the code alone when the catalog does not load.
 function messageOf(code, params) {
   let parts;
   try {
-    parts = require('@cedarloom/core/messages/en.json').messages[code];
+    parts = coreCatalog().messages[code];
   } catch {
     return code;
   }

@@ -15,32 +15,36 @@
     "cedarloom": "bin/cedarloom.js",
     "cloom": "bin/cedarloom.js"
   },
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./core-messages.json": "./dist/core-messages.json"
+  },
   "publishConfig": {
     "access": "public",
     "exports": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      ".": "./dist/index.js",
+      "./core-messages.json": "./dist/core-messages.json"
     }
   },
   "files": [
     "bin",
-    "dist",
-    "!dist/**/*.test.*"
+    "dist"
   ],
   "scripts": {
     "typecheck": "tsc",
-    "build": "node --eval \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc --noEmit false --declaration --rootDir src --outDir dist",
+    "build": "vite build --ssr src/index.ts --outDir dist --emptyOutDir --target esnext && node --eval \"fs.cpSync('../core/src/messages/en.json', 'dist/core-messages.json')\"",
     "prepack": "pnpm run build",
     "messages": "node ../core/scripts/compile-messages.ts && biome format --write src/messages"
   },
   "dependencies": {
-    "@cedarloom/core": "workspace:*",
-    "@cedarloom/use-cases": "workspace:*"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
+    "@cedarloom/core": "workspace:*",
+    "@cedarloom/use-cases": "workspace:*",
     "@types/node": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vite": "catalog:"
   }
 }
