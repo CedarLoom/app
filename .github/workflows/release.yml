@@ -21,7 +21,8 @@ defaults:
 
 # Concurrency is per job, not per workflow: GitHub keeps one pending run per group and cancels the one waiting before
 # it, so a later push must not cancel the run of the release merge. Every step after release-please reads the tag and
-# the registry, not the event, so a later run does the same work as the one it replaced.
+# the registry, not the event. Only the run of the commit a release tag names publishes that release, since npm
+# provenance records the run's commit: a release whose run failed or was replaced is published by rerunning that run.
 jobs:
   release-please:
     if: github.repository == 'CedarLoom/app'
@@ -78,11 +79,13 @@ jobs:
           version=$(gh api "repos/$REPO/contents/package.json?ref=$SHA" -H 'Accept: application/vnd.github.raw' | jq -r '.version // empty')
           if [ -z "$version" ]; then echo "No version in package.json: nothing was released yet."; exit 0; fi
           if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::package.json has version $version"; exit 1; fi
-          # git ls-remote --exit-code: 0 the tag exists, 2 it does not, anything else an error.
+          # git ls-remote --exit-code: 0 the tag exists, 2 it does not, anything else an error. The peeled ref, listed
+          # last, names the commit of an annotated tag.
           rc=0
-          git ls-remote --exit-code "https://github.com/$REPO" "refs/tags/v$version" >/dev/null || rc=$?
+          refs=$(git ls-remote --exit-code "https://github.com/$REPO" "refs/tags/v$version" "refs/tags/v$version^{}") || rc=$?
           if [ "$rc" -eq 2 ]; then echo "No tag v$version: nothing to publish."; exit 0; fi
           if [ "$rc" -ne 0 ]; then echo "::error::git ls-remote failed ($rc)"; exit 1; fi
+          tagged=$(printf '%s\n' "$refs" | tail -n 1 | cut -f 1)
           echo "version=$version" >> "$GITHUB_OUTPUT"
           # Only E404 or empty output means missing; any other error stops the job, so it neither skips nor publishes.
           missing=false
@@ -95,8 +98,12 @@ jobs:
             fi
             if [ -z "$found" ]; then echo "@cedarloom/$package@$version is not on npm"; missing=true; fi
           done
+          if [ "$missing" = true ] && [ "$tagged" != "$SHA" ]; then
+            echo "::error::v$version names $tagged, not $SHA: npm provenance records the run's commit, so rerun the Release run of $tagged"
+            exit 1
+          fi
           echo "missing=$missing" >> "$GITHUB_OUTPUT"
-      # The commit the tag names, not the pushed commit.
+      # The commit the tag names, which the gate found to be this run's commit.
       - if: ${{ steps.gate.outputs.missing == 'true' }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -130,7 +137,8 @@ jobs:
 
   # Holds the OIDC token, so it checks out nothing and runs no repository code: it publishes the tarballs `build` made.
   publish:
-    if: ${{ needs.build.outputs.missing == 'true' }}
+    # !cancelled(): the implicit success() also covers release-please, which may have failed after creating the Release.
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.build.outputs.missing == 'true' }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

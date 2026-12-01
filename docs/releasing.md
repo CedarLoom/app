@@ -40,7 +40,7 @@ How the `cedarloom` and `cloom` commands and `cedarloom-app` reach npm, so that 
 
 - The gate: it reads the version of the root `package.json` of the pushed commit. Without a version (before the first release) or without the tag `v<version>`, `build` skips its steps without failing. For each package, only "not found" counts as missing: `npm view` answering E404, or empty output with exit code 0; any other error fails the job, so it neither skips nor publishes.
 - The gate reads the tag and the registry instead of release-please's outputs, which a rerun no longer reports once the GitHub Release exists. Every step skips what an earlier run did, so "Re-run failed jobs" continues where a run stopped, and "Re-run all jobs" repeats `smoke`.
-- Concurrency is per job, so a later push never cancels the run of the release merge; a later run that replaces a pending one does the same work, since the gate reads the tag and the registry. The gate looks at the latest release only: merge the next release pull request after the last release is on npm and `smoke` passed, or when the recovery below applies.
+- Only the run of the commit the release tag names publishes: npm provenance records the run's commit, so a run of a later commit that finds a package missing fails instead of publishing tarballs of another commit. Concurrency is per job, so a later push never cancels the run of the release merge; when a later push replaced its pending `release-please` job, the later run creates the tag, and the release merge's run is rerun ("Re-run all jobs") to publish. The gate looks at the latest release only: merge the next release pull request after the last release is on npm and `smoke` passed, or when the recovery below applies.
 - The npm trusted publisher of each package names the repository `CedarLoom/app`, the workflow file `release.yml` and the environment `npm`; a token from any other workflow, branch or environment cannot publish. npm requires `repository.url` in each published `package.json` to match `https://github.com/CedarLoom/app`.
 - The environment `npm` has no required reviewer, only the deployment branch rule `main`: merging the release pull request by hand is the approval.
 - The release App's private key is a secret of the environment `release` (deployment branch `main` only, no reviewer), which only the `release-please` job uses. A workflow file pushed on another branch runs on that push; it could read a repository secret, but not this one. The App token covers this repository only, with the three permissions of the job.
@@ -53,7 +53,7 @@ How the `cedarloom` and `cloom` commands and `cedarloom-app` reach npm, so that 
 
 ## Recovery when a tagged commit cannot publish
 
-Every rerun rebuilds the same tagged commit, so a failure in its content (npm rejects a package, a check fails only on the runner) stays. Then:
+A failed release is rerun from the run of the release merge ("Re-run failed jobs"); a run of any later commit refuses to publish it (above). Every rerun rebuilds the same tagged commit, so a failure in its content (npm rejects a package, a check fails only on the runner) stays. Then:
 
 1. Push the fix to `main` with a `fix:` commit and merge the next release pull request (the next patch version); the gate follows the new root version.
 2. The stuck version stays a tag and a GitHub Release without (all of) its npm packages: edit its release notes to say so.
