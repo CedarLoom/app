@@ -2,8 +2,9 @@ import { confirmed, type HomeOutcome, type HomeRequest, inHome, stopped } from '
 import { planUndo, undo } from './undo.ts';
 
 /**
- * bots undo: undoes a run of the agent home as a run of its own, all files or none. It refuses where a file the run
- * wrote changed since, and asks the second confirmation where the undo loosens the home's permissions.
+ * bots undo: undoes a run of the agent home as a run of its own; an undo that stops part way is finished by running it
+ * again. It refuses where a file the run wrote changed since, and asks the second confirmation where the undo loosens
+ * the home's permissions.
  */
 export const undoBot = (request: HomeRequest & { run: string }): HomeOutcome =>
   inHome(request, ({ home, store }) => {

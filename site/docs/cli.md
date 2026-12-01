@@ -47,20 +47,21 @@ cedarloom undo <run> --yes
 
 ## Agent homes
 
-Four commands write the files of an agent home, `~/.orca/bots/<name>/`, where `<name>` is `cl-` followed by lowercase letters, digits and hyphens. Only this folder takes their writes: `~` is the account's home folder from the system's user database, and no setting, environment variable or argument names another one. Each command is a run with a plan, a backup of each file it replaces, a record of the files it creates and an undo, in the home's own store.
+Four commands write the files of an agent home, `~/.orca/bots/<name>/`, where `<name>` is `cl-` followed by lowercase letters, digits and hyphens. Only this folder takes their writes: `~` is the account's home folder from the system's user database, and no setting, environment variable or argument names another one. Each command is a run with a plan, a backup of each file it replaces, a record of the files it creates and an undo, in a store of its own outside the home.
 
 | Command                          | What it does                                                                                  |
 | -------------------------------- | --------------------------------------------------------------------------------------------- |
 | `bots install <name> <dir>`      | Writes each text file below `<dir>` into the home at the same relative path.                  |
 | `bots snapshot <name>`           | Copies every UTF-8 text file of the home into `.cedarloom/snapshots/<snapshot>/` in the home. |
 | `bots restore <name> <snapshot>` | Writes the files of a snapshot back into the home.                                            |
-| `bots undo <name> <run>`         | Undoes a run of the home as a run of its own, every file or none.                             |
+| `bots undo <name> <run>`         | Undoes a run of the home as a run of its own.                                                 |
 
 - Without `--yes` a command shows its plan and changes nothing (exit code 4, `cli.confirm-required`). Before its plan, `undo` settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`.
 - A plan that loosens the home's permissions applies only with `--yes --loosen`; with `--yes` alone it is refused with `bots.loosening-unconfirmed`, and `loosening` lists each change. A loosening is, in `settings.json`, `settings.local.json`, `.claude/settings.json` or `.claude/settings.local.json` (in any letter case), an added `permissions.allow` rule, a removed `permissions.deny` or `permissions.ask` rule, any other change under `permissions` (such as `defaultMode`), any change of `apiKeyHelper`, `disableAllHooks`, `enabledPlugins`, `hooks`, `sandbox` or a variable in `env`, or text that is not a JSON object; and any change of `pre-merge.json`, creating or removing it included. An added deny or ask rule and a removed allow rule are not.
 - Files Claude Code rewrites while it runs (`.claude.json` and its backups, `history.jsonl`, and the files below `backups/`, `projects/`, `sessions/`, `session-env/`, `shell-snapshots/`, `todos/`, `file-history/` and `statsig/`) are copied by `snapshot`; `install` and `restore` write them only where the home has none and list each one they keep in `plan.skipped` as `bots.live-file-kept`.
 - `.credentials.json`, where Claude Code keeps its login, is never in a plan: `snapshot` does not copy it, and `install` and `restore` do not write it. Each lists it in `plan.skipped` as `bots.credentials-skipped`.
-- `undo` refuses with `undo.file-changed` when a file the run wrote changed since; nothing is restored then.
+- `undo` refuses with `undo.file-changed` when a file the run wrote changed since; nothing is restored then. An undo that stops part way, such as on a full disk, leaves the files it restored so far; run `bots undo` again to restore the rest.
+- While `install`, `snapshot` or `restore` runs, nothing else may write the home, so stop its bot first. Each checks the home for links before it reads a file, but Node.js cannot bind the read to that check: a process that can write the home could swap a folder for a link in between and get text from outside the home into the plan or the snapshot. That gives nothing to a process with the account's own rights, but it does to a bot whose sandbox lets it write its home and denies it reads elsewhere, such as `~/.ssh`.
 - With `--json` the result is `BotHomeRun` in [bot-home.ts](https://github.com/CedarLoom/app/blob/main/packages/core/src/bot-home.ts): `name`, `action`, `snapshot`, `plan` (paths relative to `~`), `loosening` (each with `path`, `key` and `rule`), `applied` and `run`. A refusal before there is a plan leaves `result` null.
 
 | Refusal                      | When                                                                                                                         |
