@@ -1,9 +1,13 @@
 {
   "name": "@cedarloom/app",
   "version": "0.0.0",
-  "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "MIT AND OFL-1.1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CedarLoom/app",
+    "directory": "packages/app"
+  },
   "engines": {
     "node": ">=26"
   },
@@ -11,14 +15,20 @@
     "cedarloom-app": "bin/cedarloom-app.js"
   },
   "exports": "./src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
     "bin",
-    "src",
-    "!src/**/*.test.ts",
-    "dist/ui"
+    "dist"
   ],
   "scripts": {
-    "build": "node scripts/copy-ui.ts",
+    "build": "node --eval \"fs.rmSync('dist', { recursive: true, force: true })\" && tsc --project tsconfig.build.json --noEmit false --rootDir src --outDir dist --declaration && node scripts/copy-ui.ts && node --eval \"fs.copyFileSync('../../brand/fonts/OFL.txt', 'dist/OFL.txt')\"",
+    "prepack": "pnpm run build && node --eval \"if (!fs.existsSync('dist/ui/index.html')) throw new Error('dist/ui/index.html is missing: build @cedarloom/ui first')\"",
     "messages": "node ../core/scripts/compile-messages.ts && biome format --write src/messages",
     "typecheck": "tsc",
     "openapi": "node scripts/openapi.ts && biome format --write openapi.json"
@@ -30,12 +40,12 @@
     "@fastify/swagger": "catalog:",
     "fastify": "catalog:",
     "fastify-type-provider-zod": "catalog:",
-    "openapi-types": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
     "@types/node": "catalog:",
+    "openapi-types": "catalog:",
     "typescript": "catalog:"
   }
 }

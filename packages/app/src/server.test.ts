@@ -51,7 +51,13 @@ const server = async (ui = join(base, 'missing')) => {
   let count = 0;
   const session = new Session({ now: () => now, secret: () => `secret-${count++}` });
   const log: string[] = [];
-  const app = await buildServer({ session, log: (text) => void log.push(text), project: PROJECT, ui });
+  const app = await buildServer({
+    session,
+    log: (text) => void log.push(text),
+    project: PROJECT,
+    ui,
+    version: '0.0.0',
+  });
   const advance = (ms: number): void => {
     now += ms;
   };

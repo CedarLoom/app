@@ -51,7 +51,7 @@ const served = async (begun: (notes: string) => void = () => undefined) => {
   const env = { CLAUDE_CODE_PLUGIN_CACHE_DIR: plugins, CLAUDE_CONFIG_DIR: folder() };
   const doctorInputs = { node: '26.13.0', required: '>=26', cwd: root, env, home: '', pluginRoot: null };
   const project = { root, storeDir, clock, ...doctorInputs };
-  const app = await buildServer({ session, log: () => undefined, project, ui: join(root, 'ui') });
+  const app = await buildServer({ session, log: () => undefined, project, ui: join(root, 'ui'), version: '0.0.0' });
   onTestFinished(() => app.close());
   await app.inject({ method: 'POST', url: '/api/session', headers: { host: HOST }, payload: { token: 'secret-0' } });
   return { app, notes, plugins, root, storeDir };

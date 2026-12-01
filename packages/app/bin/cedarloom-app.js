@@ -3,7 +3,8 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const required = require('../package.json').engines.node;
+const manifest = require('../package.json');
+const required = manifest.engines.node;
 const found = process.versions.node;
 const json = process.argv.includes('--json');
 
@@ -46,7 +47,7 @@ function report(document, problem) {
 if (Number(found.split('.')[0]) >= Number(required.replace('>=', ''))) {
   import('@cedarloom/app')
     .then(function (app) {
-      app.run();
+      app.run(manifest);
     })
     .catch(function (error) {
       // Escaped by core, which never throws on what a thrown value holds; without core, as one line of code points.
