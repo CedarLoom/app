@@ -4,8 +4,8 @@ const parts = (version) => version.split('.').map(Number);
 
 const below = (version, bound) => {
   for (let index = 0; index < 3; index += 1) {
-    const found = version[index] ?? 0;
-    const limit = bound[index] ?? 0;
+    const found = version[index] || 0;
+    const limit = bound[index] || 0;
     if (found !== limit) return found < limit;
   }
   return false;
