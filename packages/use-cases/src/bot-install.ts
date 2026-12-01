@@ -51,7 +51,7 @@ const sourceTexts = (folder: string, shownAs: string): Map<string, Text> | Refus
 // The plan that writes each text into the home: a create or a replace where it differs, none for a live file that
 // exists; a create keeps the source file's permission bits.
 const writePlan = (
-  account: string,
+  { account, name }: HomeRequest,
   home: string,
   texts: Map<string, Text>,
 ): { plan: PlanPreview; modes: Map<number, number> } | Refusal => {
@@ -60,7 +60,7 @@ const writePlan = (
   const skipped: Finding[] = [];
   for (const [relative, { text, mode }] of texts) {
     const path = `${home}/${relative}`;
-    if (!inWriteRoots(path, 'agent-home')) return refusal('plan.path-outside-roots', path);
+    if (!inWriteRoots(path, { agentHome: name })) return refusal('plan.path-outside-roots', path);
     // Before the read, so a linked folder in the home never shows text from outside it.
     const way = wayRefusal(account, path);
     if (way !== undefined) return way;
@@ -91,7 +91,7 @@ interface Source {
 
 const written = (request: HomeRequest, { home, store }: Place, { action, snapshot, texts }: Source): HomeOutcome => {
   if (!(texts instanceof Map)) return stopped(texts);
-  const planned = writePlan(request.account, home, texts);
+  const planned = writePlan(request, home, texts);
   if ('code' in planned) return stopped(planned);
   const { plan, modes } = planned;
   return confirmed(request, home, { action, snapshot, plan, findings: [] }, () =>
@@ -99,7 +99,7 @@ const written = (request: HomeRequest, { home, store }: Place, { action, snapsho
       store,
       {
         root: request.account,
-        kind: 'agent-home',
+        kind: { agentHome: request.name },
         plan,
         modes,
         run: { kind: 'apply', action: `bot.${action}`, subject: request.name, undoes: null, generatedFrom: [] },

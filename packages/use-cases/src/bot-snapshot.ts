@@ -29,7 +29,7 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
     const modes = new Map<number, number>();
     for (const relative of found.files.toSorted()) {
       const path = `${home}/${relative}`;
-      if (relative.startsWith(`${SNAPSHOTS}/`) || !inWriteRoots(path, 'agent-home')) continue;
+      if (relative.startsWith(`${SNAPSHOTS}/`) || !inWriteRoots(path, { agentHome: request.name })) continue;
       // A folder swapped for a link since the listing is skipped, so no text from outside the home is copied.
       const file = wayRefusal(request.account, path) === undefined ? fileAt(join(request.account, path)) : 'link';
       if (typeof file === 'object' && isUtf8(file.bytes)) {
@@ -45,7 +45,7 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
         store,
         {
           root: request.account,
-          kind: 'agent-home',
+          kind: { agentHome: request.name },
           plan,
           modes,
           run: { kind: 'apply', action: 'bot.snapshot', subject: request.name, undoes: null, generatedFrom: [] },

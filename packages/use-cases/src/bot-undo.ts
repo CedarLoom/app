@@ -7,7 +7,7 @@ import { planUndo, undo } from './undo.ts';
  */
 export const undoBot = (request: HomeRequest & { run: string }): HomeOutcome =>
   inHome(request, ({ home, store }) => {
-    const target = { root: request.account, kind: 'agent-home' as const, run: request.run };
+    const target = { root: request.account, kind: { agentHome: request.name }, run: request.run };
     const planned = planUndo(store, target);
     if (planned.plan === null) return stopped(planned.refusal, planned.findings);
     const { plan, findings } = planned;

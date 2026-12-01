@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { AgentName, isReservedName } from '@cedarloom/core';
+import { isReservedName } from '@cedarloom/core';
 import { entryAt, errorCode } from './project-files.ts';
 
 // Windows ignores trailing dots and spaces in a name and compares names without case, so ".GIT." is ".git" there, and
@@ -15,22 +15,22 @@ const isGit = (part: string): boolean => /^(?:\.git|git~\d+)$/i.test(withoutTrai
 const isName = (part: string): boolean => part !== '' && part !== '.' && part !== '..' && !/[\\:\0]/.test(part);
 
 /**
- * What a run's root is: a project, or with `agent-home` the account's home folder, where only the agent homes
- * `.orca/bots/<name>/` take writes.
+ * What a run's root is: a project, or with `agentHome` the account's home folder, where only the agent home
+ * `.orca/bots/<agentHome>/` of the run takes writes.
  */
-export type RootKind = 'project' | 'agent-home';
+export type RootKind = 'project' | { agentHome: string };
 
-const inAgentHome = ([first, second, name, ...rest]: string[]): boolean =>
-  first === '.orca' && second === 'bots' && AgentName.safeParse(name).success && rest.length > 0;
+const inAgentHome = ([first, second, name, ...rest]: string[], agentHome: string): boolean =>
+  first === '.orca' && second === 'bots' && name === agentHome && rest.length > 0;
 
 /**
  * Whether a root-relative path is a file outside every `.git` folder and, in a project, below `.claude/` or
- * `.cedarloom/workflows/`, or with `agent-home` below `.orca/bots/<name>/` for a name AgentName allows.
+ * `.cedarloom/workflows/`, or with `agentHome` below `.orca/bots/<agentHome>/`.
  */
 export const inWriteRoots = (path: string, kind: RootKind = 'project'): boolean => {
   const parts = path.split('/');
   if (!parts.every(isName) || parts.some(isGit)) return false;
-  if (kind === 'agent-home') return inAgentHome(parts);
+  if (kind !== 'project') return inAgentHome(parts, kind.agentHome);
   const [first, second] = parts;
   return (
     (first === '.claude' && parts.length > 1) || (first === '.cedarloom' && second === 'workflows' && parts.length > 2)

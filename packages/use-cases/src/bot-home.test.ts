@@ -65,6 +65,7 @@ describe('agent home names and paths', () => {
     ['.orca/bots/cl-a/settings.json', true],
     ['.orca/bots/cl-a/.cedarloom/snapshots/s/a.md', true],
     ['.orca/bots/cl-a', false],
+    ['.orca/bots/cl-b/settings.json', false],
     ['.orca/bots/other/settings.json', false],
     ['.orca/bots/CL-a/settings.json', false],
     ['.orca/bots/cl-a/../cl-b/settings.json', false],
@@ -72,7 +73,7 @@ describe('agent home names and paths', () => {
     ['.orca/settings.json', false],
     ['.claude/settings.json', false],
   ])('takes %s as in the agent home roots: %s', (path, inside) => {
-    expect(inWriteRoots(path, 'agent-home')).toBe(inside);
+    expect(inWriteRoots(path, { agentHome: 'cl-a' })).toBe(inside);
   });
 
   it('keeps an agent home path outside the project roots', () => {
@@ -91,7 +92,7 @@ describe('agent home names and paths', () => {
         undoes: null,
         generatedFrom: [],
       };
-      expect(apply(store(place.state), { root: place.root, kind: 'agent-home', plan, run })).toEqual({
+      expect(apply(store(place.state), { root: place.root, kind: { agentHome: 'cl-a' }, plan, run })).toEqual({
         run: null,
         refusal: { code: 'plan.path-outside-roots', params: { path } },
         findings: [],
@@ -250,6 +251,21 @@ describe('undo', () => {
       refusal: { code: 'undo.file-changed', params: { path: `${HOME}/a.md` } },
     });
     expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'a.md')]).toEqual(['new', 'edited']);
+  });
+
+  it("refuses a run of another home's journal and restores nothing", () => {
+    // One store for both homes stands in for a journal that names another home.
+    const place = account();
+    mkdirSync(join(place.root, '.orca/bots/cl-b'));
+    writeFileSync(join(place.source, 'a.md'), 'a');
+    expect(
+      installBot({ ...requestFor(place, { name: 'cl-b' }), from: place.source, cwd: place.root }).refusal,
+    ).toBeNull();
+    expect(undoBot({ ...requestFor(place), run: 'r1' }).refusal).toEqual({
+      code: 'plan.path-outside-roots',
+      params: { path: '.orca/bots/cl-b/a.md' },
+    });
+    expect(text(join(place.root, '.orca/bots/cl-b/a.md'))).toBe('a');
   });
 
   it('takes every file of a run that failed mid-run back', () => {
