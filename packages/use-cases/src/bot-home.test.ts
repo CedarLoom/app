@@ -151,6 +151,17 @@ describe('a missing root', () => {
   });
 });
 
+it('refuses a state store inside the agent home and creates nothing', () => {
+  const place = account();
+  const state = join(place.root, HOME, 'state');
+  expect(snapshotBot({ ...requestFor(place), storeDirOf: () => state, yes: false })).toEqual({
+    result: null,
+    findings: [],
+    refusal: { code: 'bots.store-in-home', params: { path: state } },
+  });
+  expect(readdirSync(join(place.root, HOME))).toEqual([]);
+});
+
 describe('install', () => {
   it('shows the plan without yes and changes nothing', () => {
     const place = account({ 'CLAUDE.md': 'old' });

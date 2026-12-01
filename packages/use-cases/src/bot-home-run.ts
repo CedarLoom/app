@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import {
   type BotHomeRun,
   type Finding,
@@ -52,6 +52,10 @@ export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome
   if (typeof home !== 'string') return stopped(home);
   const dir = resolvedStoreDir(join(request.account, home), request.storeDirOf);
   if (typeof dir !== 'string') return stopped(dir);
+  // The store is written outside every run, so in the home it would change the home before any confirmation.
+  const below = relative(join(request.account, home), dir);
+  if (!below.startsWith('..') && !isAbsolute(below))
+    return stopped({ code: 'bots.store-in-home', params: { path: dir } });
   const store = openStore(dir, request.clock);
   if (!store.ok) return stopped(store.refusal);
   try {

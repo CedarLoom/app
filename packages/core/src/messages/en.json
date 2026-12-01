@@ -51,6 +51,11 @@
       " is a link or not a UTF-8 text file of at most 16 MiB, so the snapshot does not hold it."
     ],
     "bots.source-missing": [["path"], " is not a folder CedarLoom can read. Nothing was changed."],
+    "bots.store-in-home": [
+      "The CedarLoom state store ",
+      ["path"],
+      " would lie inside the agent home, so nothing was changed. Set CEDARLOOM_STATE_DIR to a folder outside ~/.orca/bots/, or run the command from another folder."
+    ],
     "cli.bad-value": [["value"], " is not a valid value for ", ["flag"], "."],
     "cli.confirm-required": ["This plan was not applied. Run the command again with --yes to apply it."],
     "cli.flag-conflict": ["These options cannot be used together: ", ["flags"], "."],

@@ -23,6 +23,7 @@ export const MESSAGE_IDS = [
   'bots.snapshot-missing',
   'bots.snapshot-skipped',
   'bots.source-missing',
+  'bots.store-in-home',
   'cli.bad-value',
   'cli.confirm-required',
   'cli.flag-conflict',
@@ -121,6 +122,7 @@ export interface MessagePlaceholders {
   'bots.snapshot-missing': 'path';
   'bots.snapshot-skipped': 'path';
   'bots.source-missing': 'path';
+  'bots.store-in-home': 'path';
   'cli.bad-value': 'flag' | 'value';
   'cli.confirm-required': never;
   'cli.flag-conflict': 'flags';

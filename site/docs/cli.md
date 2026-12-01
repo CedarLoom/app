@@ -62,18 +62,19 @@ Four commands write the files of an agent home, `~/.orca/bots/<name>/`, where `<
 - `undo` refuses with `undo.file-changed` when a file the run wrote changed since; nothing is restored then.
 - With `--json` the result is `BotHomeRun` in [bot-home.ts](https://github.com/CedarLoom/app/blob/main/packages/core/src/bot-home.ts): `name`, `action`, `snapshot`, `plan` (paths relative to `~`), `loosening` (each with `path`, `key` and `rule`), `applied` and `run`. A refusal before there is a plan leaves `result` null.
 
-| Refusal                      | When                                                                      |
-| ---------------------------- | ------------------------------------------------------------------------- |
-| `bots.name-invalid`          | The name is not `cl-` followed by lowercase letters, digits and hyphens.  |
-| `bots.root-missing`          | `~/.orca/bots` does not exist.                                            |
-| `bots.home-missing`          | The named home does not exist.                                            |
-| `bots.home-not-folder`       | The home, or a folder on the way to it, is a file.                        |
-| `plan.symlink`               | The home, a folder on the way to it or in it, or a source file is a link. |
-| `plan.path-outside-roots`    | A path is outside the home, such as one in a `.git` folder.               |
-| `bots.source-missing`        | `<dir>` of `install` is not a readable folder.                            |
-| `bots.snapshot-missing`      | The home has no such snapshot.                                            |
-| `bots.loosening-unconfirmed` | The plan loosens the home's permissions and `--loosen` is missing.        |
-| `undo.file-changed`          | A file the run wrote changed after the run.                               |
+| Refusal                      | When                                                                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `bots.name-invalid`          | The name is not `cl-` followed by lowercase letters, digits and hyphens.                                                     |
+| `bots.root-missing`          | `~/.orca/bots` does not exist.                                                                                               |
+| `bots.home-missing`          | The named home does not exist.                                                                                               |
+| `bots.home-not-folder`       | The home, or a folder on the way to it, is a file.                                                                           |
+| `plan.symlink`               | The home, a folder on the way to it or in it, or a source file is a link.                                                    |
+| `plan.path-outside-roots`    | A path is outside the home, such as one in a `.git` folder.                                                                  |
+| `bots.source-missing`        | `<dir>` of `install` is not a readable folder.                                                                               |
+| `bots.snapshot-missing`      | The home has no such snapshot.                                                                                               |
+| `bots.store-in-home`         | The state store would lie inside the home, such as with a relative `CEDARLOOM_STATE_DIR` and the working folder in the home. |
+| `bots.loosening-unconfirmed` | The plan loosens the home's permissions and `--loosen` is missing.                                                           |
+| `undo.file-changed`          | A file the run wrote changed after the run.                                                                                  |
 
 ```bash
 cedarloom bots install cl-builder ./bot-files         # shows the plan

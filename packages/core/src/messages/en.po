@@ -378,3 +378,7 @@ msgstr "{path} is a file Claude Code rewrites while it runs, so CedarLoom kept t
 #. js-lingui-explicit-id
 msgid "bots.snapshot-skipped"
 msgstr "{path} is a link or not a UTF-8 text file of at most 16 MiB, so the snapshot does not hold it."
+
+#. js-lingui-explicit-id
+msgid "bots.store-in-home"
+msgstr "The CedarLoom state store {path} would lie inside the agent home, so nothing was changed. Set CEDARLOOM_STATE_DIR to a folder outside ~/.orca/bots/, or run the command from another folder."
