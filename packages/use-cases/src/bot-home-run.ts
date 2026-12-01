@@ -1,4 +1,5 @@
-import { isAbsolute, join, relative } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import {
   type BotHomeRun,
   type Finding,
@@ -9,6 +10,7 @@ import {
 } from '@cedarloom/core';
 import { agentHome } from './agent-home.ts';
 import type { Applied, At } from './apply.ts';
+import { errorCode } from './project-files.ts';
 import { resolvedStoreDir } from './state-dir.ts';
 import { openStore, type RunStore, type StoreClock } from './store.ts';
 
@@ -46,6 +48,17 @@ export const stopped = (refusal: Refusal, findings: Finding[] = []): HomeOutcome
   refusal,
 });
 
+// Where a path lies on disk: the real path of its nearest existing folder, so a linked state folder counts where it points.
+const physical = (path: string): string => {
+  try {
+    return realpathSync(path);
+  } catch (error) {
+    const missing = errorCode(error) === 'ENOENT' || errorCode(error) === 'ENOTDIR';
+    if (!missing || dirname(path) === path) throw error;
+    return join(physical(dirname(path)), basename(path));
+  }
+};
+
 /** Runs work on the named home and its store, held for the call; refused before anything opens when the home is not one. */
 export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome): HomeOutcome => {
   const home = agentHome(request.account, request.name);
@@ -53,8 +66,10 @@ export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome
   const dir = resolvedStoreDir(join(request.account, home), request.storeDirOf);
   if (typeof dir !== 'string') return stopped(dir);
   // The store is written outside every run, so in the home it would change the home before any confirmation.
-  const below = relative(join(request.account, home), dir);
-  if (!below.startsWith('..') && !isAbsolute(below))
+  const real = resolvedStoreDir(dir, physical);
+  if (typeof real !== 'string') return stopped(real);
+  const below = relative(realpathSync(join(request.account, home)), real);
+  if (below !== '..' && !below.startsWith(`..${sep}`) && !isAbsolute(below))
     return stopped({ code: 'bots.store-in-home', params: { path: dir } });
   const store = openStore(dir, request.clock);
   if (!store.ok) return stopped(store.refusal);

@@ -151,9 +151,20 @@ describe('a missing root', () => {
   });
 });
 
-it('refuses a state store inside the agent home and creates nothing', () => {
+it.each([
+  ['a folder', (root: string) => join(root, HOME, 'state')],
+  ['a folder named ..state', (root: string) => join(root, HOME, '..state')],
+  [
+    'a link to the home',
+    (root: string) => {
+      const link = join(fresh(), 'link');
+      symlinkSync(join(root, HOME), link, 'junction');
+      return join(link, 'state');
+    },
+  ],
+])('refuses a state store inside the agent home through %s and creates nothing', (_, stateIn) => {
   const place = account();
-  const state = join(place.root, HOME, 'state');
+  const state = stateIn(place.root);
   expect(snapshotBot({ ...requestFor(place), storeDirOf: () => state, yes: false })).toEqual({
     result: null,
     findings: [],
