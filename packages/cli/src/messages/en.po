@@ -419,7 +419,8 @@ msgstr ""
 "Undoes the run <run> of the agent home <name> as a run of its own, every file or none. It refuses when a file the\n"
 "run wrote changed since.\n""\n"
 "<name> is an agent home in ~/.orca/bots/: cl- and then lowercase letters, digits and hyphens. Without --yes it shows\n"
-"the plan and changes nothing. A plan that loosens the home's permissions applies only with --yes and --loosen."
+"the plan and changes nothing but a step a crashed run left half done, which it first settles as the run's journal\n"
+"records. A plan that loosens the home's permissions applies only with --yes and --loosen."
 
 #. js-lingui-explicit-id
 msgid "output.bots-applied"
