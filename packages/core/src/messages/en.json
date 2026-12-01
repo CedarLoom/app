@@ -31,6 +31,10 @@
       ["run"],
       " to see which steps were written."
     ],
+    "bots.credentials-skipped": [
+      ["path"],
+      " holds the login of Claude Code, so CedarLoom does not show, copy or write it."
+    ],
     "bots.home-missing": ["The agent home ", ["path"], " does not exist. Nothing was changed."],
     "bots.home-not-folder": [["path"], " is not a folder, so it cannot hold an agent home. Nothing was changed."],
     "bots.live-file-kept": [

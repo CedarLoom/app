@@ -14,6 +14,7 @@ export const MESSAGE_IDS = [
   'apply.recovered',
   'apply.unsettled',
   'apply.write-mismatch',
+  'bots.credentials-skipped',
   'bots.home-missing',
   'bots.home-not-folder',
   'bots.live-file-kept',
@@ -113,6 +114,7 @@ export interface MessagePlaceholders {
   'apply.recovered': 'path' | 'run';
   'apply.unsettled': 'path' | 'run';
   'apply.write-mismatch': 'path' | 'run';
+  'bots.credentials-skipped': 'path';
   'bots.home-missing': 'path';
   'bots.home-not-folder': 'path';
   'bots.live-file-kept': 'path';

@@ -1,10 +1,14 @@
 import { join } from 'node:path';
 import { AgentName, type Refusal } from '@cedarloom/core';
+import { fileKey } from './apply.ts';
 import { entryAt } from './project-files.ts';
 import { type Block, blockOnWay } from './write-roots.ts';
 
 /** The folder of the agent homes, relative to the account's home folder; fixed in code like the project write roots. */
 const HOMES = '.orca/bots';
+
+/** Whether a home-relative path is the file that holds Claude Code's login, which no plan shows, copies or writes. */
+export const isCredentials = (relative: string): boolean => fileKey(relative) === '.credentials.json';
 
 const shown = (path: string): string => `~/${path}`;
 

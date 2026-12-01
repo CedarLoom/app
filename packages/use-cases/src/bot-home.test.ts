@@ -281,6 +281,30 @@ describe('undo', () => {
   });
 });
 
+describe('the login file', () => {
+  const skipped = {
+    code: 'bots.credentials-skipped',
+    severity: 'info',
+    params: { path: `${HOME}/.credentials.json` },
+  };
+
+  it('stays out of a snapshot and its preview', () => {
+    const place = account({ 'CLAUDE.md': 'a', '.credentials.json': '{"token":"OLD"}' });
+    const shown = snapshotBot(requestFor(place, { yes: false }));
+    expect([JSON.stringify(shown).includes('OLD'), shown.result?.plan.skipped]).toEqual([false, [skipped]]);
+    expect(snapshotBot(requestFor(place)).refusal).toBeNull();
+    const copies = join(place.root, HOME, '.cedarloom/snapshots/2026-11-18T22-17-39-123Z');
+    expect(readdirSync(copies)).toEqual(['CLAUDE.md']);
+  });
+
+  it('is neither shown nor written by an install', () => {
+    const place = account({ '.credentials.json': '{"token":"NEW"}' });
+    const installed = install(place, { '.credentials.json': '{"token":"OLD"}' });
+    expect([JSON.stringify(installed).includes('OLD'), installed.result?.plan.skipped]).toEqual([false, [skipped]]);
+    expect(inHome(place.root, '.credentials.json')).toBe('{"token":"NEW"}');
+  });
+});
+
 describe('snapshot and restore', () => {
   it('restores the files of a snapshot', () => {
     const place = account({ 'CLAUDE.md': 'old', '.claude.json': '{"numStartups":1}' });

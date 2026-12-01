@@ -1,6 +1,7 @@
 import { isUtf8 } from 'node:buffer';
 import { join } from 'node:path';
 import { type Finding, type PlanOperation, planHash } from '@cedarloom/core';
+import { isCredentials } from './agent-home.ts';
 import { apply, wayRefusal } from './apply.ts';
 import { confirmed, type HomeOutcome, type HomeRequest, inHome } from './bot-home-run.ts';
 import { listing } from './home-listing.ts';
@@ -13,7 +14,8 @@ export const SNAPSHOTS = '.cedarloom/snapshots';
 
 /**
  * bots snapshot: copies every UTF-8 text file of the agent home, live files included, into a new snapshot folder of the
- * home as one run; a link or another file is skipped with bots.snapshot-skipped.
+ * home as one run; a link or another file is skipped with bots.snapshot-skipped, the login file with
+ * bots.credentials-skipped.
  */
 export const snapshotBot = (request: HomeRequest): HomeOutcome =>
   inHome(request, ({ home, store }) => {
@@ -30,6 +32,10 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
     for (const relative of found.files.toSorted()) {
       const path = `${home}/${relative}`;
       if (relative.startsWith(`${SNAPSHOTS}/`) || !inWriteRoots(path, { agentHome: request.name })) continue;
+      if (isCredentials(relative)) {
+        skipped.push({ code: 'bots.credentials-skipped', severity: 'info', params: { path } });
+        continue;
+      }
       // A folder swapped for a link since the listing is skipped, so no text from outside the home is copied.
       const file = wayRefusal(request.account, path) === undefined ? fileAt(join(request.account, path)) : 'link';
       if (typeof file === 'object' && isUtf8(file.bytes)) {

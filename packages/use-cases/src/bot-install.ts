@@ -8,6 +8,7 @@ import {
   type Refusal,
   SnapshotId,
 } from '@cedarloom/core';
+import { isCredentials } from './agent-home.ts';
 import { apply, wayRefusal } from './apply.ts';
 import { confirmed, type HomeOutcome, type HomeRequest, inHome, type Place, stopped } from './bot-home-run.ts';
 import { SNAPSHOTS } from './bot-snapshot.ts';
@@ -60,6 +61,10 @@ const writePlan = (
   const skipped: Finding[] = [];
   for (const [relative, { text, mode }] of texts) {
     const path = `${home}/${relative}`;
+    if (isCredentials(relative)) {
+      skipped.push({ code: 'bots.credentials-skipped', severity: 'info', params: { path } });
+      continue;
+    }
     if (!inWriteRoots(path, { agentHome: name })) return refusal('plan.path-outside-roots', path);
     // Before the read, so a linked folder in the home never shows text from outside it.
     const way = wayRefusal(account, path);

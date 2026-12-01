@@ -376,6 +376,10 @@ msgid "bots.live-file-kept"
 msgstr "{path} is a file Claude Code rewrites while it runs, so CedarLoom kept the existing file."
 
 #. js-lingui-explicit-id
+msgid "bots.credentials-skipped"
+msgstr "{path} holds the login of Claude Code, so CedarLoom does not show, copy or write it."
+
+#. js-lingui-explicit-id
 msgid "bots.snapshot-skipped"
 msgstr "{path} is a link or not a UTF-8 text file of at most 16 MiB, so the snapshot does not hold it."
 
