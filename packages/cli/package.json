@@ -17,13 +17,15 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./core-messages.json": "./dist/core-messages.json"
+    "./core-messages.json": "./dist/core-messages.json",
+    "./node-range.js": "./dist/node-range.js"
   },
   "publishConfig": {
     "access": "public",
     "exports": {
       ".": "./dist/index.js",
-      "./core-messages.json": "./dist/core-messages.json"
+      "./core-messages.json": "./dist/core-messages.json",
+      "./node-range.js": "./dist/node-range.js"
     }
   },
   "files": [
@@ -32,7 +34,7 @@
   ],
   "scripts": {
     "typecheck": "tsc",
-    "build": "vite build --ssr src/index.ts --outDir dist --emptyOutDir --target esnext && node --eval \"fs.cpSync('../core/src/messages/en.json', 'dist/core-messages.json')\"",
+    "build": "vite build --ssr src/index.ts --outDir dist --emptyOutDir --target esnext && node --eval \"fs.cpSync('../core/src/messages/en.json', 'dist/core-messages.json')\" && node --eval \"fs.cpSync('../core/src/node-range.js', 'dist/node-range.js')\"",
     "prepack": "pnpm run build",
     "messages": "node ../core/scripts/compile-messages.ts && biome format --write src/messages"
   },

@@ -9,7 +9,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./messages/en.json": "./src/messages/en.json"
+    "./messages/en.json": "./src/messages/en.json",
+    "./node-range.js": "./src/node-range.js"
   },
   "scripts": {
     "typecheck": "tsc && tsc --project tsconfig.node.json",

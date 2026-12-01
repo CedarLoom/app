@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nodeSupported } from './node-range.ts';
+import { nodeSupported } from './node-range.js';
 
 describe('nodeSupported', () => {
   it.each([

@@ -53,52 +53,40 @@ function report(document, problem) {
   else process.stderr.write(messageOf(problem.code, problem.params) + '\n');
 }
 
-// As nodeSupported of core: the version against "||"-separated sets of ">=" and "<" comparators. The bin of cli holds
-// the same lines, since each bin runs them before it loads any package.
-/* jscpd:ignore-start */
-function versionParts(value) {
-  return value.split('.').map(Number).concat([0, 0]).slice(0, 3);
-}
-function compareVersions(a, b) {
-  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
-}
-function supported(version, range) {
-  return range.split('||').some((set) =>
-    set
-      .trim()
-      .split(/\s+/)
-      .every((comparator) => {
-        const order = compareVersions(versionParts(version), versionParts(comparator.replace(/^>=|^</, '')));
-        return comparator.startsWith('>=') ? order >= 0 : order < 0;
-      }),
-  );
-}
-/* jscpd:ignore-end */
-
-if (supported(found, required)) {
-  import('@cedarloom/app')
-    .then(function (app) {
-      app.run(manifest);
-    })
-    .catch(function (error) {
-      // Escaped by core, which never throws on what a thrown value holds; without core, as one line of code points.
-      return import('@cedarloom/core')
-        .then(
-          function (core) {
-            process.stderr.write(core.printableStack(error) + '\n');
-          },
-          function () {
-            process.stderr.write(escaped(String(error instanceof Error ? error.stack : error)) + '\n');
-          },
-        )
-        .then(function () {
-          const refusal = { code: 'cli.internal', params: {} };
-          report({ result: null, findings: [], refusals: [refusal] }, refusal);
-          process.exitCode = 5;
-        });
-    });
-} else {
-  const finding = { code: 'node.version-unsupported', severity: 'error', params: { found: found, required: required } };
-  report({ result: null, findings: [finding], refusals: [] }, finding);
-  process.exitCode = 1;
-}
+// The range check of core, from the workspace package or from the copy the build ships beside the bundle; a failure to
+// load it ends as cli.internal, as a failure to load the bundle does.
+import('@cedarloom/core/node-range.js')
+  .catch(function () {
+    return import('@cedarloom/app/node-range.js');
+  })
+  .then(function (range) {
+    if (range.nodeSupported(found, required)) {
+      return import('@cedarloom/app').then(function (app) {
+        app.run(manifest);
+      });
+    }
+    const finding = {
+      code: 'node.version-unsupported',
+      severity: 'error',
+      params: { found: found, required: required },
+    };
+    process.exitCode = 1;
+    return report({ result: null, findings: [finding], refusals: [] }, finding);
+  })
+  .catch(function (error) {
+    // Escaped by core, which never throws on what a thrown value holds; without core, as one line of code points.
+    return import('@cedarloom/core')
+      .then(
+        function (core) {
+          process.stderr.write(core.printableStack(error) + '\n');
+        },
+        function () {
+          process.stderr.write(escaped(String(error instanceof Error ? error.stack : error)) + '\n');
+        },
+      )
+      .then(function () {
+        const refusal = { code: 'cli.internal', params: {} };
+        report({ result: null, findings: [], refusals: [refusal] }, refusal);
+        process.exitCode = 5;
+      });
+  });
