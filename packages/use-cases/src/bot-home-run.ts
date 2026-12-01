@@ -9,7 +9,7 @@ import {
   type Refusal,
 } from '@cedarloom/core';
 import { agentHome } from './agent-home.ts';
-import type { Applied, At } from './apply.ts';
+import { type Applied, type At, fileKey } from './apply.ts';
 import { errorCode } from './project-files.ts';
 import { resolvedStoreDir } from './state-dir.ts';
 import { openStore, type RunStore, type StoreClock } from './store.ts';
@@ -83,7 +83,8 @@ export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome
 /** How a plan loosens the home's permissions, each with the operation's path. */
 const planLoosening = (home: string, plan: PlanPreview): Loosening[] =>
   plan.operations.flatMap(({ path, before, after }) =>
-    loosening(path.slice(home.length + 1), before, after).map(({ key, rule }) => ({ path, key, rule })),
+    // By the file's key, as a case-insensitive disk takes `Settings.json` for `settings.json`.
+    loosening(fileKey(path.slice(home.length + 1)), before, after).map(({ key, rule }) => ({ path, key, rule })),
   );
 
 /** The plan as shown, and what planning it reported. */

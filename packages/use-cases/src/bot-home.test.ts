@@ -217,6 +217,14 @@ describe('a loosening', () => {
     ]);
   });
 
+  it('asks again for a settings file spelled in other case', () => {
+    const shown = install(account(), { 'Settings.json': '{"permissions":{"allow":["Bash"]}}' });
+    expect([shown.refusal, shown.result?.loosening]).toEqual([
+      { code: 'bots.loosening-unconfirmed', params: {} },
+      [{ path: `${HOME}/Settings.json`, key: 'permissions.allow', rule: 'Bash' }],
+    ]);
+  });
+
   it('of an undo that removes a deny rule asks again', () => {
     const place = account({ 'settings.json': '{"permissions":{"deny":[]}}' });
     expect(install(place, { 'settings.json': '{"permissions":{"deny":["WebFetch"]}}' }).refusal).toBeNull();
