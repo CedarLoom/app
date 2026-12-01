@@ -25,8 +25,6 @@ export interface ServerOptions {
   project: Project;
   /** The built UI's folder; the server starts without it and answers 404 for its files. */
   ui: string;
-  /** The package's version, the OpenAPI document's info.version. */
-  version: string;
 }
 
 const refusal = (code: Code, params: Params = {}): { code: Code; params: Params } => ({ code, params });
@@ -147,14 +145,14 @@ const SERVER = {
 } as const;
 
 /** The local server: session security on every request, Refusal bodies for every error, the API and the UI's files. */
-export const buildServer = async ({ session, log, project, ui, version }: ServerOptions): Promise<FastifyInstance> => {
+export const buildServer = async ({ session, log, project, ui }: ServerOptions): Promise<FastifyInstance> => {
   const app = Fastify(SERVER);
   app.server.on('request', (req, res) => track(req.socket, res));
   // Zod schemas validate requests and responses and make the OpenAPI document; swagger collects the routes added after it.
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
   await app.register(swagger, {
-    openapi: { openapi: '3.1.0', info: { title: 'cedarloom-app', version } },
+    openapi: { openapi: '3.1.0', info: { title: 'cedarloom-app', version: '0.0.0' } },
     transform: jsonSchemaTransform,
     transformObject: jsonSchemaTransformObject,
   });

@@ -249,7 +249,7 @@ export const start = async (io: AppIo): Promise<Started> => {
   const pluginRoot = options.pluginRoot === null ? null : resolve(cwd, options.pluginRoot);
   const doctorInputs = { node, required, cwd, env, home, pluginRoot };
   const project = { root, storeDir, clock: io.clock, ...doctorInputs };
-  const app = await buildServer({ session, log: io.stderr, project, ui: io.uiDir, version: io.version });
+  const app = await buildServer({ session, log: io.stderr, project, ui: io.uiDir });
   try {
     await app.listen({ host: '127.0.0.1', port: options.port });
   } catch (error) {
