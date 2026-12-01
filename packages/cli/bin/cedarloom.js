@@ -61,9 +61,28 @@ function crashed(report) {
   stop({ result: null, findings: [], refusals: [refusal] }, refusal, 5);
 }
 
+// As nodeSupported of core: the version against "||"-separated sets of ">=" and "<" comparators.
+function versionParts(value) {
+  return value.split('.').map(Number).concat([0, 0]).slice(0, 3);
+}
+function compareVersions(a, b) {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+function supported(version, range) {
+  return range.split('||').some((set) =>
+    set
+      .trim()
+      .split(/\s+/)
+      .every((comparator) => {
+        const order = compareVersions(versionParts(version), versionParts(comparator.replace(/^>=|^</, '')));
+        return comparator.startsWith('>=') ? order >= 0 : order < 0;
+      }),
+  );
+}
+
 const required = manifest.engines.node;
 const found = process.versions.node;
-if (Number(found.split('.')[0]) < Number(required.replace('>=', ''))) {
+if (!supported(found, required)) {
   const finding = { code: 'node.version-unsupported', severity: 'error', params: { found: found, required: required } };
   stop({ result: null, findings: [finding], refusals: [] }, finding, 1);
 } else {

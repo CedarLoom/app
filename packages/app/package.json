@@ -9,7 +9,7 @@
     "directory": "packages/app"
   },
   "engines": {
-    "node": ">=26"
+    "node": ">=22.18 <23 || >=24.3"
   },
   "bin": {
     "cedarloom-app": "bin/cedarloom-app.js"

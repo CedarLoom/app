@@ -53,7 +53,29 @@ function report(document, problem) {
   else process.stderr.write(messageOf(problem.code, problem.params) + '\n');
 }
 
-if (Number(found.split('.')[0]) >= Number(required.replace('>=', ''))) {
+// As nodeSupported of core: the version against "||"-separated sets of ">=" and "<" comparators. The bin of cli holds
+// the same lines, since each bin runs them before it loads any package.
+/* jscpd:ignore-start */
+function versionParts(value) {
+  return value.split('.').map(Number).concat([0, 0]).slice(0, 3);
+}
+function compareVersions(a, b) {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+function supported(version, range) {
+  return range.split('||').some((set) =>
+    set
+      .trim()
+      .split(/\s+/)
+      .every((comparator) => {
+        const order = compareVersions(versionParts(version), versionParts(comparator.replace(/^>=|^</, '')));
+        return comparator.startsWith('>=') ? order >= 0 : order < 0;
+      }),
+  );
+}
+/* jscpd:ignore-end */
+
+if (supported(found, required)) {
   import('@cedarloom/app')
     .then(function (app) {
       app.run(manifest);

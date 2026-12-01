@@ -9,7 +9,7 @@
     "directory": "packages/cli"
   },
   "engines": {
-    "node": ">=26"
+    "node": ">=22.18 <23 || >=24.3"
   },
   "bin": {
     "cedarloom": "bin/cedarloom.js",

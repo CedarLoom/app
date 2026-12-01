@@ -26,7 +26,9 @@ done
 # The third-party dependencies come from the npm registry, at the exact versions the tarballs name.
 cd "$work"
 echo '{ "private": true }' >package.json
-npm install --ignore-scripts --no-audit --no-fund ./cedarloom-*.tgz
+# Mirrors minimumReleaseAge in pnpm-workspace.yaml: no version published in the last 3 days.
+before=$(node -p "new Date(Date.now() - 3 * 864e5).toISOString()")
+npm install --ignore-scripts --no-audit --no-fund --before="$before" ./cedarloom-*.tgz
 for bin in cedarloom cloom cedarloom-app; do
   found=$(npx --no-install "$bin" --version)
   if [ "$found" != "$expected" ]; then
@@ -51,7 +53,7 @@ for package in cli app; do
     exit 1
   fi
 done
-for file in dist/ui/index.html dist/OFL.txt; do
+for file in dist/ui/index.html dist/ui/THIRD-PARTY-LICENSES.md dist/OFL.txt; do
   if [ ! -f "node_modules/@cedarloom/app/$file" ]; then
     echo "packed: @cedarloom/app has no $file" >&2
     exit 1
