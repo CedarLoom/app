@@ -1,10 +1,10 @@
 name: Release
 
 # Nothing releases until a maintainer merges the release pull request (docs/releasing.md). release-please keeps one
-# release pull request open from the Conventional Commits on main (release-please-config.json: one version for the root
-# and the four published packages). On the merge of that pull request it creates the tag v<x.y.z> and the GitHub
-# Release; then `build` packs the tagged commit, `publish` puts the tarballs on npm with provenance through npm trusted
-# publishing (no npm token), and `smoke` runs the published commands on Linux, macOS and Windows.
+# release pull request open from the Conventional Commits on main (release-please-config.json: one version for the root,
+# core, use-cases, cli and app). On the merge of that pull request it creates the tag v<x.y.z> and the GitHub Release;
+# then `build` packs the tagged commit, `publish` puts @cedarloom/cli and @cedarloom/app on npm with provenance through
+# npm trusted publishing (no npm token), and `smoke` runs the published commands on Linux, macOS and Windows.
 #
 # The release pull request opens with a GitHub App token when one is configured, so that its required checks run without
 # approval (a pull request changed with GITHUB_TOKEN starts no runs until someone approves them). Without one the job
@@ -86,7 +86,7 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           # Only E404 or empty output means missing; any other error stops the job, so it neither skips nor publishes.
           missing=false
-          for package in core use-cases cli app; do
+          for package in cli app; do
             rc=0
             found=$(npm view "@cedarloom/$package@$version" version 2>"$RUNNER_TEMP/npm-view.err") || rc=$?
             if [ "$rc" -ne 0 ]; then
@@ -115,14 +115,16 @@ jobs:
         uses: ./.github/actions/setup
       - if: ${{ steps.gate.outputs.missing == 'true' }}
         run: pnpm run build
-      # Packs the four packages, installs them in an empty folder, runs the three bins and keeps the tarballs.
+      # Packs the packages, installs them in an empty folder, runs the three bins and keeps the tarballs.
       - if: ${{ steps.gate.outputs.missing == 'true' }}
         run: sh scripts/packed.sh "$RUNNER_TEMP/tarballs"
       - if: ${{ steps.gate.outputs.missing == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: tarballs
-          path: ${{ runner.temp }}/tarballs/*.tgz
+          path: |
+            ${{ runner.temp }}/tarballs/cedarloom-cli-*.tgz
+            ${{ runner.temp }}/tarballs/cedarloom-app-*.tgz
           if-no-files-found: error
           retention-days: 7
 
@@ -157,12 +159,12 @@ jobs:
             echo "::error::npm $found is older than 11.5.1"
             exit 1
           fi
-      # Dependencies first, so no published version requires one the registry lacks. A rerun skips what is published.
+      # A rerun skips what is published.
       - name: Publish with provenance
         env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          for package in core use-cases app cli; do
+          for package in app cli; do
             rc=0
             found=$(npm view "@cedarloom/$package@$VERSION" version 2>"$RUNNER_TEMP/npm-view.err") || rc=$?
             if [ "$rc" -ne 0 ]; then
@@ -198,7 +200,7 @@ jobs:
         run: |
           cd "$(mktemp -d)"
           # Up to 10 minutes until the registry lists every package at the version.
-          for package in core use-cases cli app; do
+          for package in cli app; do
             attempt=1
             until [ "$(npm view "@cedarloom/$package@$VERSION" version 2>/dev/null)" = "$VERSION" ]; do
               if [ "$attempt" -ge 20 ]; then echo "::error::@cedarloom/$package@$VERSION is not on npm"; exit 1; fi
