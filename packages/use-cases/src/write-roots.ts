@@ -4,7 +4,13 @@ import { entryAt, errorCode } from './project-files.ts';
 
 // Windows ignores trailing dots and spaces in a name and compares names without case, so ".GIT." is ".git" there, and
 // "GIT~1" can be its 8.3 short name, which git's own path check refuses too.
-const isGit = (part: string): boolean => /^(?:\.git|git~\d+)$/i.test(part.replace(/[. ]+$/, ''));
+// The trailing dots and spaces are cut in one pass: the pattern /[. ]+$/ backtracks quadratically on inner runs.
+const withoutTrail = (part: string): string => {
+  let end = part.length;
+  while (end > 0 && (part[end - 1] === '.' || part[end - 1] === ' ')) end -= 1;
+  return part.slice(0, end);
+};
+const isGit = (part: string): boolean => /^(?:\.git|git~\d+)$/i.test(withoutTrail(part));
 // "\\" and ":" separate paths and name alternate data streams on Windows.
 const isName = (part: string): boolean => part !== '' && part !== '.' && part !== '..' && !/[\\:\0]/.test(part);
 
