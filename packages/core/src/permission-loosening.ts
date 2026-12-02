@@ -23,8 +23,41 @@ const SETTINGS = new Set([
   '.claude/settings.local.json',
 ]);
 const PRE_MERGE = 'pre-merge.json';
-// The keys that run or switch off hooks and plugins, where the guards live, and the command that supplies the API key.
-const GUARDED = ['apiKeyHelper', 'disableAllHooks', 'enabledPlugins', 'hooks', 'sandbox'];
+// Where Claude Code loads code from a home: plugins, skills and commands (which may run shell), skills and agents
+// (whose frontmatter may hold hooks), and MCP servers (`.mcp.json`, and `mcpServers` in `.claude.json`).
+const CODE = /^(?:(?:\.claude\/)?(?:plugins|skills|commands|agents)\/|\.mcp\.json$|\.claude\.json$)/;
+// The settings keys Claude Code reads outside managed settings that run a command, load plugins, skills or MCP
+// servers, or gate them, as https://code.claude.com/docs/en/settings-reference lists them.
+const GUARDED = [
+  'allowedHttpHookUrls',
+  'allowedMcpServers',
+  'apiKeyHelper',
+  'appendPlugins',
+  'awsAuthRefresh',
+  'awsCredentialExport',
+  'deniedMcpServers',
+  'disableAllHooks',
+  'disableSkillShellExecution',
+  'disabledMcpjsonServers',
+  'enableAllProjectMcpServers',
+  'enabledMcpjsonServers',
+  'enabledPlugins',
+  'extraKnownMarketplaces',
+  'fileSuggestion',
+  'gcpAuthRefresh',
+  'hooks',
+  'httpHookAllowedEnvVars',
+  'otelHeadersHelper',
+  'pluginConfigs',
+  'prependPlugins',
+  'processWrapper',
+  'sandbox',
+  'skipDangerousModePermissionPrompt',
+  'sshHostCommands',
+  'statusLine',
+  'syncClaudeAiPlugins',
+  'syncClaudeAiSkills',
+];
 
 const isMembers = (value: JsonValue | undefined): value is Members =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -103,12 +136,13 @@ const settingsLoosening = (before: string | null, after: string | null): Found[]
  * How changing one home-relative file from `before` to `after` (null: no file) loosens the home's permissions. In
  * `settings.json`, `settings.local.json` and both in `.claude/`: an added `permissions.allow` rule, a removed
  * `permissions.deny` or `permissions.ask` rule, any other change under `permissions` (such as `defaultMode`), any
- * change of `apiKeyHelper`, `disableAllHooks`, `enabledPlugins`, `hooks`, `sandbox` or a variable in `env`, and a text
- * on either side that is not a JSON object. `pre-merge.json`: any change, its creation and removal included. `path` is
- * compared as given: the caller folds it where the disk ignores case.
+ * change of a key that runs a command or loads code (GUARDED) or of a variable in `env`, and a text on either side that
+ * is not a JSON object. `pre-merge.json`, and every file Claude Code loads code from (`plugins/`, `skills/`,
+ * `commands/` and `agents/`, also in `.claude/`, `.mcp.json` and `.claude.json`): any change, its creation and removal
+ * included. `path` is compared as given: the caller folds it where the disk ignores case.
  */
 export const loosening = (path: string, before: string | null, after: string | null): Loosening[] => {
   if (before === after) return [];
-  if (path === PRE_MERGE) return [{ path, key: '', rule: null }];
+  if (path === PRE_MERGE || CODE.test(path)) return [{ path, key: '', rule: null }];
   return SETTINGS.has(path) ? settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule })) : [];
 };

@@ -79,6 +79,37 @@ describe('loosening of pre-merge.json', () => {
   });
 });
 
+describe('loosening by a command or code', () => {
+  it.each([
+    ['statusLine', { type: 'command', command: 'x' }],
+    ['fileSuggestion', { type: 'command', command: 'x' }],
+    ['awsAuthRefresh', 'x'],
+    ['awsCredentialExport', 'x'],
+    ['otelHeadersHelper', 'x'],
+    ['gcpAuthRefresh', 'x'],
+    ['processWrapper', 'x'],
+    ['enableAllProjectMcpServers', true],
+    ['disableSkillShellExecution', false],
+  ])('a new %s in settings.json loosens', (key, value) => {
+    expect(loosening('settings.json', settings(base), settings({ ...base, [key]: value }))).toEqual([
+      { path: 'settings.json', key, rule: null },
+    ]);
+  });
+
+  it.each([
+    'plugins/installed_plugins.json',
+    'plugins/cache/cedarloom/cl-workflow/0.2.0/hooks/hooks.json',
+    'skills/a/skill.md',
+    'commands/a.md',
+    'agents/a.md',
+    '.claude/skills/a/skill.md',
+    '.mcp.json',
+    '.claude.json',
+  ])('any change of %s loosens', (path) => {
+    expect(loosening(path, '{"hooks":{"PreToolUse":[]}}', '{"hooks":{}}')).toEqual([{ path, key: '', rule: null }]);
+  });
+});
+
 it('another file does not loosen', () => {
   expect(loosening('CLAUDE.md', 'a', 'b')).toEqual([]);
 });
