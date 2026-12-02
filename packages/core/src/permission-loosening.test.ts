@@ -62,6 +62,12 @@ describe('loosening of settings.json', () => {
     },
   );
 
+  it('a new variable named like an inherited member loosens', () => {
+    expect(loosening('settings.json', null, settings({ env: { constructor: 'x' } }))).toEqual([
+      { path: 'settings.json', key: 'env.constructor', rule: null },
+    ]);
+  });
+
   it('text that is no JSON object loosens', () => {
     expect(loosening('settings.json', settings(base), '[]')).toEqual([{ path: 'settings.json', key: '', rule: null }]);
   });
