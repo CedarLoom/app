@@ -63,6 +63,10 @@ const listLoosening = (
   return to.filter((rule) => !from.includes(rule)).map((rule) => ({ key, rule }));
 };
 
+// Own members only, so a name such as `constructor` never reads what an object inherits.
+const own = (members: Members, name: string): JsonValue | undefined =>
+  Object.hasOwn(members, name) ? members[name] : undefined;
+
 // How each member of an object setting loosens, by `each`; a side that is no object loosens as a whole where they differ.
 const membersLoosening = (
   key: string,
@@ -73,9 +77,6 @@ const membersLoosening = (
   const [was, is] = [before ?? {}, after ?? {}];
   if (!isMembers(was) || !isMembers(is)) return same(before, after) ? [] : [{ key, rule: null }];
   const names = [...new Set([...Object.keys(was), ...Object.keys(is)])].toSorted();
-  // Own members only, so a name such as `constructor` never reads what an object inherits.
-  const own = (members: Members, name: string): JsonValue | undefined =>
-    Object.hasOwn(members, name) ? members[name] : undefined;
   return names.flatMap((name) => each(`${key}.${name}`, own(was, name), own(is, name)));
 };
 

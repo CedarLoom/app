@@ -47,13 +47,13 @@ describe('loosening of settings.json', () => {
     expect(loosening('settings.json', settings(base), settings(after))).toEqual([]);
   });
 
-  it('a new file with an allow rule loosens', () => {
-    expect(loosening('settings.json', null, settings({ permissions: { allow: ['Bash'] } }))).toEqual([
-      { path: 'settings.json', key: 'permissions.allow', rule: 'Bash' },
-    ]);
+  it('text that is no JSON object loosens', () => {
+    expect(loosening('settings.json', settings(base), '[]')).toEqual([{ path: 'settings.json', key: '', rule: null }]);
   });
+});
 
-  it.each(['settings.local.json', '.claude/settings.json', '.claude/settings.local.json'])(
+describe('loosening of a new settings file', () => {
+  it.each(['settings.json', 'settings.local.json', '.claude/settings.json', '.claude/settings.local.json'])(
     'a new %s with an allow rule loosens',
     (path) => {
       expect(loosening(path, null, settings({ permissions: { allow: ['Bash'] } }))).toEqual([
@@ -66,10 +66,6 @@ describe('loosening of settings.json', () => {
     expect(loosening('settings.json', null, settings({ env: { constructor: 'x' } }))).toEqual([
       { path: 'settings.json', key: 'env.constructor', rule: null },
     ]);
-  });
-
-  it('text that is no JSON object loosens', () => {
-    expect(loosening('settings.json', settings(base), '[]')).toEqual([{ path: 'settings.json', key: '', rule: null }]);
   });
 });
 
