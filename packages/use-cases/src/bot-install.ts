@@ -110,7 +110,7 @@ const written = (request: HomeRequest, { home, store }: Place, { action, snapsho
   const planned = writePlan(request, home, read);
   if ('code' in planned) return stopped(planned);
   const { plan, modes } = planned;
-  return confirmed(request, home, { action, snapshot, plan, findings: [] }, () =>
+  return confirmed(request, home, { action, snapshot, plan, findings: [], modes }, () =>
     apply(
       store,
       {

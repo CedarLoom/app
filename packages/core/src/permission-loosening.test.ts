@@ -34,6 +34,8 @@ describe('loosening of settings.json', () => {
     ['removed hooks', { ...base, hooks: undefined }, 'hooks', null],
     ['a plugin switched off', { ...base, enabledPlugins: { 'cl-workflow@cedarloom': false } }, 'enabledPlugins', null],
     ['an API key command', { ...base, apiKeyHelper: '/tmp/x' }, 'apiKeyHelper', null],
+    ['auto mode rules', { ...base, autoMode: { allow: ['run any command'] } }, 'autoMode', null],
+    ['a key unknown today', { ...base, aFutureKey: true }, 'aFutureKey', null],
   ])('%s loosens', (_, after, key, rule) => {
     expect(loosening('settings.json', settings(base), settings(after))).toEqual([{ path: 'settings.json', key, rule }]);
   });
@@ -42,7 +44,7 @@ describe('loosening of settings.json', () => {
     ['an added deny rule', withPermissions({ deny: ['Bash(rm:*)', 'WebFetch'] })],
     ['an added ask rule', withPermissions({ ask: ['Bash(git push:*)', 'Edit'] })],
     ['a removed allow rule', withPermissions({ allow: [] })],
-    ['another key', { ...base, model: 'opus' }],
+    ['an inert key', { ...base, model: 'opus', outputStyle: 'Explanatory', theme: 'dark' }],
   ])('%s does not loosen', (_, after) => {
     expect(loosening('settings.json', settings(base), settings(after))).toEqual([]);
   });
@@ -69,13 +71,19 @@ describe('loosening of a new settings file', () => {
   });
 });
 
-describe('loosening of pre-merge.json', () => {
+describe('loosening of a file outside the inert paths', () => {
   it.each([
     ['a change', '{"checks":["test"]}', '{"checks":[]}'],
     ['a removal', '{"checks":["test"]}', null],
     ['a creation', null, '{"checks":["test"]}'],
   ])('%s loosens', (_, before, after) => {
     expect(loosening('pre-merge.json', before, after)).toEqual([{ path: 'pre-merge.json', key: '', rule: null }]);
+  });
+
+  it('a removed disableAutoMode in settings.json loosens', () => {
+    expect(loosening('settings.json', settings({ disableAutoMode: 'disable' }), settings({}))).toEqual([
+      { path: 'settings.json', key: 'disableAutoMode', rule: null },
+    ]);
   });
 });
 
@@ -107,11 +115,32 @@ describe('loosening by a command or code', () => {
     '.claude/skills/a/skill.md',
     '.mcp.json',
     '.claude.json',
+    'workflows/a.js',
+    '.claude/workflows/a.js',
+    'dev-mods/s1/a.js',
+    'remote-settings.json',
+    'bin/guard.sh',
+    'claude.md.sh',
   ])('any change of %s loosens', (path) => {
     expect(loosening(path, '{"hooks":{"PreToolUse":[]}}', '{"hooks":{}}')).toEqual([{ path, key: '', rule: null }]);
   });
 });
 
-it('another file does not loosen', () => {
-  expect(loosening('CLAUDE.md', 'a', 'b')).toEqual([]);
+describe('an inert path', () => {
+  it.each([
+    'claude.md',
+    '.claude/claude.md',
+    'rules/a/b.md',
+    'output-styles/a.md',
+    'agent-memory/a/memory.md',
+    'keybindings.json',
+    'themes/a.json',
+    '.cedarloom/snapshots/s/bin/guard.sh',
+  ])('%s does not loosen', (path) => {
+    expect(loosening(path, 'a', 'b')).toEqual([]);
+  });
+
+  it.each(['claude.md', 'settings.json'])('%s loosens as a whole where a command may run it', (path) => {
+    expect(loosening(path, settings({}), settings({ model: 'opus' }), true)).toEqual([{ path, key: '', rule: null }]);
+  });
 });

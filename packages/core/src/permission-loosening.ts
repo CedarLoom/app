@@ -16,50 +16,38 @@ type Found = Omit<Loosening, 'path'>;
 type Members = Record<string, JsonValue>;
 
 // The settings files Claude Code reads in a home, the project ones included for a bot that works in its home.
-const SETTINGS = new Set([
+export const SETTINGS_FILES: ReadonlySet<string> = new Set([
   'settings.json',
   'settings.local.json',
   '.claude/settings.json',
   '.claude/settings.local.json',
 ]);
-const PRE_MERGE = 'pre-merge.json';
-// Where Claude Code loads code from a home: plugins, skills and commands (which may run shell), skills and agents
-// (whose frontmatter may hold hooks), and MCP servers (`.mcp.json`, and `mcpServers` in `.claude.json`).
-const CODE = /^(?:(?:\.claude\/)?(?:plugins|skills|commands|agents)\/|\.mcp\.json$|\.claude\.json$)/;
-// The settings keys Claude Code reads outside managed settings that run a command, load plugins, skills or MCP
-// servers, or gate them or Remote Control, as https://code.claude.com/docs/en/settings-reference lists them.
-const GUARDED = [
-  'allowedHttpHookUrls',
-  'allowedMcpServers',
-  'apiKeyHelper',
-  'appendPlugins',
-  'awsAuthRefresh',
-  'awsCredentialExport',
-  'deniedMcpServers',
-  'disableAllHooks',
-  'disableClaudeAiConnectors',
-  'disableRemoteControl',
-  'disableSkillShellExecution',
-  'disabledMcpjsonServers',
-  'enableAllProjectMcpServers',
-  'enabledMcpjsonServers',
-  'enabledPlugins',
-  'extraKnownMarketplaces',
-  'fileSuggestion',
-  'gcpAuthRefresh',
-  'hooks',
-  'httpHookAllowedEnvVars',
-  'otelHeadersHelper',
-  'pluginConfigs',
-  'prependPlugins',
-  'processWrapper',
-  'remoteControlAtStartup',
-  'sandbox',
-  'skipDangerousModePermissionPrompt',
-  'sshHostCommands',
-  'statusLine',
-  'syncClaudeAiPlugins',
-  'syncClaudeAiSkills',
+// The only settings keys whose change never loosens: each one picks a model, the replies' wording or the display, and
+// runs, loads or permits nothing (https://code.claude.com/docs/en/settings-reference). Any other key loosens.
+const INERT_KEYS = new Set([
+  '$schema', // the editor's JSON schema link; Claude Code does not act on it
+  'model', // the session's model (#model)
+  'effortLevel', // the default effort level (#effortlevel)
+  'language', // the language Claude replies in (#language)
+  'outputStyle', // the output style by name, whose files are inert paths below (#outputstyle)
+  'theme', // the color theme (#theme)
+  'editorMode', // the prompt's key binding mode (#editormode)
+  'viewMode', // the transcript view (#viewmode)
+  'prefersReducedMotion', // interface animations (#prefersreducedmotion)
+  'spinnerTipsEnabled', // the spinner's tips (#spinnertipsenabled)
+  'spinnerVerbs', // the spinner's verbs (#spinnerverbs)
+  'showTurnDuration', // the turn duration message (#showturnduration)
+]);
+// The only other files whose change never loosens, by folded home-relative path: text Claude Code reads as
+// instructions or display data, as https://code.claude.com/docs/en/claude-directory describes them. Any other loosens.
+const INERT_PATHS = [
+  /^(?:\.claude\/)?claude\.md$/, // memory: instructions
+  /^(?:\.claude\/)?rules\/.+\.md$/, // instructions, with only `paths` in their frontmatter
+  /^(?:\.claude\/)?output-styles\/.+\.md$/, // instruction sets
+  /^(?:\.claude\/)?agent-memory\/.+\.md$/, // a subagent's memory, loaded into its prompt
+  /^keybindings\.json$/, // keyboard shortcuts
+  /^themes\/[^/]+\.json$/, // color themes
+  /^\.cedarloom\/snapshots\//, // CedarLoom's snapshot copies, which Claude Code never reads
 ];
 
 const isMembers = (value: JsonValue | undefined): value is Members =>
@@ -125,27 +113,33 @@ const permissionLoosening = (key: string, was: JsonValue | undefined, is: JsonVa
   return changed(key, was, is);
 };
 
+const keyLoosening = (key: string, was: Members, is: Members): Found[] => {
+  if (INERT_KEYS.has(key)) return [];
+  if (key === 'permissions') return membersLoosening(key, own(was, key), own(is, key), permissionLoosening);
+  if (key === 'env') return membersLoosening(key, own(was, key), own(is, key), changed);
+  return changed(key, own(was, key), own(is, key));
+};
+
 const settingsLoosening = (before: string | null, after: string | null): Found[] => {
   const [was, is] = [membersOf(before), membersOf(after)];
   if (was === undefined || is === undefined) return [{ key: '', rule: null }];
-  return [
-    ...membersLoosening('permissions', was['permissions'], is['permissions'], permissionLoosening),
-    ...GUARDED.flatMap((key) => changed(key, was[key], is[key])),
-    ...membersLoosening('env', was['env'], is['env'], changed),
-  ];
+  const keys = [...new Set([...Object.keys(was), ...Object.keys(is)])].toSorted();
+  return keys.flatMap((key) => keyLoosening(key, was, is));
 };
 
 /**
  * How changing one home-relative file from `before` to `after` (null: no file) loosens the home's permissions. In
  * `settings.json`, `settings.local.json` and both in `.claude/`: an added `permissions.allow` rule, a removed
  * `permissions.deny` or `permissions.ask` rule, any other change under `permissions` (such as `defaultMode`), any
- * change of a key that runs a command or loads code (GUARDED) or of a variable in `env`, and a text on either side that
- * is not a JSON object. `pre-merge.json`, and every file Claude Code loads code from (`plugins/`, `skills/`,
- * `commands/` and `agents/`, also in `.claude/`, `.mcp.json` and `.claude.json`): any change, its creation and removal
- * included. `path` is compared as given: the caller folds it where the disk ignores case.
+ * change of a variable in `env` or of any other key outside INERT_KEYS, and a text on either side that is not a JSON
+ * object. Any other file outside INERT_PATHS, and a `runnable` one (executable, or named by a command the home's
+ * settings run): any change, its creation and removal included. `path` is compared as given: the caller folds it where
+ * the disk ignores case.
  */
-export const loosening = (path: string, before: string | null, after: string | null): Loosening[] => {
+export const loosening = (path: string, before: string | null, after: string | null, runnable = false): Loosening[] => {
   if (before === after) return [];
-  if (path === PRE_MERGE || CODE.test(path)) return [{ path, key: '', rule: null }];
-  return SETTINGS.has(path) ? settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule })) : [];
+  if (!runnable && SETTINGS_FILES.has(path)) {
+    return settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule }));
+  }
+  return !runnable && INERT_PATHS.some((inert) => inert.test(path)) ? [] : [{ path, key: '', rule: null }];
 };

@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import { realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import {
@@ -7,10 +8,11 @@ import {
   loosening,
   type PlanPreview,
   type Refusal,
+  SETTINGS_FILES,
 } from '@cedarloom/core';
 import { agentHome } from './agent-home.ts';
-import { type Applied, type At, fileKey } from './apply.ts';
-import { errorCode } from './project-files.ts';
+import { type Applied, type At, fileKey, wayRefusal } from './apply.ts';
+import { entryAt, errorCode, fileAt } from './project-files.ts';
 import { resolvedStoreDir } from './state-dir.ts';
 import { openStore, type RunStore, type StoreClock } from './store.ts';
 
@@ -80,12 +82,45 @@ export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome
   }
 };
 
-/** How a plan loosens the home's permissions, each with the operation's path. */
-const planLoosening = (home: string, plan: PlanPreview): Loosening[] =>
-  plan.operations.flatMap(({ path, before, after }) =>
-    // By the file's key, as a case-insensitive disk takes `Settings.json` for `settings.json`.
-    loosening(fileKey(path.slice(home.length + 1)), before, after).map(({ key, rule }) => ({ path, key, rule })),
+// The folded text of the home's settings files, on disk and as the plan leaves them, where the commands of its hooks,
+// status line and helpers stand; null where one is no text the home holds, such as a link.
+const settingsText = (account: string, home: string, plan: PlanPreview): string | null => {
+  const texts = plan.operations.flatMap(({ path, after }) =>
+    SETTINGS_FILES.has(fileKey(path.slice(home.length + 1))) && after !== null ? [after] : [],
   );
+  for (const name of SETTINGS_FILES) {
+    const path = `${home}/${name}`;
+    const found = wayRefusal(account, path) === undefined ? fileAt(join(account, path)) : 'link';
+    if (found === 'absent') continue;
+    if (typeof found !== 'object' || !isUtf8(found.bytes)) return null;
+    texts.push(found.bytes.toString('utf8'));
+  }
+  return fileKey(texts.join('\n'));
+};
+
+// Whether the file is executable, as the plan creates it (`mode`) or as it is on disk.
+const executable = (account: string, path: string, mode: number | undefined): boolean =>
+  ((mode ?? Number(entryAt(join(account, path))?.mode ?? 0)) & 0o111) !== 0;
+
+// Whether the settings may name the file's key, as a command that runs it does.
+const named = (text: string | null, key: string): boolean =>
+  text === null || new RegExp(`(?<![\\w.-])${RegExp.escape(key)}(?![\\w.-])`).test(text);
+
+/** How a plan loosens the home's permissions, each with the operation's path; `modes` holds the bits of its creates. */
+const planLoosening = (
+  account: string,
+  home: string,
+  plan: PlanPreview,
+  modes: ReadonlyMap<number, number>,
+): Loosening[] => {
+  const text = settingsText(account, home, plan);
+  return plan.operations.flatMap(({ path, before, after }, position): Loosening[] => {
+    // By the file's key, as a case-insensitive disk takes `Settings.json` for `settings.json`.
+    const key = fileKey(path.slice(home.length + 1));
+    const runnable = executable(account, path, modes.get(position)) || named(text, key);
+    return loosening(key, before, after, runnable).map(({ key: setting, rule }) => ({ path, key: setting, rule }));
+  });
+};
 
 /** The plan as shown, and what planning it reported. */
 export interface Shown {
@@ -93,6 +128,8 @@ export interface Shown {
   snapshot: string | null;
   plan: PlanPreview;
   findings: Finding[];
+  /** The permission bits of each create, by its position in the plan; a create without them is not executable. */
+  modes?: ReadonlyMap<number, number>;
 }
 
 /**
@@ -100,13 +137,13 @@ export interface Shown {
  * second time, then writes it.
  */
 export const confirmed = (request: HomeRequest, home: string, shown: Shown, write: () => Applied): HomeOutcome => {
-  const { action, snapshot, plan, findings } = shown;
+  const { action, snapshot, plan, findings, modes = new Map() } = shown;
   const result: BotHomeRun = {
     name: request.name,
     action,
     snapshot,
     plan,
-    loosening: planLoosening(home, plan),
+    loosening: planLoosening(request.account, home, plan, modes),
     applied: false,
     run: null,
   };

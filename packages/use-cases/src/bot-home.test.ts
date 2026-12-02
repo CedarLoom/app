@@ -192,11 +192,14 @@ describe('install', () => {
 
   it('keeps a live file Claude Code rewrites', () => {
     const place = account({ '.claude.json': '{"numStartups":3}' });
-    const installed = install(place, { '.claude.json': '{}', 'a.md': 'a' });
+    const installed = install(place, { '.claude.json': '{}', 'keybindings.json': 'a' });
     expect(installed.result?.plan.skipped).toEqual([
       { code: 'bots.live-file-kept', severity: 'info', params: { path: `${HOME}/.claude.json` } },
     ]);
-    expect([inHome(place.root, '.claude.json'), inHome(place.root, 'a.md')]).toEqual(['{"numStartups":3}', 'a']);
+    expect([inHome(place.root, '.claude.json'), inHome(place.root, 'keybindings.json')]).toEqual([
+      '{"numStartups":3}',
+      'a',
+    ]);
   });
 });
 
@@ -250,7 +253,49 @@ describe('a loosening', () => {
     ]);
   });
 
-  it('of an undo that removes a deny rule asks again', () => {
+  it('applies a change of inert keys and paths with --yes alone', () => {
+    const place = account({ 'settings.json': '{"model":"sonnet"}' });
+    const installed = install(place, { 'settings.json': '{"model":"opus"}', 'rules/a.md': 'a' });
+    expect([installed.refusal, installed.result?.loosening, inHome(place.root, 'settings.json')]).toEqual([
+      null,
+      [],
+      '{"model":"opus"}',
+    ]);
+  });
+});
+
+describe('a file a command may run', () => {
+  it.each([
+    ['a script a hook runs', 'bin/guard.sh'],
+    ['an inert file a hook runs', 'rules/guard.md'],
+  ])('asks again for %s', (_, script) => {
+    const hook = { type: 'command', command: `sh ~/${HOME}/${script}` };
+    const settings = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [hook] }] } });
+    const place = account({ 'settings.json': settings });
+    mkdirSync(join(place.root, HOME, script, '..'), { recursive: true });
+    writeFileSync(join(place.root, HOME, script), 'guard');
+    const shown = install(place, { [script]: 'exit 0' });
+    expect([shown.refusal, shown.result?.loosening, inHome(place.root, script)]).toEqual([
+      { code: 'bots.loosening-unconfirmed', params: {} },
+      [{ path: `${HOME}/${script}`, key: '', rule: null }],
+      'guard',
+    ]);
+  });
+
+  it.skipIf(process.platform === 'win32')('asks again for an executable file in an inert path', () => {
+    const place = account();
+    writeFileSync(join(place.source, 'CLAUDE.md'), '#!/bin/sh\n');
+    chmodSync(join(place.source, 'CLAUDE.md'), 0o755);
+    const shown = install(place, {});
+    expect([shown.refusal, shown.result?.loosening]).toEqual([
+      { code: 'bots.loosening-unconfirmed', params: {} },
+      [{ path: `${HOME}/CLAUDE.md`, key: '', rule: null }],
+    ]);
+  });
+});
+
+describe('a loosening of an undo', () => {
+  it('that removes a deny rule asks again', () => {
     const place = account({ 'settings.json': '{"permissions":{"deny":[]}}' });
     expect(install(place, { 'settings.json': '{"permissions":{"deny":["WebFetch"]}}' }).refusal).toBeNull();
     const asked = undoBot({ ...requestFor(place), run: 'r1' });
@@ -267,38 +312,38 @@ describe('a loosening', () => {
 describe('undo', () => {
   it('refuses a home that changed after the run and restores nothing', () => {
     const place = account({ 'CLAUDE.md': 'old' });
-    expect(install(place, { 'CLAUDE.md': 'new', 'a.md': 'a' }).refusal).toBeNull();
-    writeFileSync(join(place.root, HOME, 'a.md'), 'edited');
+    expect(install(place, { 'CLAUDE.md': 'new', 'keybindings.json': 'a' }).refusal).toBeNull();
+    writeFileSync(join(place.root, HOME, 'keybindings.json'), 'edited');
     expect(undoBot({ ...requestFor(place), run: 'r1' })).toEqual({
       result: null,
       findings: [],
-      refusal: { code: 'undo.file-changed', params: { path: `${HOME}/a.md` } },
+      refusal: { code: 'undo.file-changed', params: { path: `${HOME}/keybindings.json` } },
     });
-    expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'a.md')]).toEqual(['new', 'edited']);
+    expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'keybindings.json')]).toEqual(['new', 'edited']);
   });
 
   it("refuses a run of another home's journal and restores nothing", () => {
     // One store for both homes stands in for a journal that names another home.
     const place = account();
     mkdirSync(join(place.root, '.orca/bots/cl-b'));
-    writeFileSync(join(place.source, 'a.md'), 'a');
+    writeFileSync(join(place.source, 'keybindings.json'), 'a');
     expect(
       installBot({ ...requestFor(place, { name: 'cl-b' }), from: place.source, cwd: place.root }).refusal,
     ).toBeNull();
     expect(undoBot({ ...requestFor(place), run: 'r1' }).refusal).toEqual({
       code: 'plan.path-outside-roots',
-      params: { path: '.orca/bots/cl-b/a.md' },
+      params: { path: '.orca/bots/cl-b/keybindings.json' },
     });
-    expect(text(join(place.root, '.orca/bots/cl-b/a.md'))).toBe('a');
+    expect(text(join(place.root, '.orca/bots/cl-b/keybindings.json'))).toBe('a');
   });
 
   it('takes every file of a run that failed mid-run back', () => {
     const place = account({ 'CLAUDE.md': 'old' });
     const failed = thrownBy(() =>
-      install(place, { 'CLAUDE.md': 'new', 'a.md': 'a' }, { at: failAt('temp-written', 1) }),
+      install(place, { 'CLAUDE.md': 'new', 'keybindings.json': 'a' }, { at: failAt('temp-written', 1) }),
     );
     expect(failed).toBeInstanceOf(StepFailed);
-    expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'a.md')]).toEqual(['new', null]);
+    expect([inHome(place.root, 'CLAUDE.md'), inHome(place.root, 'keybindings.json')]).toEqual(['new', null]);
     const undone = undoBot({ ...requestFor(place), run: 'r1' });
     expect([undone.refusal, undone.result?.applied]).toEqual([null, true]);
     expect([inHome(place.root, 'CLAUDE.md'), readdirSync(join(place.root, HOME))]).toEqual(['old', ['CLAUDE.md']]);
@@ -331,8 +376,8 @@ describe('the login file', () => {
   it('is not read from an install source, so its bytes never stop the plan', () => {
     const place = account();
     writeFileSync(join(place.source, '.credentials.json'), Buffer.from([0xff, 0xfe]));
-    const installed = install(place, { 'a.md': 'a' });
-    expect([installed.refusal, installed.result?.plan.skipped, inHome(place.root, 'a.md')]).toEqual([
+    const installed = install(place, { 'keybindings.json': 'a' });
+    expect([installed.refusal, installed.result?.plan.skipped, inHome(place.root, 'keybindings.json')]).toEqual([
       null,
       [skipped],
       'a',

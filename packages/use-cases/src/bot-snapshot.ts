@@ -53,6 +53,7 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
     const plan = { planHash: planHash(operations, sha256), operations, skipped };
     // An empty home gives no snapshot folder to restore from.
     const taken = operations.length === 0 ? null : snapshot;
+    // Without the copies' modes: an executable copy below the snapshots runs nowhere, and restore asks for it again.
     return confirmed(request, home, { action: 'snapshot', snapshot: taken, plan, findings: [] }, () =>
       apply(
         store,
