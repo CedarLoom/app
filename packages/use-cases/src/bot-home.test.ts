@@ -201,6 +201,18 @@ describe('install', () => {
 });
 
 describe('files install keeps', () => {
+  it.each(['.cedarloom/snapshots/2026-11-18T22-17-39-123Z.done', '.CEDARLOOM/snapshots/s/a.md'])(
+    'refuses to write %s into the snapshots of the home',
+    (relative) => {
+      const place = account();
+      expect(install(place, { [relative]: 'x' }).refusal).toEqual({
+        code: 'plan.path-outside-roots',
+        params: { path: `${HOME}/${relative}` },
+      });
+      expect(readdirSync(join(place.root, HOME))).toEqual([]);
+    },
+  );
+
   it.skipIf(!foldsCase())('keeps a live file spelled in other case', () => {
     const place = account({ 'history.jsonl': 'old' });
     const installed = install(place, { 'HISTORY.jsonl': 'new' });

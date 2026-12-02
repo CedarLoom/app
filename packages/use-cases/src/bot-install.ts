@@ -55,6 +55,11 @@ const sourceTexts = (folder: string, shownAs: string): Read | Refusal => {
   return { texts, logins: found.files.filter(isCredentials) };
 };
 
+// Whether install and restore may write a home-relative path: in the home's root, and outside its snapshots, which only
+// a snapshot run writes, so no install can plant a snapshot's files or its marker.
+const writable = (name: string, path: string, relative: string): boolean =>
+  inWriteRoots(path, { agentHome: name }) && !fileKey(relative).startsWith(`${SNAPSHOTS}/`);
+
 // The plan that writes each text into the home: a create or a replace where it differs, none for a live file that
 // exists; a create keeps the source file's permission bits.
 const writePlan = (
@@ -71,7 +76,7 @@ const writePlan = (
   }));
   for (const [relative, { text, mode }] of texts) {
     const path = `${home}/${relative}`;
-    if (!inWriteRoots(path, { agentHome: name })) return refusal('plan.path-outside-roots', path);
+    if (!writable(name, path, relative)) return refusal('plan.path-outside-roots', path);
     // Before the read, so a linked folder in the home never shows text from outside it.
     const way = wayRefusal(account, path);
     if (way !== undefined) return way;

@@ -71,7 +71,7 @@ Four commands write the files of an agent home, `~/.orca/bots/<name>/`, where `<
 | `bots.home-missing`          | The named home does not exist.                                                                                               |
 | `bots.home-not-folder`       | The home, or a folder on the way to it, is a file.                                                                           |
 | `plan.symlink`               | The home, a folder on the way to it or in it, or a source file is a link.                                                    |
-| `plan.path-outside-roots`    | A path is outside the home, such as one in a `.git` folder.                                                                  |
+| `plan.path-outside-roots`    | A path is outside the home, such as one in a `.git` folder, or an install or restore path is below `.cedarloom/snapshots/`.  |
 | `bots.source-missing`        | `<dir>` of `install` is not a readable folder.                                                                               |
 | `bots.snapshot-missing`      | The home has no such snapshot.                                                                                               |
 | `bots.snapshot-incomplete`   | The snapshot run stopped before its last step, so `<snapshot>.done` beside its folder is missing.                            |
