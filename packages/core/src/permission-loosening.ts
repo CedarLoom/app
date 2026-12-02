@@ -45,7 +45,6 @@ const INERT_PATHS = [
   /^(?:\.claude\/)?rules\/.+\.md$/, // instructions, with only `paths` in their frontmatter
   /^(?:\.claude\/)?output-styles\/.+\.md$/, // instruction sets
   /^(?:\.claude\/)?agent-memory\/.+\.md$/, // a subagent's memory, loaded into its prompt
-  /^keybindings\.json$/, // keyboard shortcuts
   /^themes\/[^/]+\.json$/, // color themes
   /^\.cedarloom\/snapshots\//, // CedarLoom's snapshot copies, which Claude Code never reads
 ];

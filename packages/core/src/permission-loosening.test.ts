@@ -119,6 +119,7 @@ describe('loosening by a command or code', () => {
     '.claude/workflows/a.js',
     'dev-mods/s1/a.js',
     'remote-settings.json',
+    'keybindings.json',
     'bin/guard.sh',
     'claude.md.sh',
   ])('any change of %s loosens', (path) => {
@@ -133,7 +134,6 @@ describe('an inert path', () => {
     'rules/a/b.md',
     'output-styles/a.md',
     'agent-memory/a/memory.md',
-    'keybindings.json',
     'themes/a.json',
     '.cedarloom/snapshots/s/bin/guard.sh',
   ])('%s does not loosen', (path) => {
