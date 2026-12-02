@@ -29,7 +29,7 @@ You need:
    alias cedarloom-app='node "$CEDARLOOM_APP/packages/app/bin/cedarloom-app.js"'
    ```
 
-   The aliases hold for this shell. To keep them, add the four lines to `~/.zshrc`, or to `~/.bashrc` for bash (a bash login shell reads it only when `~/.bash_profile` sources it), with the clone's full path in single quotes in place of `"$PWD"`.
+   The aliases hold for this shell. To keep them, add the four lines to `~/.zshrc`, or to `~/.bashrc` for bash (a bash login shell reads it only when `~/.bash_profile` sources it), with the first line replaced by what `printf 'CEDARLOOM_APP=%q\n' "$PWD"` prints there: the assignment with the clone's path escaped for the shell.
 
 3. Check that the commands run.
 
