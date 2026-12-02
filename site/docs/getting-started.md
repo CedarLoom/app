@@ -23,9 +23,9 @@ You need:
 2. Make the commands available by name. The app runs from its clone, so in bash or zsh, still in the `app` folder:
 
    ```bash
-   alias cedarloom="node $PWD/packages/cli/bin/cedarloom.js"
-   alias cloom="node $PWD/packages/cli/bin/cedarloom.js"
-   alias cedarloom-app="node $PWD/packages/app/bin/cedarloom-app.js"
+   alias cedarloom="node '$PWD/packages/cli/bin/cedarloom.js'"
+   alias cloom="node '$PWD/packages/cli/bin/cedarloom.js'"
+   alias cedarloom-app="node '$PWD/packages/app/bin/cedarloom-app.js'"
    ```
 
    The aliases hold for this shell. To keep them, add the three lines to `~/.bashrc` or `~/.zshrc` with the clone's full path in place of `$PWD`.
