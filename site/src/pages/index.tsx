@@ -41,8 +41,9 @@ function Install(): ReactNode {
         </li>
         <li>
           Make the commands available by name: in bash or zsh, still in the <code>app</code> folder, run the lines
-          below. To keep them, add them to <code>~/.bashrc</code> or <code>~/.zshrc</code> with the clone's full path in
-          place of <code>$PWD</code>.<CodeBlock language="bash">{names}</CodeBlock>
+          below. To keep them, add them to <code>~/.zshrc</code>, or to <code>~/.bashrc</code> for bash (a bash login
+          shell reads it only when <code>~/.bash_profile</code> sources it), with the clone's full path in single quotes
+          in place of <code>"$PWD"</code>.<CodeBlock language="bash">{names}</CodeBlock>
         </li>
         <li>
           In the folder of your project, check that everything is in place. The path fits a clone next to the project.
