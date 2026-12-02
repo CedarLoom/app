@@ -4,6 +4,7 @@ import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import {
   type BotHomeRun,
   type Finding,
+  holdsHooks,
   type Loosening,
   loosening,
   type PlanPreview,
@@ -82,29 +83,22 @@ export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome
   }
 };
 
-// The folded text of the home's settings files, on disk and as the plan leaves them, where the commands of its hooks,
-// status line and helpers stand; null where one is no text the home holds, such as a link.
-const settingsText = (account: string, home: string, plan: PlanPreview): string | null => {
-  const texts = plan.operations.flatMap(({ path, after }) =>
-    SETTINGS_FILES.has(fileKey(path.slice(home.length + 1))) && after !== null ? [after] : [],
-  );
-  for (const name of SETTINGS_FILES) {
+// Whether a settings file of the home, on disk or as the plan leaves it, may hold hooks; one that is no text the home
+// holds, such as a link, may. A hook may run or read any file of the home, however its command spells the path.
+const hooked = (account: string, home: string, plan: PlanPreview): boolean => {
+  const planned = plan.operations.filter(({ path }) => SETTINGS_FILES.has(fileKey(path.slice(home.length + 1))));
+  if (planned.some(({ after }) => after !== null && holdsHooks(after))) return true;
+  return [...SETTINGS_FILES].some((name) => {
     const path = `${home}/${name}`;
     const found = wayRefusal(account, path) === undefined ? fileAt(join(account, path)) : 'link';
-    if (found === 'absent') continue;
-    if (typeof found !== 'object' || !isUtf8(found.bytes)) return null;
-    texts.push(found.bytes.toString('utf8'));
-  }
-  return fileKey(texts.join('\n'));
+    if (found === 'absent') return false;
+    return typeof found !== 'object' || !isUtf8(found.bytes) || holdsHooks(found.bytes.toString('utf8'));
+  });
 };
 
 // Whether the file is executable, as the plan creates it (`mode`) or as it is on disk.
 const executable = (account: string, path: string, mode: number | undefined): boolean =>
   ((mode ?? Number(entryAt(join(account, path))?.mode ?? 0)) & 0o111) !== 0;
-
-// Whether the settings may name the file's key, as a command that runs it does.
-const named = (text: string | null, key: string): boolean =>
-  text === null || new RegExp(`(?<![\\w.-])${RegExp.escape(key)}(?![\\w.-])`).test(text);
 
 /** How a plan loosens the home's permissions, each with the operation's path; `modes` holds the bits of its creates. */
 const planLoosening = (
@@ -113,12 +107,12 @@ const planLoosening = (
   plan: PlanPreview,
   modes: ReadonlyMap<number, number>,
 ): Loosening[] => {
-  const text = settingsText(account, home, plan);
+  const hooks = hooked(account, home, plan);
   return plan.operations.flatMap(({ path, before, after }, position): Loosening[] => {
     // By the file's key, as a case-insensitive disk takes `Settings.json` for `settings.json`.
     const key = fileKey(path.slice(home.length + 1));
-    const runnable = executable(account, path, modes.get(position)) || named(text, key);
-    return loosening(key, before, after, runnable).map(({ key: setting, rule }) => ({ path, key: setting, rule }));
+    const exposed = hooks || executable(account, path, modes.get(position));
+    return loosening(key, before, after, exposed).map(({ key: setting, rule }) => ({ path, key: setting, rule }));
   });
 };
 

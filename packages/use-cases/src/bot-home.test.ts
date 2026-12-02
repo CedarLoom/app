@@ -196,10 +196,7 @@ describe('install', () => {
     expect(installed.result?.plan.skipped).toEqual([
       { code: 'bots.live-file-kept', severity: 'info', params: { path: `${HOME}/.claude.json` } },
     ]);
-    expect([inHome(place.root, '.claude.json'), inHome(place.root, 'rules/a.md')]).toEqual([
-      '{"numStartups":3}',
-      'a',
-    ]);
+    expect([inHome(place.root, '.claude.json'), inHome(place.root, 'rules/a.md')]).toEqual(['{"numStartups":3}', 'a']);
   });
 });
 
@@ -266,10 +263,12 @@ describe('a loosening', () => {
 
 describe('a file a command may run', () => {
   it.each([
-    ['a script a hook runs', 'bin/guard.sh'],
-    ['an inert file a hook runs', 'rules/guard.md'],
-  ])('asks again for %s', (_, script) => {
-    const hook = { type: 'command', command: `sh ~/${HOME}/${script}` };
+    ['a script a hook runs', 'bin/guard.sh', `sh ~/${HOME}/bin/guard.sh`],
+    ['an inert file a hook runs', 'rules/guard.md', `sh ~/${HOME}/rules/guard.md`],
+    ['an inert file a hook runs by a glob', 'rules/guard.md', `for f in ~/${HOME}/rules/*.md; do sh "$f"; done`],
+    ['an inert file a hook runs by a variable', 'rules/guard.md', `D=rules; sh ~/${HOME}/$D//./guard.md`],
+  ])('asks again for %s', (_, script, command) => {
+    const hook = { type: 'command', command };
     const settings = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [hook] }] } });
     const place = account({ 'settings.json': settings });
     mkdirSync(join(place.root, HOME, script, '..'), { recursive: true });
@@ -387,6 +386,12 @@ describe('the login file', () => {
 });
 
 describe('snapshot and restore', () => {
+  it('takes a snapshot of a home with hooks with --yes alone', () => {
+    const place = account({ 'settings.json': '{"hooks":{}}', 'CLAUDE.md': 'a' });
+    const taken = snapshotBot(requestFor(place));
+    expect([taken.refusal, taken.result?.loosening]).toEqual([null, []]);
+  });
+
   it('restores the files of a snapshot', () => {
     const place = account({ 'CLAUDE.md': 'old', '.claude.json': '{"numStartups":1}' });
     const taken = snapshotBot(requestFor(place));

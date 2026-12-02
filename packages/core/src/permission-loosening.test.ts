@@ -140,7 +140,11 @@ describe('an inert path', () => {
     expect(loosening(path, 'a', 'b')).toEqual([]);
   });
 
-  it.each(['claude.md', 'settings.json'])('%s loosens as a whole where a command may run it', (path) => {
-    expect(loosening(path, settings({}), settings({ model: 'opus' }), true)).toEqual([{ path, key: '', rule: null }]);
+  it.each(['claude.md', 'themes/a.json'])('%s loosens as a whole where a command may run it', (path) => {
+    expect(loosening(path, 'a', 'b', true)).toEqual([{ path, key: '', rule: null }]);
+  });
+
+  it('a snapshot copy does not loosen where a command may run it', () => {
+    expect(loosening('.cedarloom/snapshots/s/bin/guard.sh', null, 'b', true)).toEqual([]);
   });
 });

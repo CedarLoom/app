@@ -38,16 +38,17 @@ const INERT_KEYS = new Set([
   'spinnerVerbs', // the spinner's verbs (#spinnerverbs)
   'showTurnDuration', // the turn duration message (#showturnduration)
 ]);
-// The only other files whose change never loosens, by folded home-relative path: text Claude Code reads as
-// instructions or display data, as https://code.claude.com/docs/en/claude-directory describes them. Any other loosens.
+// The only other files whose change never loosens unless they are exposed, by folded home-relative path: text Claude
+// Code reads as instructions or display data, as https://code.claude.com/docs/en/claude-directory describes them.
 const INERT_PATHS = [
   /^(?:\.claude\/)?claude\.md$/, // memory: instructions
   /^(?:\.claude\/)?rules\/.+\.md$/, // instructions, with only `paths` in their frontmatter
   /^(?:\.claude\/)?output-styles\/.+\.md$/, // instruction sets
   /^(?:\.claude\/)?agent-memory\/.+\.md$/, // a subagent's memory, loaded into its prompt
   /^themes\/[^/]+\.json$/, // color themes
-  /^\.cedarloom\/snapshots\//, // CedarLoom's snapshot copies, which Claude Code never reads
 ];
+// CedarLoom's snapshot copies, which Claude Code never reads and restore checks again as it writes them back.
+const SNAPSHOT_COPIES = /^\.cedarloom\/snapshots\//;
 
 const isMembers = (value: JsonValue | undefined): value is Members =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -131,14 +132,18 @@ const settingsLoosening = (before: string | null, after: string | null): Found[]
  * `settings.json`, `settings.local.json` and both in `.claude/`: an added `permissions.allow` rule, a removed
  * `permissions.deny` or `permissions.ask` rule, any other change under `permissions` (such as `defaultMode`), any
  * change of a variable in `env` or of any other key outside INERT_KEYS, and a text on either side that is not a JSON
- * object. Any other file outside INERT_PATHS, and a `runnable` one (executable, or named by a command the home's
- * settings run): any change, its creation and removal included. `path` is compared as given: the caller folds it where
- * the disk ignores case.
+ * object. Any other file outside INERT_PATHS and the snapshot copies, and one inside INERT_PATHS that is `exposed` (a
+ * command may run or read it): any change, its creation and removal included. `path` is compared as given: the caller
+ * folds it where the disk ignores case.
  */
-export const loosening = (path: string, before: string | null, after: string | null, runnable = false): Loosening[] => {
-  if (before === after) return [];
-  if (!runnable && SETTINGS_FILES.has(path)) {
-    return settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule }));
-  }
-  return !runnable && INERT_PATHS.some((inert) => inert.test(path)) ? [] : [{ path, key: '', rule: null }];
+export const loosening = (path: string, before: string | null, after: string | null, exposed = false): Loosening[] => {
+  if (before === after || SNAPSHOT_COPIES.test(path)) return [];
+  if (SETTINGS_FILES.has(path)) return settingsLoosening(before, after).map(({ key, rule }) => ({ path, key, rule }));
+  return !exposed && INERT_PATHS.some((inert) => inert.test(path)) ? [] : [{ path, key: '', rule: null }];
+};
+
+/** Whether a settings text may hold hooks: it has a `hooks` key, or it is no JSON object Claude Code could read as one. */
+export const holdsHooks = (text: string): boolean => {
+  const members = membersOf(text);
+  return members === undefined || Object.hasOwn(members, 'hooks');
 };
