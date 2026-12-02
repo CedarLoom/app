@@ -90,6 +90,8 @@ describe('loosening by a command or code', () => {
     ['processWrapper', 'x'],
     ['enableAllProjectMcpServers', true],
     ['disableSkillShellExecution', false],
+    ['disableClaudeAiConnectors', false],
+    ['remoteControlAtStartup', true],
   ])('a new %s in settings.json loosens', (key, value) => {
     expect(loosening('settings.json', settings(base), settings({ ...base, [key]: value }))).toEqual([
       { path: 'settings.json', key, rule: null },

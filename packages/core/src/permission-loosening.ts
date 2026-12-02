@@ -27,7 +27,7 @@ const PRE_MERGE = 'pre-merge.json';
 // (whose frontmatter may hold hooks), and MCP servers (`.mcp.json`, and `mcpServers` in `.claude.json`).
 const CODE = /^(?:(?:\.claude\/)?(?:plugins|skills|commands|agents)\/|\.mcp\.json$|\.claude\.json$)/;
 // The settings keys Claude Code reads outside managed settings that run a command, load plugins, skills or MCP
-// servers, or gate them, as https://code.claude.com/docs/en/settings-reference lists them.
+// servers, or gate them or Remote Control, as https://code.claude.com/docs/en/settings-reference lists them.
 const GUARDED = [
   'allowedHttpHookUrls',
   'allowedMcpServers',
@@ -37,6 +37,8 @@ const GUARDED = [
   'awsCredentialExport',
   'deniedMcpServers',
   'disableAllHooks',
+  'disableClaudeAiConnectors',
+  'disableRemoteControl',
   'disableSkillShellExecution',
   'disabledMcpjsonServers',
   'enableAllProjectMcpServers',
@@ -51,6 +53,7 @@ const GUARDED = [
   'pluginConfigs',
   'prependPlugins',
   'processWrapper',
+  'remoteControlAtStartup',
   'sandbox',
   'skipDangerousModePermissionPrompt',
   'sshHostCommands',
