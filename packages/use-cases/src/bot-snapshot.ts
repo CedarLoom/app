@@ -2,7 +2,7 @@ import { isUtf8 } from 'node:buffer';
 import { join } from 'node:path';
 import { type Finding, type PlanOperation, planHash } from '@cedarloom/core';
 import { isCredentials } from './agent-home.ts';
-import { apply, wayRefusal } from './apply.ts';
+import { apply, fileKey, wayRefusal } from './apply.ts';
 import { confirmed, type HomeOutcome, type HomeRequest, inHome } from './bot-home-run.ts';
 import { listing } from './home-listing.ts';
 import { fileAt, sha256 } from './project-files.ts';
@@ -34,7 +34,8 @@ export const snapshotBot = (request: HomeRequest): HomeOutcome =>
     const modes = new Map<number, number>();
     for (const relative of found.files.toSorted()) {
       const path = `${home}/${relative}`;
-      if (relative.startsWith(`${SNAPSHOTS}/`) || !inWriteRoots(path, { agentHome: request.name })) continue;
+      // By the file key, as a case-insensitive disk takes `.CEDARLOOM` for `.cedarloom`.
+      if (fileKey(relative).startsWith(`${SNAPSHOTS}/`) || !inWriteRoots(path, { agentHome: request.name })) continue;
       if (isCredentials(relative)) {
         skipped.push({ code: 'bots.credentials-skipped', severity: 'info', params: { path } });
         continue;

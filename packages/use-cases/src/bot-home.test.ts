@@ -337,6 +337,17 @@ describe('snapshot and restore', () => {
     expect(folders.map((path) => statSync(join(place.root, HOME, path)).mode & 0o777)).toEqual([0o700, 0o700, 0o700]);
   });
 
+  it('copies no earlier snapshot, whatever the case of its folder', () => {
+    const place = account({ 'a.md': 'a' });
+    mkdirSync(join(place.root, HOME, '.CEDARLOOM/snapshots/old'), { recursive: true });
+    writeFileSync(join(place.root, HOME, '.CEDARLOOM/snapshots/old/a.md'), 'a');
+    const shown = snapshotBot(requestFor(place, { yes: false }));
+    expect(shown.result?.plan.operations.map(({ path }) => path)).toEqual([
+      `${HOME}/.cedarloom/snapshots/2026-11-18T22-17-39-123Z/a.md`,
+      `${HOME}/.cedarloom/snapshots/2026-11-18T22-17-39-123Z.done`,
+    ]);
+  });
+
   it('names no snapshot for an empty home', () => {
     const place = account();
     expect(snapshotBot(requestFor(place)).result).toMatchObject({ snapshot: null, applied: true, run: null });
