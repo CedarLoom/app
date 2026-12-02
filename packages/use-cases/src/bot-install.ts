@@ -9,7 +9,7 @@ import {
   SnapshotId,
 } from '@cedarloom/core';
 import { isCredentials } from './agent-home.ts';
-import { apply, wayRefusal } from './apply.ts';
+import { apply, fileKey, wayRefusal } from './apply.ts';
 import { confirmed, type HomeOutcome, type HomeRequest, inHome, type Place, stopped } from './bot-home-run.ts';
 import { DONE, SNAPSHOTS } from './bot-snapshot.ts';
 import { listing } from './home-listing.ts';
@@ -81,7 +81,7 @@ const writePlan = (
       operations.push(operation(path, null, text));
       continue;
     }
-    if (LIVE.test(relative)) {
+    if (LIVE.test(fileKey(relative))) {
       skipped.push({ code: 'bots.live-file-kept', severity: 'info', params: { path } });
       continue;
     }

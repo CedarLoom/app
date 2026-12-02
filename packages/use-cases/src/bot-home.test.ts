@@ -6,7 +6,7 @@ import type { HomeRequest } from './bot-home-run.ts';
 import { installBot, restoreBot } from './bot-install.ts';
 import { snapshotBot } from './bot-snapshot.ts';
 import { undoBot } from './bot-undo.ts';
-import { create, failAt, fresh, store, text, thrownBy } from './test-fixtures.ts';
+import { create, failAt, foldsCase, fresh, store, text, thrownBy } from './test-fixtures.ts';
 import { inWriteRoots } from './write-roots.ts';
 
 const HOME = '.orca/bots/cl-a';
@@ -197,6 +197,18 @@ describe('install', () => {
       { code: 'bots.live-file-kept', severity: 'info', params: { path: `${HOME}/.claude.json` } },
     ]);
     expect([inHome(place.root, '.claude.json'), inHome(place.root, 'a.md')]).toEqual(['{"numStartups":3}', 'a']);
+  });
+});
+
+describe('files install keeps', () => {
+  it.skipIf(!foldsCase())('keeps a live file spelled in other case', () => {
+    const place = account({ 'history.jsonl': 'old' });
+    const installed = install(place, { 'HISTORY.jsonl': 'new' });
+    expect([installed.refusal, installed.result?.plan.skipped, inHome(place.root, 'history.jsonl')]).toEqual([
+      null,
+      [{ code: 'bots.live-file-kept', severity: 'info', params: { path: `${HOME}/HISTORY.jsonl` } }],
+      'old',
+    ]);
   });
 });
 
