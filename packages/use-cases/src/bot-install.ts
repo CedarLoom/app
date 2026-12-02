@@ -29,8 +29,14 @@ interface Text {
   mode: number;
 }
 
-// The text files below a source folder by their relative paths; a link or a file that is not UTF-8 text refuses.
-const sourceTexts = (folder: string, shownAs: string): Map<string, Text> | Refusal => {
+/** The text files below a source folder by their relative paths, and its login files, which are never read. */
+interface Read {
+  texts: Map<string, Text>;
+  logins: string[];
+}
+
+// The files below a source folder; a link or a file that is not UTF-8 text refuses.
+const sourceTexts = (folder: string, shownAs: string): Read | Refusal => {
   let found: { files: string[]; links: string[] };
   try {
     found = listing(folder);
@@ -41,12 +47,12 @@ const sourceTexts = (folder: string, shownAs: string): Map<string, Text> | Refus
   const [link] = found.links;
   if (link !== undefined) return refusal('plan.symlink', `${shownAs}/${link}`);
   const texts = new Map<string, Text>();
-  for (const path of found.files.toSorted()) {
+  for (const path of found.files.filter((each) => !isCredentials(each)).toSorted()) {
     const file = fileAt(join(folder, path));
     if (typeof file !== 'object' || !isUtf8(file.bytes)) return refusal('plan.not-text', `${shownAs}/${path}`);
     texts.set(path, { text: file.bytes.toString('utf8'), mode: file.mode });
   }
-  return texts;
+  return { texts, logins: found.files.filter(isCredentials) };
 };
 
 // The plan that writes each text into the home: a create or a replace where it differs, none for a live file that
@@ -54,14 +60,16 @@ const sourceTexts = (folder: string, shownAs: string): Map<string, Text> | Refus
 const writePlan = (
   { account, name }: HomeRequest,
   home: string,
-  texts: Map<string, Text>,
+  { texts, logins }: Read,
 ): { plan: PlanPreview; modes: Map<number, number> } | Refusal => {
   const operations: PlanOperation[] = [];
   const modes = new Map<number, number>();
-  const skipped: Finding[] = [...texts.keys()]
-    .filter(isCredentials)
-    .map((login) => ({ code: 'bots.credentials-skipped', severity: 'info', params: { path: `${home}/${login}` } }));
-  for (const [relative, { text, mode }] of [...texts].filter(([each]) => !isCredentials(each))) {
+  const skipped: Finding[] = logins.map((login) => ({
+    code: 'bots.credentials-skipped',
+    severity: 'info',
+    params: { path: `${home}/${login}` },
+  }));
+  for (const [relative, { text, mode }] of texts) {
     const path = `${home}/${relative}`;
     if (!inWriteRoots(path, { agentHome: name })) return refusal('plan.path-outside-roots', path);
     // Before the read, so a linked folder in the home never shows text from outside it.
@@ -85,16 +93,16 @@ const writePlan = (
   return { plan: { planHash: planHash(operations, sha256), operations, skipped }, modes };
 };
 
-/** What a write run writes into the home: the texts of a folder, or what stopped reading them. */
+/** What a write run writes into the home: the files of a folder, or what stopped reading them. */
 interface Source {
   action: 'install' | 'restore';
   snapshot: string | null;
-  texts: Map<string, Text> | Refusal;
+  read: Read | Refusal;
 }
 
-const written = (request: HomeRequest, { home, store }: Place, { action, snapshot, texts }: Source): HomeOutcome => {
-  if (!(texts instanceof Map)) return stopped(texts);
-  const planned = writePlan(request, home, texts);
+const written = (request: HomeRequest, { home, store }: Place, { action, snapshot, read }: Source): HomeOutcome => {
+  if ('code' in read) return stopped(read);
+  const planned = writePlan(request, home, read);
   if ('code' in planned) return stopped(planned);
   const { plan, modes } = planned;
   return confirmed(request, home, { action, snapshot, plan, findings: [] }, () =>
@@ -121,7 +129,7 @@ export const installBot = (request: HomeRequest & { from: string; cwd: string })
     written(request, place, {
       action: 'install',
       snapshot: null,
-      texts: sourceTexts(resolve(request.cwd, request.from), request.from),
+      read: sourceTexts(resolve(request.cwd, request.from), request.from),
     }),
   );
 
@@ -141,6 +149,6 @@ export const restoreBot = (request: HomeRequest & { snapshot: string }): HomeOut
     return written(request, place, {
       action: 'restore',
       snapshot,
-      texts: sourceTexts(join(request.account, folder), folder),
+      read: sourceTexts(join(request.account, folder), folder),
     });
   });

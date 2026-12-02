@@ -303,6 +303,17 @@ describe('the login file', () => {
     expect([JSON.stringify(installed).includes('OLD'), installed.result?.plan.skipped]).toEqual([false, [skipped]]);
     expect(inHome(place.root, '.credentials.json')).toBe('{"token":"NEW"}');
   });
+
+  it('is not read from an install source, so its bytes never stop the plan', () => {
+    const place = account();
+    writeFileSync(join(place.source, '.credentials.json'), Buffer.from([0xff, 0xfe]));
+    const installed = install(place, { 'a.md': 'a' });
+    expect([installed.refusal, installed.result?.plan.skipped, inHome(place.root, 'a.md')]).toEqual([
+      null,
+      [skipped],
+      'a',
+    ]);
+  });
 });
 
 describe('snapshot and restore', () => {
