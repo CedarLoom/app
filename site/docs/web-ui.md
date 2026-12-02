@@ -1,6 +1,6 @@
 # Web UI
 
-`cedarloom-app` serves the web UI for the project in the current folder. It runs from a clone of the app: the [install steps](getting-started.md#install) make it available by name, else run `node <clone>/packages/app/bin/cedarloom-app.js`.
+`cedarloom-app` shows the project in the current folder in your browser: its checks, its runs (the changes `cedarloom` applied, each of which it can undo) and its workflows (the steps Claude Code takes for a task with the [cl-workflow plugin](https://cedarloom.github.io/cedarloom/)). Install it with `npm install --global @cedarloom/app` ([install steps](getting-started.md#install)).
 
 ```bash
 cd my-project

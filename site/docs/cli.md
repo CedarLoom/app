@@ -1,6 +1,6 @@
 # Command line
 
-`cedarloom` works on the project in the current folder; `cloom` is a short name for it. Both run from a clone of the app: the [install steps](getting-started.md#install) make them available by name, else run `node <clone>/packages/cli/bin/cedarloom.js`.
+`cedarloom` lists, checks and changes the workflows of the [cl-workflow plugin](https://cedarloom.github.io/cedarloom/) (the steps Claude Code takes for a task) in the project in the current folder; `cloom` is a short name for it. Install it with `npm install --global @cedarloom/cli` ([install steps](getting-started.md#install)).
 
 ## Commands
 
@@ -22,7 +22,7 @@
 
 ## Read-only views
 
-Three commands give scripts and integrations a project's state as JSON with `--json`. They change nothing and need no Orca: `gh` reads GitHub, and `git` the fetched default branch.
+Three commands give scripts and integrations a project's state as JSON with `--json`. They change nothing and need no Orca (the separate tool that runs CedarLoom bots): `gh` reads GitHub, and `git` the fetched default branch.
 
 | Command                        | What it does                                                                                                                                                                            |
 | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
