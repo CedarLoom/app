@@ -9,7 +9,7 @@ You make changes with the command line, `cedarloom` (or `cloom`), and see the pr
 You need:
 
 - Node.js 26, pnpm 12 and Git
-- the [cl-workflow plugin](https://cedarloom.github.io/cedarloom/) from the CedarLoom marketplace, installed and enabled for the project, in a version that has the workflow generator (`generator/generate.mjs` and `definitions/` in the plugin folder); `cedarloom doctor` says when the installed plugin is too old
+- the [cl-workflow plugin](https://cedarloom.github.io/cedarloom/) from the CedarLoom marketplace, installed and enabled for the project, in version 0.2.0 or later, which has the workflow generator (`generator/generate.mjs` and `definitions/` in the plugin folder); `cedarloom doctor` says when the installed plugin is too old
 
 1. Clone and build the app.
 
@@ -29,7 +29,7 @@ You need:
    alias cedarloom-app='node "$CEDARLOOM_APP/packages/app/bin/cedarloom-app.js"'
    ```
 
-   The aliases hold for this shell. To keep them, add the four lines to `~/.zshrc`, or to `~/.bashrc` for bash (a bash login shell reads it only when `~/.bash_profile` sources it), with the first line replaced by what `printf 'CEDARLOOM_APP=%q\n' "$PWD"` prints there: the assignment with the clone's path escaped for the shell.
+   The aliases hold for this shell. To keep them, add the four lines to `~/.zshrc`, or to `~/.bashrc` for bash (a bash login shell reads it only when its login file, such as `~/.bash_profile` or `~/.profile`, sources it), with the first line replaced by what `printf 'CEDARLOOM_APP=%q\n' "$PWD"` prints there: the assignment with the clone's path escaped for the shell.
 
 3. Check that the commands run.
 
@@ -56,7 +56,7 @@ project      pass
 plugin       pass
 definitions  pass
 generated    pass
-Found cl-workflow@cedarloom version 0.1.0 (user scope) at /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.1.0.
+Found cl-workflow@cedarloom version 0.2.0 (user scope) at /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.2.0.
 ```
 
 The checks are the Node.js version, the project, the cl-workflow plugin (installed for this project, from the CedarLoom marketplace, new enough and enabled), the workflow definitions in `.cedarloom/workflows` and their generated files in `.claude`. A failed check says what to do, such as for a plugin without the workflow generator:
@@ -77,10 +77,10 @@ cedarloom-app
 ```
 
 ```text
-http://127.0.0.1:4319/#t=<token>
+http://127.0.0.1:<port>/#t=<token>
 ```
 
-It opens that link in your default browser; the one-time token in it lets your browser in. The server runs until you stop it with Ctrl+C. The first view shows the doctor's checks:
+It opens that link in your default browser; the one-time token in it lets your browser in. The port is a free one, picked at each start; `--port <n>` sets it (see the [options](web-ui.md#options)). The server runs until you stop it with Ctrl+C. The first view shows the doctor's checks:
 
 ![The Doctor view of the web UI: the checks Node.js, Project, Plugin, Workflow definitions and Generated files, each Passed, then the cl-workflow plugin in use and its folder.](/img/web-ui-doctor-light.png#gh-light-mode-only)![The Doctor view of the web UI: the checks Node.js, Project, Plugin, Workflow definitions and Generated files, each Passed, then the cl-workflow plugin in use and its folder.](/img/web-ui-doctor-dark.png#gh-dark-mode-only)
 
@@ -97,9 +97,9 @@ The walkthroughs run one after the other in a project with the plugin installed 
    ```
 
    ```text
-   dev       shipped  /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.1.0/definitions/dev.json       Runs one task as a software change through the workflow skill, at the depth its rules pick.
-   full      shipped  /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.1.0/definitions/full.json      Plans, builds, tests, reviews and security-checks one software change at deep depth, then opens its pull request and watches its checks.
-   research  shipped  /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.1.0/definitions/research.json  Runs one task as research through the workflow skill, at the depth its rules pick.
+   dev       shipped  /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.2.0/definitions/dev.json       Runs one task as a software change through the workflow skill, at the depth its rules pick.
+   full      shipped  /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.2.0/definitions/full.json      Plans, builds, tests, reviews and security-checks one software change at deep depth, then opens its pull request and watches its checks.
+   research  shipped  /home/you/.claude/plugins/cache/cedarloom/cl-workflow/0.2.0/definitions/research.json  Runs one task as research through the workflow skill, at the depth its rules pick.
    ```
 
 2. Check them with the plugin's generator. Without `--shipped`, `validate` checks the project's own definitions.
@@ -301,6 +301,8 @@ A shipped workflow goes by its plugin id, such as `cl-workflow:full`, and `--plu
 
 Three commands give scripts and integrations a project's state and change nothing. `bots plan` reads the project's fetched `origin`; `inbox` and `runs state` read GitHub with `gh`.
 
+`bots plan` needs an `origin` remote with `origin/HEAD` set, which a clone has; else `git remote set-head origin --auto` sets it. The bots below come from a `cedarloom.json` on that default branch; without the file, it lists none.
+
 1. The bots that `cedarloom.json` on the default branch plans, with the model and effort of each, and whether Orca has the bot:
 
    ```bash
@@ -325,14 +327,18 @@ Three commands give scripts and integrations a project's state and change nothin
    {"result":{"entries":[]},"findings":[],"refusals":[]}
    ```
 
-3. Per repository, the ready issues, the open pull requests and whether the default branch is red:
+3. Per repository, the ready issues, the open pull requests with their checks and review, and whether the default branch is red; this one has no ready issue:
 
    ```bash
    cedarloom runs state CedarLoom/app
    ```
 
    ```text
-   CedarLoom/app  main  green
+   CedarLoom/app      main     green
+   CedarLoom/app#116  passing  none   chore(deps): bump cross-spawn from 7.0.6 to 7.1.2 in /site
+   CedarLoom/app#112  passing  none   ci: release workflow with release-please and npm provenance
+   CedarLoom/app#110  passing  none   feat(use-cases): agent home writes as runs under a fixed root
+   CedarLoom/app#105  passing  none   docs: getting-started guide with screenshots of the web UI and the CLI
    ```
 
 Without a repository, `inbox` and `runs state` read the one of the current folder. The [command line](cli.md#read-only-views) page says which issues count as ready.
