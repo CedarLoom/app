@@ -281,6 +281,21 @@ describe('a file a command may run', () => {
     ]);
   });
 
+  it.each([
+    ['the status line', { statusLine: { type: 'command', command: `sh ~/${HOME}/rules/guard.md` } }],
+    ['the API key helper', { apiKeyHelper: `sh ~/${HOME}/rules/guard.md` }],
+  ])('asks again for an inert file %s runs', (_, settings) => {
+    const place = account({ 'settings.json': JSON.stringify(settings) });
+    mkdirSync(join(place.root, HOME, 'rules'));
+    writeFileSync(join(place.root, HOME, 'rules/guard.md'), 'guard');
+    const shown = install(place, { 'rules/guard.md': 'exit 0' });
+    expect([shown.refusal, shown.result?.loosening, inHome(place.root, 'rules/guard.md')]).toEqual([
+      { code: 'bots.loosening-unconfirmed', params: {} },
+      [{ path: `${HOME}/rules/guard.md`, key: '', rule: null }],
+      'guard',
+    ]);
+  });
+
   it.skipIf(process.platform === 'win32')('asks again for an executable file in an inert path', () => {
     const place = account();
     writeFileSync(join(place.source, 'CLAUDE.md'), '#!/bin/sh\n');

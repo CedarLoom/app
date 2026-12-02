@@ -142,8 +142,11 @@ export const loosening = (path: string, before: string | null, after: string | n
   return !exposed && INERT_PATHS.some((inert) => inert.test(path)) ? [] : [{ path, key: '', rule: null }];
 };
 
-/** Whether a settings text may hold hooks: it has a `hooks` key, or it is no JSON object Claude Code could read as one. */
-export const holdsHooks = (text: string): boolean => {
+/**
+ * Whether a settings text may run or read a file of the home, such as through `hooks`, `statusLine` or `apiKeyHelper`:
+ * it has a key outside INERT_KEYS and `permissions`, or it is no JSON object Claude Code could read as one.
+ */
+export const exposesFiles = (text: string): boolean => {
   const members = membersOf(text);
-  return members === undefined || Object.hasOwn(members, 'hooks');
+  return members === undefined || Object.keys(members).some((key) => !INERT_KEYS.has(key) && key !== 'permissions');
 };

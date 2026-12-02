@@ -4,7 +4,7 @@ import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import {
   type BotHomeRun,
   type Finding,
-  holdsHooks,
+  exposesFiles,
   type Loosening,
   loosening,
   type PlanPreview,
@@ -83,16 +83,17 @@ export const inHome = (request: HomeRequest, work: (place: Place) => HomeOutcome
   }
 };
 
-// Whether a settings file of the home, on disk or as the plan leaves it, may hold hooks; one that is no text the home
-// holds, such as a link, may. A hook may run or read any file of the home, however its command spells the path.
-const hooked = (account: string, home: string, plan: PlanPreview): boolean => {
+// Whether a settings file of the home, on disk or as the plan leaves it, may run or read its files; one that is no text
+// the home holds, such as a link, may. A command such as a hook may run or read any file of the home, however it spells
+// the path.
+const exposing = (account: string, home: string, plan: PlanPreview): boolean => {
   const planned = plan.operations.filter(({ path }) => SETTINGS_FILES.has(fileKey(path.slice(home.length + 1))));
-  if (planned.some(({ after }) => after !== null && holdsHooks(after))) return true;
+  if (planned.some(({ after }) => after !== null && exposesFiles(after))) return true;
   return [...SETTINGS_FILES].some((name) => {
     const path = `${home}/${name}`;
     const found = wayRefusal(account, path) === undefined ? fileAt(join(account, path)) : 'link';
     if (found === 'absent') return false;
-    return typeof found !== 'object' || !isUtf8(found.bytes) || holdsHooks(found.bytes.toString('utf8'));
+    return typeof found !== 'object' || !isUtf8(found.bytes) || exposesFiles(found.bytes.toString('utf8'));
   });
 };
 
@@ -107,11 +108,11 @@ const planLoosening = (
   plan: PlanPreview,
   modes: ReadonlyMap<number, number>,
 ): Loosening[] => {
-  const hooks = hooked(account, home, plan);
+  const exposes = exposing(account, home, plan);
   return plan.operations.flatMap(({ path, before, after }, position): Loosening[] => {
     // By the file's key, as a case-insensitive disk takes `Settings.json` for `settings.json`.
     const key = fileKey(path.slice(home.length + 1));
-    const exposed = hooks || executable(account, path, modes.get(position));
+    const exposed = exposes || executable(account, path, modes.get(position));
     return loosening(key, before, after, exposed).map(({ key: setting, rule }) => ({ path, key: setting, rule }));
   });
 };
