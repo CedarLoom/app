@@ -2,7 +2,7 @@ name: Release
 
 # Nothing releases until a maintainer merges the release pull request (docs/releasing.md). release-please keeps one
 # release pull request open from the Conventional Commits on main (release-please-config.json: one version for the root,
-# core, use-cases, cli and app). On the merge of that pull request it creates the tag v<x.y.z> and the GitHub Release;
+# cli and app). On the merge of that pull request it creates the tag v<x.y.z> and the GitHub Release;
 # then `build` packs the tagged commit, `publish` puts @cedarloom/cli and @cedarloom/app on npm with provenance through
 # npm trusted publishing (no npm token), and `smoke` runs the published commands on Linux, macOS and Windows.
 #
@@ -115,7 +115,7 @@ jobs:
         env:
           VERSION: ${{ steps.gate.outputs.version }}
         run: |
-          for manifest in package.json packages/core/package.json packages/use-cases/package.json packages/cli/package.json packages/app/package.json; do
+          for manifest in package.json packages/cli/package.json packages/app/package.json; do
             found=$(jq -r .version "$manifest")
             if [ "$found" != "$VERSION" ]; then echo "::error::$manifest has version $found, expected $VERSION"; exit 1; fi
           done
