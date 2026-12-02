@@ -327,18 +327,16 @@ Three commands give scripts and integrations a project's state and change nothin
    {"result":{"entries":[]},"findings":[],"refusals":[]}
    ```
 
-3. Per repository, the ready issues, the open pull requests with their checks and review, and whether the default branch is red; this one has no ready issue:
+3. Per repository, the ready issues, the open pull requests with their checks and review, and whether the default branch is red:
 
    ```bash
-   cedarloom runs state CedarLoom/app
+   cedarloom runs state you/my-project
    ```
 
    ```text
-   CedarLoom/app      main     green
-   CedarLoom/app#116  passing  none   chore(deps): bump cross-spawn from 7.0.6 to 7.1.2 in /site
-   CedarLoom/app#112  passing  none   ci: release workflow with release-please and npm provenance
-   CedarLoom/app#110  passing  none   feat(use-cases): agent home writes as runs under a fixed root
-   CedarLoom/app#105  passing  none   docs: getting-started guide with screenshots of the web UI and the CLI
+   you/my-project     main     green
+   you/my-project#12  ready    high      Add a release workflow
+   you/my-project#15  passing  approved  docs: describe the careful workflow
    ```
 
 Without a repository, `inbox` and `runs state` read the one of the current folder. The [command line](cli.md#read-only-views) page says which issues count as ready.
