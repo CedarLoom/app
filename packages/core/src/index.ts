@@ -12,6 +12,7 @@ export {
   printableStack,
 } from './message-text.ts';
 export type { MessagePlaceholders } from './messages/catalog.ts';
+export { nodeSupported } from './node-range.js';
 export { ApprovalOption, BotsPlan, Inbox, Priority, RunsState } from './project-views.ts';
 export { exposesFiles, Loosening, loosening, SETTINGS_FILES } from './permission-loosening.ts';
 export { CreateFile, DeleteFile, Hash, PlanOperation, PlanPreview, planHash, ReplaceFile } from './plan.ts';

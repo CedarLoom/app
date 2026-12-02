@@ -387,11 +387,11 @@ const blocking = (blocked: string, thrown = "new Error('missing\\n    at forged'
 describe('bin/cedarloom.js', () => {
   it('reports an old Node.js with node.version-unsupported before it loads the rest, exit 1', () => {
     const { root } = project();
-    writeFileSync(join(root, 'old.mjs'), "Object.defineProperty(process.versions, 'node', { value: '24.11.1' });");
+    writeFileSync(join(root, 'old.mjs'), "Object.defineProperty(process.versions, 'node', { value: '24.2.0' });");
     const failed = {
       code: 'node.version-unsupported',
       severity: 'error',
-      params: { found: '24.11.1', required: '>=26' },
+      params: { found: '24.2.0', required: '>=22.18 <23 || >=24.3' },
     };
     expect(started(['--import', './old.mjs', bin, 'doctor', '--json'], { cwd: root })).toEqual({
       code: 1,
@@ -452,9 +452,11 @@ describe('bin/cedarloom.js in its working folder', () => {
   // Windows cannot remove the working folder of a running process.
   it.skipIf(process.platform === 'win32')('answers --version in a removed working folder', () => {
     const root = removing();
+    // The manifest's version, which a release pull request changes.
+    const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
     expect(started(['--import', './gone.mjs', bin, '--version'], { cwd: root })).toEqual({
       code: 0,
-      document: '0.0.0\n',
+      document: `${version}\n`,
       stderr: '',
     });
   });
