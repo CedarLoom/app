@@ -58,13 +58,11 @@ const writePlan = (
 ): { plan: PlanPreview; modes: Map<number, number> } | Refusal => {
   const operations: PlanOperation[] = [];
   const modes = new Map<number, number>();
-  const skipped: Finding[] = [];
-  for (const [relative, { text, mode }] of texts) {
+  const skipped: Finding[] = [...texts.keys()]
+    .filter(isCredentials)
+    .map((login) => ({ code: 'bots.credentials-skipped', severity: 'info', params: { path: `${home}/${login}` } }));
+  for (const [relative, { text, mode }] of [...texts].filter(([each]) => !isCredentials(each))) {
     const path = `${home}/${relative}`;
-    if (isCredentials(relative)) {
-      skipped.push({ code: 'bots.credentials-skipped', severity: 'info', params: { path } });
-      continue;
-    }
     if (!inWriteRoots(path, { agentHome: name })) return refusal('plan.path-outside-roots', path);
     // Before the read, so a linked folder in the home never shows text from outside it.
     const way = wayRefusal(account, path);

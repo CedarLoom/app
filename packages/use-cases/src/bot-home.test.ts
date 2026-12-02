@@ -341,7 +341,9 @@ describe('snapshot and restore', () => {
     const place = account();
     expect(snapshotBot(requestFor(place)).result).toMatchObject({ snapshot: null, applied: true, run: null });
   });
+});
 
+describe('restore refusals', () => {
   it('refuses a snapshot that stopped part way and restores nothing', () => {
     const place = account({ 'a.md': 'a', 'b.md': 'b' });
     expect(thrownBy(() => snapshotBot(requestFor(place, { at: failAt('temp-written', 1) })))).toBeInstanceOf(

@@ -67,7 +67,8 @@ interface Step {
   root: string;
   at: At;
   modes: ReadonlyMap<number, number>;
-  folderMode: number;
+  /** Undefined for makeFolders' default. */
+  folderMode: number | undefined;
 }
 
 /** A step that stopped: its refusal, and whether it changed its path before. */
@@ -441,7 +442,7 @@ const steps = (context: Step, operations: readonly PlanOperation[]): Refusal | n
  * findings of StepFailed report, and throws StepFailed.
  */
 export const apply = (store: RunStore, request: ApplyRequest, at: At = () => undefined): Applied => {
-  const { root, kind, plan, run, earlier = [], modes = new Map(), folderMode = 0o777 } = request;
+  const { root, kind, plan, run, earlier = [], modes = new Map(), folderMode } = request;
   const findings = [...earlier, ...recover(store, root)];
   const { operations } = plan;
   if (operations.length === 0) return { run: null, refusal: null, findings };
