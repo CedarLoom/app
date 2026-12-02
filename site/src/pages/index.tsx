@@ -10,9 +10,10 @@ cd app
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run build`;
 
-const names = `alias cedarloom="node '$PWD/packages/cli/bin/cedarloom.js'"
-alias cloom="node '$PWD/packages/cli/bin/cedarloom.js'"
-alias cedarloom-app="node '$PWD/packages/app/bin/cedarloom-app.js'"`;
+const names = `CEDARLOOM_APP="$PWD"
+alias cedarloom='node "$CEDARLOOM_APP/packages/cli/bin/cedarloom.js"'
+alias cloom='node "$CEDARLOOM_APP/packages/cli/bin/cedarloom.js"'
+alias cedarloom-app='node "$CEDARLOOM_APP/packages/app/bin/cedarloom-app.js"'`;
 
 const check = `cd ../my-project
 cedarloom doctor`;
