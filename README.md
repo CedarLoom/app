@@ -35,13 +35,13 @@ npx @cedarloom/cli doctor   # checks the project
 npx @cedarloom/app          # starts the web UI
 ```
 
-Each line of `doctor` says `pass`, `warn`, `fail` or `skipped`. Notes follow the table, such as what to fix after a `warn` or `fail`. When all lines pass, you are ready. The web UI opens a page on your computer and runs until you press Ctrl+C.
+Each line of `doctor` says `pass`, `warn`, `fail` or `skipped`. After the lines, `doctor` prints notes, such as what to fix after a `warn` or `fail`. When all lines pass, you are ready. The web UI opens a page on your computer and runs until you press Ctrl+C.
 
 For the short names `cedarloom`, `cloom` and `cedarloom-app`, install them once with `npm i -g @cedarloom/cli @cedarloom/app`. The commands below use them.
 
 ## What happens next
 
-A command that changes files never changes them at once. It first prints a plan: the files it would create, replace or delete. You run the same command again with `--yes` to apply it. One exception: before its plan, `undo` settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`. Each applied plan is saved as a run, which you can undo.
+A command that changes files never changes them at once. It first prints a plan: the files it would create, replace or delete. You run the same command again with `--yes` to apply it. One exception: before its plan, a command that changes the project settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`. Each applied plan is saved as a run, which you can undo.
 
 | Goal                                           | Command                                       |
 | ---------------------------------------------- | --------------------------------------------- |

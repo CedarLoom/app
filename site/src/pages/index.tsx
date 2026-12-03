@@ -31,8 +31,9 @@ function Install(): ReactNode {
         </li>
         <li>
           In the folder of your project, a Git repository, check that everything is in place. Each line says{' '}
-          <code>pass</code>, <code>warn</code>, <code>fail</code> or <code>skipped</code>. Notes follow the table, such
-          as what to fix after a <code>warn</code> or <code>fail</code>.<CodeBlock language="bash">{check}</CodeBlock>
+          <code>pass</code>, <code>warn</code>, <code>fail</code> or <code>skipped</code>. After the lines,{' '}
+          <code>doctor</code> prints notes, such as what to fix after a <code>warn</code> or <code>fail</code>.
+          <CodeBlock language="bash">{check}</CodeBlock>
         </li>
         <li>
           See your project's checks, runs and workflows in your browser. The command opens a page on your computer and
@@ -60,9 +61,9 @@ function Next(): ReactNode {
       <ul className={styles.steps}>
         <li>
           A command that changes files first prints a plan: the files it would create, replace or delete. It changes
-          nothing until you run the same command again with <code>--yes</code>. One exception: before its plan,{' '}
-          <code>undo</code> settles a step that a crashed run left half done, to the state the run's journal records,
-          also without <code>--yes</code>.
+          nothing until you run the same command again with <code>--yes</code>. One exception: before its plan, a
+          command that changes the project settles a step that a crashed run left half done, to the state the run's
+          journal records, also without <code>--yes</code>.
         </li>
         <li>
           Each applied plan is saved as a run. <code>cedarloom runs list</code> shows the runs, and{' '}

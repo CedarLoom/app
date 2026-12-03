@@ -261,7 +261,7 @@ The web UI's Workflows view lists the same definitions, with the findings of rea
    done  replace  .claude/workflows/careful.js
    ```
 
-3. Undo it. `undo` takes the full run id and shows its plan first, like any change. One exception: before its plan, `undo` settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`.
+3. Undo it. `undo` takes the full run id and shows its plan first, like any change. Like every command that changes the project, before its plan it settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`.
 
    ```bash
    cedarloom undo 58c81b94-7da6-42de-8ef7-d6c89e2838d5

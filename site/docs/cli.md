@@ -36,7 +36,7 @@ Without `<owner/repo>`, `inbox` and `runs state` read the repository of the curr
 
 ## Plans and undo
 
-A command that changes files shows its plan and stops. Add `--yes` to apply the plan as a run. `undo <run>` reverts a run in the same way: a plan first, a new run with `--yes`. Before its plan, `undo` settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`.
+A command that changes files shows its plan and stops. Add `--yes` to apply the plan as a run. `undo <run>` reverts a run in the same way: a plan first, a new run with `--yes`. Before its plan, each of these commands settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`.
 
 ```bash
 cedarloom workflows new my-flow         # shows the plan
