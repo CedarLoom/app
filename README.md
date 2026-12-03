@@ -15,13 +15,7 @@ The CedarLoom app lets you see and change the workflows of the [cl-workflow plug
 
 ## Install
 
-With Git and Node.js 22 (22.18 or later) or 24.3 or later, run in your terminal:
-
-```bash
-npm install --global @cedarloom/cli @cedarloom/app
-```
-
-That gives you the commands `cedarloom` (short name `cloom`) and `cedarloom-app`.
+You need Git and Node.js 22 (22.18 or later) or 24.3 or later. The commands run with `npx`, which fetches them from npm.
 
 If Claude Code does not have the cl-workflow plugin yet, type these lines into the Claude Code prompt, not into your terminal:
 
@@ -32,32 +26,34 @@ If Claude Code does not have the cl-workflow plugin yet, type these lines into t
 
 ## First run
 
-In your terminal, go to the folder of your project (a Git repository) and check that everything is in place:
+In your terminal, go to the folder of your project (a Git repository) and check that everything is in place, then open the web UI:
 
 ```bash
-cedarloom doctor
+npx @cedarloom/cli doctor   # checks the project
+npx @cedarloom/app          # starts the web UI
 ```
 
-Each line says `pass` or `fail`. A failed line tells you what to fix. When all lines pass, you are ready.
+Each line of `doctor` says `pass`, `warn`, `fail` or `skipped`. A `warn` or `fail` line comes with a note on what to fix. When all lines pass, you are ready. The web UI opens a page on your computer and runs until you press Ctrl+C.
+
+For the short names `cedarloom`, `cloom` and `cedarloom-app`, install them once with `npm i -g @cedarloom/cli @cedarloom/app`. The commands below use them.
 
 ## What happens next
 
 A command that changes files never changes them at once. It first prints a plan: the files it would create or replace. You run the same command again with `--yes` to apply it. Each applied plan is saved as a run, which you can undo.
 
-| Goal                                               | Command                                       |
-| -------------------------------------------------- | --------------------------------------------- |
-| See the workflows the plugin comes with            | `cedarloom workflows list`                    |
-| Copy the `full` workflow under a name you pick     | `cedarloom workflows new careful --from full` |
-| See the checks, runs and workflows in your browser | `cedarloom-app`                               |
-| See the runs, each with its id                     | `cedarloom runs list`                         |
-| Undo a run                                         | `cedarloom undo <run id>`                     |
+| Goal                                           | Command                                       |
+| ---------------------------------------------- | --------------------------------------------- |
+| See the workflows the plugin comes with        | `cedarloom workflows list`                    |
+| Copy the `full` workflow under a name you pick | `cedarloom workflows new careful --from full` |
+| See the runs, each with its id                 | `cedarloom runs list`                         |
+| Undo a run                                     | `cedarloom undo <run id>`                     |
 
-Your copy becomes a skill of the project: you start it in Claude Code with `/careful`. `cedarloom-app` opens a page on your computer and runs until you press Ctrl+C.
+Your copy becomes a skill of the project: you start it in Claude Code with `/careful`.
 
 The [Getting started guide](https://cedarloom.github.io/app/getting-started) walks through each step with its output.
 
 ## More
 
-- Docs: [cedarloom.github.io/app](https://cedarloom.github.io/app/)
+- Install and commands: [cedarloom.github.io/app](https://cedarloom.github.io/app/)
 - Development: [AGENTS.md](AGENTS.md) lists the commands and rules
 - Licenses: [REUSE.toml](REUSE.toml)

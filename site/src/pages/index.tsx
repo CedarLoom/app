@@ -5,15 +5,15 @@ import Heading from '@theme/Heading';
 import Layout from '@theme/Layout';
 import styles from './index.module.css';
 
-const install = 'npm install --global @cedarloom/cli @cedarloom/app';
-
 const plugin = `/plugin marketplace add CedarLoom/cedarloom#stable
 /plugin install cl-workflow@cedarloom`;
 
 const check = `cd my-project
-cedarloom doctor`;
+npx @cedarloom/cli doctor`;
 
-const open = `cedarloom-app`;
+const open = `npx @cedarloom/app`;
+
+const global = `npm i -g @cedarloom/cli @cedarloom/app`;
 
 function Install(): ReactNode {
   return (
@@ -24,17 +24,14 @@ function Install(): ReactNode {
       <p>You need Git and Node.js 22 (22.18 or later) or Node.js 24.3 or later.</p>
       <ol className={styles.steps}>
         <li>
-          Install the commands in your terminal: <code>cedarloom</code> (short name <code>cloom</code>) and{' '}
-          <code>cedarloom-app</code>.<CodeBlock language="bash">{install}</CodeBlock>
-        </li>
-        <li>
           Add the <Link href="https://cedarloom.github.io/cedarloom/">cl-workflow plugin</Link>, if Claude Code does not
           have it yet. Type these two lines into the Claude Code prompt, not into your terminal:
           <CodeBlock language="text">{plugin}</CodeBlock>
         </li>
         <li>
           In the folder of your project, a Git repository, check that everything is in place. Each line says{' '}
-          <code>pass</code> or <code>fail</code>, and a failed line tells you what to fix.
+          <code>pass</code>, <code>warn</code>, <code>fail</code> or <code>skipped</code>, and a <code>warn</code> or{' '}
+          <code>fail</code> line comes with a note on what to fix.
           <CodeBlock language="bash">{check}</CodeBlock>
         </li>
         <li>
@@ -43,6 +40,11 @@ function Install(): ReactNode {
           <CodeBlock language="bash">{open}</CodeBlock>
         </li>
       </ol>
+      <p>
+        To run the commands by their short names, <code>cedarloom</code>, <code>cloom</code> and{' '}
+        <code>cedarloom-app</code>, install them once:
+      </p>
+      <CodeBlock language="bash">{global}</CodeBlock>
       <p>
         <Link to="/getting-started">Getting started</Link> walks through the main tasks with the commands and what they
         print.

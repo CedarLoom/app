@@ -1,6 +1,6 @@
 # Command line
 
-`cedarloom` lists, checks and changes the workflows of the [cl-workflow plugin](https://cedarloom.github.io/cedarloom/) (the steps Claude Code takes for a task) in the project in the current folder; `cloom` is a short name for it. Install it with `npm install --global @cedarloom/cli` ([install steps](getting-started.md#install)).
+`cedarloom` lists, checks and changes the workflows of the [cl-workflow plugin](https://cedarloom.github.io/cedarloom/) (the steps Claude Code takes for a task) in the project in the current folder; `cloom` is a short name for it. Run it with `npx @cedarloom/cli <command>`, or install it for the short names with `npm i -g @cedarloom/cli` (see the [install steps](getting-started.md#install)); the commands below use the short names.
 
 ## Commands
 

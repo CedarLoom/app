@@ -17,13 +17,7 @@ There are two commands: `cedarloom` (short name `cloom`) for the command line, a
 
 You need Git and Node.js 22 (22.18 or later) or Node.js 24.3 or later.
 
-1. Install the commands in your terminal. `@cedarloom/cli` gives you `cedarloom` and `cloom`, and `@cedarloom/app` gives you `cedarloom-app`.
-
-   ```bash
-   npm install --global @cedarloom/cli @cedarloom/app
-   ```
-
-2. Add the cl-workflow plugin, if Claude Code does not have it yet. Type these two lines into the Claude Code prompt, not into your terminal:
+1. Add the cl-workflow plugin, if Claude Code does not have it yet. Type these two lines into the Claude Code prompt, not into your terminal:
 
    ```text
    /plugin marketplace add CedarLoom/cedarloom#stable
@@ -32,11 +26,19 @@ You need Git and Node.js 22 (22.18 or later) or Node.js 24.3 or later.
 
    The app needs cl-workflow 0.2.0 or later, enabled for the project. `cedarloom doctor` says when the installed plugin is too old.
 
-3. Check that the commands run. It prints the version number, such as `0.1.0`.
+2. Check that the commands run. `npx` fetches them from npm; nothing else is installed. It prints the version number, such as `0.1.0`.
 
    ```bash
-   cedarloom --version
+   npx @cedarloom/cli --version
    ```
+
+To run the commands by their short names, `cedarloom`, `cloom` and `cedarloom-app`, install them once:
+
+```bash
+npm i -g @cedarloom/cli @cedarloom/app
+```
+
+The commands below use the short names. Without the global install, write `npx @cedarloom/cli` for `cedarloom` and `cloom`, and `npx @cedarloom/app` for `cedarloom-app`.
 
 ## Open a project
 
@@ -44,7 +46,7 @@ You need Git and Node.js 22 (22.18 or later) or Node.js 24.3 or later.
 
 ```bash
 cd my-project
-cedarloom doctor
+npx @cedarloom/cli doctor
 ```
 
 ```text
@@ -78,7 +80,7 @@ The cl-workflow plugin at /home/you/.claude/plugins/cache/cedarloom/cl-workflow/
 To see the project in your browser, start the web UI:
 
 ```bash
-cedarloom-app
+npx @cedarloom/app
 ```
 
 ```text
