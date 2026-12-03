@@ -4,12 +4,12 @@ The CedarLoom app lets you see and change the workflows of the [cl-workflow plug
 
 Words this guide uses:
 
-| Word                | Meaning                                                                                               |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Workflow            | The steps Claude Code takes for one task, such as plan, build, test and review.                       |
-| Workflow definition | The JSON file that describes a workflow. The plugin comes with some; your copies live in the project. |
-| Plan                | The files a command would create or replace. It changes nothing until you run it again with `--yes`.  |
-| Run                 | An applied plan, saved so that `cedarloom undo` can take it back.                                     |
+| Word                | Meaning                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Workflow            | The steps Claude Code takes for one task, such as plan, build, test and review.                              |
+| Workflow definition | The JSON file that describes a workflow. The plugin comes with some; your copies live in the project.        |
+| Plan                | The files a command would create, replace or delete. It changes nothing until you run it again with `--yes`. |
+| Run                 | An applied plan, saved so that `cedarloom undo` can take it back.                                            |
 
 There are two commands: `cedarloom` (short name `cloom`) for the command line, and `cedarloom-app` for a web page on your computer.
 
@@ -24,7 +24,7 @@ You need Git and Node.js 22 (22.18 or later) or Node.js 24.3 or later.
    /plugin install cl-workflow@cedarloom
    ```
 
-   The app needs cl-workflow 0.2.0 or later, enabled for the project. `cedarloom doctor` says when the installed plugin is too old.
+   `/plugin install` opens a panel: pick a scope there, such as the project, and the plugin installs. The app needs cl-workflow 0.2.0 or later, enabled for the project. `cedarloom doctor` says when the installed plugin is too old.
 
 2. Check that the commands run. `npx` fetches them from npm; nothing else is installed. It prints the version number, such as `0.1.0`.
 
@@ -261,7 +261,7 @@ The web UI's Workflows view lists the same definitions, with the findings of rea
    done  replace  .claude/workflows/careful.js
    ```
 
-3. Undo it. `undo` takes the full run id and shows its plan first, like any change.
+3. Undo it. `undo` takes the full run id and shows its plan first, like any change. One exception: before its plan, `undo` settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`.
 
    ```bash
    cedarloom undo 58c81b94-7da6-42de-8ef7-d6c89e2838d5

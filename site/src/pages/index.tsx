@@ -27,12 +27,12 @@ function Install(): ReactNode {
           Add the <Link href="https://cedarloom.github.io/cedarloom/">cl-workflow plugin</Link>, if Claude Code does not
           have it yet. Type these two lines into the Claude Code prompt, not into your terminal:
           <CodeBlock language="text">{plugin}</CodeBlock>
+          <code>/plugin install</code> opens a panel: pick a scope there, such as the project, and the plugin installs.
         </li>
         <li>
           In the folder of your project, a Git repository, check that everything is in place. Each line says{' '}
-          <code>pass</code>, <code>warn</code>, <code>fail</code> or <code>skipped</code>, and a <code>warn</code> or{' '}
-          <code>fail</code> line comes with a note on what to fix.
-          <CodeBlock language="bash">{check}</CodeBlock>
+          <code>pass</code>, <code>warn</code>, <code>fail</code> or <code>skipped</code>. Notes follow the table, such
+          as what to fix after a <code>warn</code> or <code>fail</code>.<CodeBlock language="bash">{check}</CodeBlock>
         </li>
         <li>
           See your project's checks, runs and workflows in your browser. The command opens a page on your computer and
@@ -59,8 +59,10 @@ function Next(): ReactNode {
       <Heading as="h2">What happens next</Heading>
       <ul className={styles.steps}>
         <li>
-          A command that changes files first prints a plan: the files it would create or replace. It changes nothing
-          until you run the same command again with <code>--yes</code>.
+          A command that changes files first prints a plan: the files it would create, replace or delete. It changes
+          nothing until you run the same command again with <code>--yes</code>. One exception: before its plan,{' '}
+          <code>undo</code> settles a step that a crashed run left half done, to the state the run's journal records,
+          also without <code>--yes</code>.
         </li>
         <li>
           Each applied plan is saved as a run. <code>cedarloom runs list</code> shows the runs, and{' '}

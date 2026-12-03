@@ -24,6 +24,8 @@ If Claude Code does not have the cl-workflow plugin yet, type these lines into t
 /plugin install cl-workflow@cedarloom
 ```
 
+`/plugin install` opens a panel: pick a scope there, such as the project, and the plugin installs.
+
 ## First run
 
 In your terminal, go to the folder of your project (a Git repository) and check that everything is in place, then open the web UI:
@@ -33,13 +35,13 @@ npx @cedarloom/cli doctor   # checks the project
 npx @cedarloom/app          # starts the web UI
 ```
 
-Each line of `doctor` says `pass`, `warn`, `fail` or `skipped`. A `warn` or `fail` line comes with a note on what to fix. When all lines pass, you are ready. The web UI opens a page on your computer and runs until you press Ctrl+C.
+Each line of `doctor` says `pass`, `warn`, `fail` or `skipped`. Notes follow the table, such as what to fix after a `warn` or `fail`. When all lines pass, you are ready. The web UI opens a page on your computer and runs until you press Ctrl+C.
 
 For the short names `cedarloom`, `cloom` and `cedarloom-app`, install them once with `npm i -g @cedarloom/cli @cedarloom/app`. The commands below use them.
 
 ## What happens next
 
-A command that changes files never changes them at once. It first prints a plan: the files it would create or replace. You run the same command again with `--yes` to apply it. Each applied plan is saved as a run, which you can undo.
+A command that changes files never changes them at once. It first prints a plan: the files it would create, replace or delete. You run the same command again with `--yes` to apply it. One exception: before its plan, `undo` settles a step that a crashed run left half done, to the state the run's journal records, also without `--yes`. Each applied plan is saved as a run, which you can undo.
 
 | Goal                                           | Command                                       |
 | ---------------------------------------------- | --------------------------------------------- |
