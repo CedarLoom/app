@@ -73,7 +73,7 @@ msgstr "The backup of {path} failed, so run {run} stopped and the file was not c
 
 #. js-lingui-explicit-id
 msgid "apply.write-mismatch"
-msgstr "{path} does not match the plan after the write. Run {run} stopped; run cedarloom runs show {run} to see which steps were written."
+msgstr "{path} does not match the plan after the write. Run {run} stopped; the Runs view of cedarloom-app shows which steps were written."
 
 #. js-lingui-explicit-id
 msgid "apply.recovered"
@@ -177,7 +177,7 @@ msgstr "The workflow definition {path} has {count, plural, one {# problem} other
 
 #. js-lingui-explicit-id
 msgid "definition.stale"
-msgstr "The files generated from the workflow definition {name} differ from what the plugin's generator writes now: {paths}. Run cedarloom workflows generate to plan the writes and deletes, and add --yes to apply them. It deletes only files it wrote, so delete yourself any other listed file the generator does not write."
+msgstr "The files generated from the workflow definition {name} differ from what the plugin's generator writes now: {paths}. Generate them again with the plugin's generator, and delete yourself any listed file it does not write."
 
 #. js-lingui-explicit-id
 msgid "generated.folder-unreadable"

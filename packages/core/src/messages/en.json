@@ -27,9 +27,7 @@
       ["path"],
       " does not match the plan after the write. Run ",
       ["run"],
-      " stopped; run cedarloom runs show ",
-      ["run"],
-      " to see which steps were written."
+      " stopped; the Runs view of cedarloom-app shows which steps were written."
     ],
     "cli.bad-value": [["value"], " is not a valid value for ", ["flag"], "."],
     "cli.flag-conflict": ["These options cannot be used together: ", ["flags"], "."],
@@ -71,7 +69,7 @@
       ["name"],
       " differ from what the plugin's generator writes now: ",
       ["paths"],
-      ". Run cedarloom workflows generate to plan the writes and deletes, and add --yes to apply them. It deletes only files it wrote, so delete yourself any other listed file the generator does not write."
+      ". Generate them again with the plugin's generator, and delete yourself any listed file it does not write."
     ],
     "edit.target-invalid": [
       "The pointer \"",
