@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0](https://github.com/CedarLoom/app/compare/v0.1.0...v0.2.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* stop publishing the cedarloom command line from this repository ([#160](https://github.com/CedarLoom/app/issues/160))
+
+### Features
+
+* stop publishing the cedarloom command line from this repository ([#160](https://github.com/CedarLoom/app/issues/160)) ([66df570](https://github.com/CedarLoom/app/commit/66df5708f5f33987eac60f8c33fc1e2a7c34a516))
+
+
+### Bug Fixes
+
+* **deps:** bump websocket-driver from 0.7.5 to 0.8.3 in /site ([#158](https://github.com/CedarLoom/app/issues/158)) ([04c2a76](https://github.com/CedarLoom/app/commit/04c2a76e5aaf4b163d33674367dc4de2ad74cb67))
+
 ## 0.1.0 (2026-12-02)
 
 
