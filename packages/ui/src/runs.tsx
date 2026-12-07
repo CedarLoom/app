@@ -18,7 +18,7 @@ declare module '@tanstack/react-router' {
 export const Run = ({ client, id }: { client: Api; id: string }): ReactNode => (
   <Stack align="flex-start">
     {/* The link that opened the run is gone: focus moves into the run. */}
-    <Button variant="subtle" renderRoot={(props) => <Link to="/runs" state={{ run: id }} {...props} />} ref={focused}>
+    <Button variant="subtle" component={Link} to="/runs" state={{ run: id }} ref={focused}>
       {text('ui.runs.back')}
     </Button>
     {/* A run that is gone answers with an alert, which takes the focus from the button. */}
