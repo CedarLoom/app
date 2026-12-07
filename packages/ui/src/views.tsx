@@ -27,7 +27,9 @@ const Views = (): ReactNode => {
   const top = useLocation({ select: ({ pathname }) => `/${pathname.split('/')[1]}` });
   const active = TABS.find(({ to }) => to === top);
   return (
+    // Arrow keys move between the tabs without opening each one: a view opened is a history entry and a request.
     <Tabs
+      activateTabWithKeyboard={false}
       value={active?.to ?? null}
       onChange={(value) => {
         const tab = TABS.find(({ to }) => to === value);

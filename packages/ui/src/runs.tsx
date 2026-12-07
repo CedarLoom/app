@@ -1,6 +1,6 @@
 import { Anchor, Button, Stack, Text, Title } from '@mantine/core';
 import type { Api } from './api.ts';
-import { Link, useLocation } from '@tanstack/react-router';
+import { Link, useLocation, useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { text } from './message.ts';
 import { Listing } from './listing.tsx';
@@ -9,7 +9,7 @@ import { Undo } from './undo.tsx';
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
-    /** The run the list was left for: its link takes the focus back when the list returns. */
+    /** On a list's entry, the run it was left for: its link takes the focus back when the list returns. */
     run?: string;
   }
 }
@@ -48,6 +48,7 @@ export const Run = ({ client, id }: { client: Api; id: string }): ReactNode => (
 /** The project's runs, newest first as the server lists them; a run's id opens its operations. */
 export const Runs = ({ client }: { client: Api }): ReactNode => {
   const run = useLocation({ select: ({ state }) => state.run });
+  const { history } = useRouter();
   return (
     // Back from a run whose link cannot come back, the list's alert takes the focus.
     <Load request={() => client.GET('/api/runs')} focus={run !== undefined}>
@@ -59,6 +60,11 @@ export const Runs = ({ client }: { client: Api }): ReactNode => {
             <Anchor
               key={id}
               renderRoot={(props) => <Link to="/runs/$id" params={{ id }} {...props} />}
+              // Back to this entry from the run, its link takes the focus; flushed, as the history batches it with the push.
+              onClick={() => {
+                history.replace(history.location.href, { run: id });
+                history.flush();
+              }}
               ref={id === run ? focused : undefined}
             >
               {id}

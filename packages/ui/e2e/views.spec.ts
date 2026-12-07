@@ -206,3 +206,11 @@ test('a run opened by URL stays on reload, and its list link focuses the run it 
   await expect(page).toHaveURL(new URL('/runs/r1', url).href);
   await expect(page.getByRole('table')).toHaveCount(2);
 });
+
+test('browser Back from a run focuses the link of the run it left', async ({ page }) => {
+  await runsWith(page, {});
+  await page.getByRole('link', { name: 'r1' }).click();
+  await expect(page.getByRole('table')).toHaveCount(2);
+  await page.goBack();
+  await expect(page.getByRole('link', { name: 'r1' })).toBeFocused();
+});
