@@ -12,19 +12,23 @@ const Diffs = ({ client, id }: { client: Api; id: string }): ReactNode => (
     <Title order={3}>{text('ui.diff')}</Title>
     <Load request={() => client.GET('/api/runs/{id}/diff', { params: { path: { id } } })}>
       {({ steps }) =>
-        steps.map((step, index) => (
-          // A run may hold more than one operation on a path.
-          <Stack key={String(index)} gap="xs">
-            <Title order={4}>{`${String(index)} ${step.path}`}</Title>
-            {'diff' in step ? (
-              <Code block tabIndex={0}>
-                {step.diff}
-              </Code>
-            ) : (
-              <Text>{text('ui.diff.withheld', { reason: step.withheld })}</Text>
-            )}
-          </Stack>
-        ))
+        steps.length === 0 ? (
+          <Text>{text('ui.run.empty')}</Text>
+        ) : (
+          steps.map((step, index) => (
+            // A run may hold more than one operation on a path.
+            <Stack key={String(index)} gap="xs">
+              <Title order={4}>{`${String(index)} ${step.path}`}</Title>
+              {'diff' in step ? (
+                <Code block tabIndex={0}>
+                  {step.diff}
+                </Code>
+              ) : (
+                <Text>{text('ui.diff.withheld', { reason: step.withheld })}</Text>
+              )}
+            </Stack>
+          ))
+        )
       }
     </Load>
   </Stack>

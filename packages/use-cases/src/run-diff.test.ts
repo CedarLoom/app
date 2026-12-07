@@ -59,6 +59,28 @@ describe('runDiff texts', () => {
       ],
     });
   });
+  it('shows the first pending step of a run still marked running, as it may have written', () => {
+    const { root, state } = project();
+    begin(store(state, 'r1'), root, '.claude/a.md');
+    writeFileSync(join(root, '.claude/a.md'), 'a\n');
+    expect(diffOf(state, root, 'r1')).toEqual({
+      steps: [{ path: '.claude/a.md', diff: '--- /dev/null\n+++ b/.claude/a.md\n@@ -0,0 +1,1 @@\n+a\n' }],
+    });
+  });
+});
+
+describe('runDiff bounds', () => {
+  it('withholds a create larger than it diffs', () => {
+    const { root, state } = project();
+    apply(store(state, 'r1'), request(root, [create('.claude/a.md', 'a'.repeat(1024 * 1024 + 1))]));
+    expect(diffOf(state, root, 'r1')).toEqual({ steps: [{ path: '.claude/a.md', withheld: 'oversized' }] });
+  });
+
+  it('withholds a replace that changes more lines than it diffs', () => {
+    const { root, state } = project({ '.claude/a.md': lines('x') });
+    apply(store(state, 'r1'), request(root, [replace('.claude/a.md', lines('x'), lines('y'))]));
+    expect(diffOf(state, root, 'r1')).toEqual({ steps: [{ path: '.claude/a.md', withheld: 'oversized' }] });
+  });
 });
 
 describe('runDiff withholds', () => {
@@ -68,14 +90,9 @@ describe('runDiff withholds', () => {
     apply(held, request(root, [replace('.claude/a.md', 'old\n', 'new\n')]));
     writeFileSync(join(root, '.claude/a.md'), 'edited\n');
     begin(held, root, '.claude/b.md');
+    held.finish('r2', 'failed', [0, 'untouched']);
     expect(diffOf(state, root, 'r1')).toEqual({ steps: [{ path: '.claude/a.md', withheld: 'missing' }] });
     expect(diffOf(state, root, 'r2')).toEqual({ steps: [{ path: '.claude/b.md', withheld: 'unwritten' }] });
-  });
-
-  it('withholds a replace that changes more lines than it diffs', () => {
-    const { root, state } = project({ '.claude/a.md': lines('x') });
-    apply(store(state, 'r1'), request(root, [replace('.claude/a.md', lines('x'), lines('y'))]));
-    expect(diffOf(state, root, 'r1')).toEqual({ steps: [{ path: '.claude/a.md', withheld: 'oversized' }] });
   });
 
   it.each([
