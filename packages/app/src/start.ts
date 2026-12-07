@@ -4,7 +4,7 @@ import {
   type Code,
   type CompiledMessage,
   type Language,
-  languageOf,
+  localeLanguage,
   messageText,
   type Params,
   printable,
@@ -63,11 +63,8 @@ const catalogs: Record<Language, Readonly<Record<string, CompiledMessage>>> = {
   en: { ...core.messages, ...own.messages },
   de: { ...coreGerman.messages, ...ownGerman.messages },
 };
-// As POSIX reads the locale of messages: the first of LC_ALL, LC_MESSAGES and LANG that is set and not empty.
-const text = (env: AppIo['env'], id: Code | keyof MessagePlaceholders, params: Params): string => {
-  const locale = env['LC_ALL'] || env['LC_MESSAGES'] || env['LANG'] || 'C';
-  return `${messageText(catalogs[languageOf([locale])], id, params)}\n`;
-};
+const text = (env: AppIo['env'], id: Code | keyof MessagePlaceholders, params: Params): string =>
+  `${messageText(catalogs[localeLanguage(env)], id, params)}\n`;
 const refused = (code: Code, params: Params): { refusal: Refusal } => ({ refusal: { code, params } });
 // stringify leaves DEL, C1, format and separator characters raw, only inside strings, where \u escapes parse equal.
 const documentLine = (result: unknown, refusals: Refusal[]): string =>

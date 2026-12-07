@@ -1,5 +1,4 @@
-// Compiles src/messages/en.po and de.po of the package it runs in into en.json and de.json, as `lingui compile --namespace
-// json` writes them, and catalog.ts; de.po must hold the ids of en.po, each with the same arguments.
+// Compiles src/messages/en.po and de.po, which must hold the same ids and arguments, into en.json, de.json and catalog.ts.
 import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { parsePoFile } from '@lingui/format-po';
