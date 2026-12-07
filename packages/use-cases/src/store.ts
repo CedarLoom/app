@@ -96,6 +96,13 @@ const unfinishedUndosOf = (db: DatabaseSync, id: string): Run[] =>
     .all(id)
     .map((row) => runOf(db, row));
 
+// The runs still marked running, oldest first.
+const runningIds = (db: DatabaseSync): string[] =>
+  db
+    .prepare(`SELECT id FROM runs WHERE status = 'running' ORDER BY rowid`)
+    .all()
+    .map(({ id }) => String(id));
+
 const backupPathIn = (dir: string, runId: string, position: number): string =>
   join(dir, 'backups', runId, String(position));
 
@@ -379,13 +386,10 @@ export class RunStore {
 
   /** The runs still marked running: as this process holds the store, each one's process stopped without an end. */
   unfinished(): { run: string; operations: Run['operations'] }[] {
-    return this.#db
-      .prepare(`SELECT id FROM runs WHERE status = 'running' ORDER BY rowid`)
-      .all()
-      .map(({ id }) => ({
-        run: String(id),
-        operations: RunOperation.array().parse(operationsOf(this.#db, String(id))),
-      }));
+    return runningIds(this.#db).map((run) => ({
+      run,
+      operations: RunOperation.array().parse(operationsOf(this.#db, run)),
+    }));
   }
 
   /** Releases the store. */
@@ -529,14 +533,15 @@ export class RunView {
       unfinishedUndos: (id) => fromStore(() => unfinishedUndosOf(db, id)),
       backupPath,
     };
-    const running = (): string[] =>
-      db
-        .prepare(`SELECT id FROM runs WHERE status = 'running' ORDER BY rowid`)
-        .all()
-        .map(({ id }) => String(id));
     const probed = this.#probe(db, (): Opened<T> | { thrown: unknown } => {
       try {
-        return { ok: true, value: read(store, fromStore(running)) };
+        return {
+          ok: true,
+          value: read(
+            store,
+            fromStore(() => runningIds(db)),
+          ),
+        };
       } catch (error) {
         return error instanceof StoreRefused
           ? { ok: false, refusal: error.refusal, cause: error.cause }

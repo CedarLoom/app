@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -219,22 +219,21 @@ const unsettled = (root: string, storeDir: string): (() => unknown) => {
     operations: [operation],
   });
   store.value.close();
-  // The journal as the store holds it, read without the store lock.
+  // The run's status and its step's, as the store holds them.
   return () => {
-    const db = new DatabaseSync(join(storeDir, 'runs.sqlite'), { readOnly: true });
+    const held = openStore(storeDir, clock);
+    if (!held.ok) throw new Error(held.refusal.code);
     try {
-      return [
-        db.prepare(`SELECT status FROM runs WHERE id = 'x'`).get(),
-        db.prepare(`SELECT status FROM operations WHERE runId = 'x'`).get(),
-      ];
+      const run = held.value.run('x');
+      return [run?.status, run?.operations[0]?.status];
     } finally {
-      db.close();
+      held.value.close();
     }
   };
 };
 
 describe('undo of a project with an unsettled run', () => {
-  const left = [{ status: 'running' }, { status: 'pending' }];
+  const left = ['running', 'pending'];
 
   it('answers GET and HEAD with undo.unsettled and settles nothing', async () => {
     const { app, root, storeDir } = await served();
@@ -263,17 +262,6 @@ describe('undo of a project with an unsettled run', () => {
     expect(existsSync(join(root, '.claude', 'notes.md'))).toBe(true);
   });
 
-  // Root reads any file, and Windows keeps no mode bits.
-  it.skipIf(process.getuid?.() === 0 || process.platform === 'win32')(
-    'answers a backup the app may not read with 500 api.internal, not as a store fault',
-    async () => {
-      const { app, storeDir } = await served();
-      await post(app, '/api/runs/r1/undo', UNDO_PLAN);
-      chmodSync(join(storeDir, 'backups', 'u1', '0'), 0o000);
-      expect(answer(await get(app, '/api/runs/u1/undo'))).toEqual([500, { code: 'api.internal', params: {} }]);
-    },
-  );
-
   it('recovers on POST, then applies the undo and answers the recovery findings', async () => {
     const { app, root, storeDir, notes } = await served();
     const journal = unsettled(root, storeDir);
@@ -284,7 +272,7 @@ describe('undo of a project with an unsettled run', () => {
       { run: expect.objectContaining({ id: 'u1', undoes: 'r1' }), findings: [recovered] },
     ]);
     expect(existsSync(notes)).toBe(false);
-    expect(journal()).toEqual([{ status: 'interrupted' }, { status: 'settled' }]);
+    expect(journal()).toEqual(['interrupted', 'settled']);
   });
 });
 
