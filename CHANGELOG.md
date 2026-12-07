@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.2.0](https://github.com/CedarLoom/app/compare/v0.1.0...v0.2.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* require Node.js 26, the line CI tests ([#161](https://github.com/CedarLoom/app/issues/161))
+* stop publishing the cedarloom command line from this repository ([#160](https://github.com/CedarLoom/app/issues/160))
+
+### Features
+
+* ship German catalogs beside English, chosen by the locale ([#163](https://github.com/CedarLoom/app/issues/163)) ([92cfaa3](https://github.com/CedarLoom/app/commit/92cfaa33e204dcc58afa09d67c78fc2af48da421))
+* stop publishing the cedarloom command line from this repository ([#160](https://github.com/CedarLoom/app/issues/160)) ([66df570](https://github.com/CedarLoom/app/commit/66df5708f5f33987eac60f8c33fc1e2a7c34a516))
+* **ui:** route the views by URL with TanStack Router ([#165](https://github.com/CedarLoom/app/issues/165)) ([8702cb9](https://github.com/CedarLoom/app/commit/8702cb93924f62e0db583ac7c1814d8f1ddc4540))
+* **ui:** show each run step's diff in the Runs view ([#166](https://github.com/CedarLoom/app/issues/166)) ([8e1d358](https://github.com/CedarLoom/app/commit/8e1d358a6fe814ce990b8c353e121f2d87c5a664))
+* **ui:** undo a run from the Runs view, with a preview that changes nothing ([#164](https://github.com/CedarLoom/app/issues/164)) ([bdbfdcc](https://github.com/CedarLoom/app/commit/bdbfdccf93514696542911bf98324aceb66fc847))
+
+
+### Bug Fixes
+
+* add the German messages missing from core and ui ([#168](https://github.com/CedarLoom/app/issues/168)) ([eb79e57](https://github.com/CedarLoom/app/commit/eb79e570d823be8cc22fd73fe033f62d3b12c0f3))
+* **deps:** bump websocket-driver from 0.7.5 to 0.8.3 in /site ([#158](https://github.com/CedarLoom/app/issues/158)) ([04c2a76](https://github.com/CedarLoom/app/commit/04c2a76e5aaf4b163d33674367dc4de2ad74cb67))
+* open every listed workflow definition and drop dead branches ([#162](https://github.com/CedarLoom/app/issues/162)) ([3044483](https://github.com/CedarLoom/app/commit/304448331fee07bf201a551b8ff293086c6948c6))
+* require Node.js 26, the line CI tests ([#161](https://github.com/CedarLoom/app/issues/161)) ([a6d25a4](https://github.com/CedarLoom/app/commit/a6d25a49a483454da1e1ef6f422ed19126d0fcbe))
+
 ## 0.1.0 (2026-12-02)
 
 
