@@ -3,47 +3,47 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/setup, /.github/actions/site]
-    schedule: {interval: weekly}
-    cooldown: {default-days: 3}
-    commit-message: {prefix: chore, include: scope}
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    commit-message: { prefix: chore, include: scope }
     groups:
-      actions: {patterns: ["*"]}
+      actions: { patterns: ["*"] }
   - package-ecosystem: npm
     directory: /
-    schedule: {interval: weekly}
-    cooldown: {default-days: 3}
-    commit-message: {prefix: chore, include: scope}
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    commit-message: { prefix: chore, include: scope }
     groups:
       all:
         patterns:
-          - '*'
+          - "*"
   # The site in site/, its own npm project.
   - package-ecosystem: npm
     directory: /site
-    schedule: {interval: weekly}
-    cooldown: {default-days: 3}
-    commit-message: {prefix: chore, include: scope}
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    commit-message: { prefix: chore, include: scope }
     groups:
       all:
         patterns:
-          - '*'
+          - "*"
   # The pnpm that CI installs.
   - package-ecosystem: npm
     directory: /.github/pnpm
-    schedule: {interval: weekly}
-    cooldown: {default-days: 3}
-    commit-message: {prefix: chore, include: scope}
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    commit-message: { prefix: chore, include: scope }
     groups:
       all:
         patterns:
-          - '*'
+          - "*"
   # The gate tools that scripts/check.sh runs through uvx, and uv for CI.
   - package-ecosystem: pip
     directory: /tools
-    schedule: {interval: weekly}
-    cooldown: {default-days: 3}
-    commit-message: {prefix: chore, include: scope}
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    commit-message: { prefix: chore, include: scope }
     groups:
       all:
         patterns:
-          - '*'
+          - "*"
