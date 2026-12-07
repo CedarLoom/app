@@ -8,16 +8,20 @@ const required = manifest.engines.node;
 const found = process.versions.node;
 const json = process.argv.includes('--json');
 
+// As start reads the locale of messages and languageOf of core picks its catalog language.
+const locale = process.env.LC_ALL || process.env.LC_MESSAGES || process.env.LANG || 'C';
+const language = /^de([-_.@]|$)/i.test(locale) ? 'de' : 'en';
+
 // The catalog of core: from the workspace package, or from the copy the build ships beside the bundle that inlines core.
 function coreCatalog() {
   try {
-    return require('@cedarloom/core/messages/en.json');
+    return require('@cedarloom/core/messages/' + language + '.json');
   } catch {
-    return require('@cedarloom/app/core-messages.json');
+    return require('@cedarloom/app/core-messages.' + language + '.json');
   }
 }
 
-// The English text of a code from the catalog of core, or the code alone when the catalog does not load.
+// The text of a code from the catalog of core in the locale's language, or the code alone when the catalog does not load.
 function messageOf(code, params) {
   let parts;
   try {
