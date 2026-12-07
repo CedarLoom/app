@@ -106,7 +106,9 @@ describe('reads', () => {
     const diff = '--- /dev/null\n+++ b/.claude/notes.md\n@@ -0,0 +1,1 @@\n+notes\n\\ No newline at end of file\n';
     expect(answer(await get(app, '/api/runs/r1/diff'))).toEqual([200, { steps: [{ path: '.claude/notes.md', diff }] }]);
   });
+});
 
+describe('run ids', () => {
   it.each(['/api/runs/r2', '/api/runs/r2/undo', '/api/runs/r2/diff'])(
     'answers GET %s for an unknown run with 404 run.not-found',
     async (url) => {

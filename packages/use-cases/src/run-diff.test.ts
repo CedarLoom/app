@@ -25,7 +25,9 @@ const recorded = (held: RunStore, path: string): void => {
   held.finish('r1', 'done', [0, 'done']);
 };
 
-describe('runDiff', () => {
+const lines = (prefix: string): string => Array.from({ length: 1001 }, (_, line) => `${prefix}${line}\n`).join('');
+
+describe('runDiff texts', () => {
   it('shows a replace from its backup to the written text, and a create and a delete in full', () => {
     const { root, state } = project({ '.claude/b.md': 'one\ntwo\n', '.claude/c.md': 'gone\n' });
     apply(
@@ -57,7 +59,9 @@ describe('runDiff', () => {
       ],
     });
   });
+});
 
+describe('runDiff withholds', () => {
   it('withholds a text neither the project nor the store holds, and a step that wrote nothing', () => {
     const { root, state } = project({ '.claude/a.md': 'old\n' });
     const held = store(state, 'r1', 'r2');
@@ -69,7 +73,6 @@ describe('runDiff', () => {
   });
 
   it('withholds a replace that changes more lines than it diffs', () => {
-    const lines = (prefix: string): string => Array.from({ length: 1001 }, (_, line) => `${prefix}${line}\n`).join('');
     const { root, state } = project({ '.claude/a.md': lines('x') });
     apply(store(state, 'r1'), request(root, [replace('.claude/a.md', lines('x'), lines('y'))]));
     expect(diffOf(state, root, 'r1')).toEqual({ steps: [{ path: '.claude/a.md', withheld: 'oversized' }] });
