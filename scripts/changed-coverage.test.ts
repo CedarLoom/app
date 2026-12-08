@@ -19,6 +19,18 @@ describe('changedLineCoverage', () => {
     expect(changedLineCoverage(lcov, diff)).toEqual({ covered: 2, total: 3 });
   });
 
+  it('reads a name with a space, which git ends with a tab, and drops the hunks of a header it cannot read', () => {
+    const diff = [
+      'diff --git a/packages/core/src/a b.ts b/packages/core/src/a b.ts',
+      '+++ b/packages/core/src/a b.ts\t',
+      '@@ -0,0 +1 @@',
+      'diff --git "a/x" "b/x"',
+      '+++ "b/x"',
+      '@@ -0,0 +2 @@',
+    ].join('\n');
+    expect(changedLineCoverage(lcov.replace('a.ts', 'a b.ts'), diff)).toEqual({ covered: 1, total: 1 });
+  });
+
   it('skips a deletion, whose hunk has no new lines', () => {
     expect(
       changedLineCoverage(

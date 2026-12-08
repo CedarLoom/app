@@ -16,7 +16,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       // ui has no unit tests: its e2e tests cover it.
-      include: ['packages/{core,use-cases,app}/src/**/*.ts'],
+      include: ['packages/{core,use-cases,app}/src/**/*.{ts,js}'],
       exclude: ['**/*.test.ts', '**/*.d.ts', 'packages/*/src/messages/catalog.ts'],
       reporter: ['text-summary', 'lcovonly'],
       // Floors per package in percent of lines, the lowest of the CI systems (Windows skips tests); raise one, never lower it.

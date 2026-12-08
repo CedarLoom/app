@@ -25,8 +25,9 @@ function changedLines(diff: string): Map<string, number[]> {
   let header = false;
   for (const row of diff.split('\n')) {
     // An added line can start with "+++" too: a file name comes only between "diff --git" and the first hunk.
-    if (row.startsWith('diff --git ')) header = true;
-    else if (header && row.startsWith('+++ b/')) files.set(row.slice(6), (lines = []));
+    if (row.startsWith('diff --git ')) [header, lines] = [true, []];
+    // Git ends a name that holds a space with a tab.
+    else if (header && row.startsWith('+++ b/')) files.set(row.slice(6).replace(/\t$/, ''), lines);
     const hunk = /^@@ -\S+ \+(\d+)(?:,(\d+))? @@/.exec(row);
     if (!hunk) continue;
     header = false;
@@ -48,7 +49,19 @@ if (import.meta.main) {
   const base = process.env['COVERAGE_BASE'] ?? 'origin/main';
   const diff = execFileSync(
     'git',
-    ['diff', '--unified=0', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', '--merge-base', base],
+    [
+      '-c',
+      'core.quotePath=false',
+      'diff',
+      '--unified=0',
+      '--inter-hunk-context=0',
+      '--no-color',
+      '--no-ext-diff',
+      '--src-prefix=a/',
+      '--dst-prefix=b/',
+      '--merge-base',
+      base,
+    ],
     {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
