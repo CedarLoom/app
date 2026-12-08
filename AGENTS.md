@@ -50,7 +50,8 @@ Each package's `tsconfig.json` sets the `lib` and `types` of its layer, so typec
 
 - Do not add tests by default. Add one only when it fails if your change is reverted, hardcodes its expected values (never computed by production code, locale files or mocks), and runs at the single layer that owns the behavior.
 - Never test copy or translations, CSS classes, constants, third-party libraries, private state, timing or call counts. When you touch such a test, delete it instead of updating it.
-- There are no coverage thresholds.
+- Coverage has floors, in percent of lines. `pnpm run test` measures it with vitest and fails when a package falls below its floor in `thresholds` of [vitest.config.ts](vitest.config.ts). The step `changed-coverage` of `pnpm run check` ([scripts/changed-coverage.ts](scripts/changed-coverage.ts)) fails when the lines changed against `origin/main` (in CI against `HEAD^1`) fall below its `FLOOR`. Raise a floor when coverage rises; never lower one.
+- A test written only to reach a floor breaks the rules above: it does not fail when a change is reverted.
 
 ## Public content
 

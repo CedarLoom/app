@@ -13,5 +13,18 @@ export default defineConfig({
         },
       },
     ],
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.{ts,tsx}'],
+      exclude: ['**/*.test.ts', '**/*.d.ts', 'packages/*/src/messages/catalog.ts'],
+      reporter: ['text-summary', 'lcovonly'],
+      // Floors per package, measured lines in percent; raise one when coverage rises, never lower it.
+      thresholds: {
+        'packages/core/src/**': { lines: 98 },
+        'packages/use-cases/src/**': { lines: 96 },
+        'packages/app/src/**': { lines: 94 },
+        'packages/ui/src/**': { lines: 0 },
+      },
+    },
   },
 });
