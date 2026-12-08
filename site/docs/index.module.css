@@ -1,0 +1,21 @@
+.hero {
+  margin-bottom: 2rem;
+  padding: 3rem 1.5rem 2.5rem;
+  text-align: center;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: var(--ifm-global-radius);
+  background: radial-gradient(40rem 18rem at 50% -6rem, var(--cl-accent-soft), transparent 70%), var(--cl-surface);
+}
+
+.lead {
+  margin: 0 auto 2rem;
+  color: var(--cl-ink-2);
+  font-size: 1.2rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+}
