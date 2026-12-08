@@ -8,9 +8,14 @@
 }
 
 .lead {
-  margin: 0 auto 2rem;
+  margin-bottom: 2rem;
   color: var(--cl-ink-2);
   font-size: 1.2rem;
+}
+
+/* The docs give paragraphs a measure; the lead's stays centered under the heading. */
+.lead > p {
+  margin-inline: auto;
 }
 
 .actions {
