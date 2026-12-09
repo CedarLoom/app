@@ -67,7 +67,7 @@ minimumReleaseAge: 4320
 
 # Patched releases of transitive dependencies of Docusaurus in site/, whose own ranges still allow vulnerable ones.
 overrides:
-  serialize-javascript: 7.1.4
-  tinypool: 2.2.0
-  uuid: 11.1.1
-  websocket-driver: 0.8.3
+  serialize-javascript@<7.1.4: 7.1.4
+  tinypool@<2.2.0: 2.2.0
+  uuid@<11.1.1: 11.1.1
+  websocket-driver@<0.8.3: 0.8.3

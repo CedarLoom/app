@@ -35,7 +35,8 @@ pnpm_version() {
 # The dev container copies the uv image of the version CI installs from tools/uv-requirements.txt.
 uv_version() {
   want=$(sed -n 's/^uv==\([^ ]*\).*/\1/p' tools/uv-requirements.txt)
-  if ! grep -q "ghcr.io/astral-sh/uv:$want@" .devcontainer/Dockerfile; then
+  if [ -z "$want" ]; then echo "check: no uv version in tools/uv-requirements.txt" >&2; return 1; fi
+  if ! grep -Fq "COPY --from=ghcr.io/astral-sh/uv:$want@sha256:" .devcontainer/Dockerfile; then
     echo "check: .devcontainer/Dockerfile must copy ghcr.io/astral-sh/uv:$want (tools/uv-requirements.txt) by its digest" >&2
     return 1
   fi

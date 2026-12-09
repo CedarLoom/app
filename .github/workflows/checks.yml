@@ -39,8 +39,10 @@ jobs:
       - id: read
         run: |
           config=.github/dependency-review-config.json
-          echo "licenses=$(jq -r '."allow-licenses" | join(", ")' "$config")" >> "$GITHUB_OUTPUT"
-          echo "packages=$(jq -r '."allow-dependencies-licenses" | join(", ")' "$config")" >> "$GITHUB_OUTPUT"
+          # An empty list would switch the license check off, so jq fails on it.
+          licenses=$(jq -er '."allow-licenses" | if length > 0 then join(", ") else error("no allow-licenses") end' "$config")
+          packages=$(jq -er '."allow-dependencies-licenses" | join(", ")' "$config")
+          printf 'licenses=%s\npackages=%s\n' "$licenses" "$packages" >> "$GITHUB_OUTPUT"
 
   # actionlint, zizmor with its online audits, typos, dependency review and the Conventional Commits pull request title.
   gates:
