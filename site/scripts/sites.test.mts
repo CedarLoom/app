@@ -28,6 +28,8 @@ void test('fetches brand/sites.json at the pinned commit and orders entries by o
 });
 
 void test('falls back to the pinned CedarLoom site list on HTTP error or offline failure', async () => {
+  // The expectation repeats the fallback list on purpose: it is the reference, not a copy of production code.
+  /* jscpd:ignore-start */
   const expected = [
     { label: 'Home', url: 'https://cedarloom.github.io/', order: 1 },
     { label: 'Workflow', url: 'https://cedarloom.github.io/cedarloom/', order: 2 },
@@ -36,6 +38,7 @@ void test('falls back to the pinned CedarLoom site list on HTTP error or offline
     { label: 'Orca plugins', url: 'https://cedarloom.github.io/orca/', order: 5 },
     { label: 'App', url: 'https://cedarloom.github.io/app/', order: 6 },
   ];
+  /* jscpd:ignore-end */
   assert.deepEqual(await cedarloomSites(() => Promise.resolve(json({}, 503))), expected);
   assert.deepEqual(await cedarloomSites(() => Promise.reject(new Error('offline'))), expected);
 });
