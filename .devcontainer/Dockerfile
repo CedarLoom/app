@@ -6,7 +6,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.13@sha256:b22461f453ec935bce4a4c3f81f6a0b1
 
 # shortcut: exact Debian versions stop resolving after the next bookworm security release; bump them when the build fails
 RUN apt-get update \
-  && apt-get install -y --no-install-recommends git=1:2.39.5-0+deb12u3 ca-certificates=20230311+deb12u1 \
+  && apt-get install -y --no-install-recommends git=1:2.39.5-0+deb12u3 ca-certificates=20250419~deb12u2 \
   && rm -rf /var/lib/apt/lists/*
 
 # pnpm at the version and integrity of .github/pnpm/package-lock.json, as in CI.

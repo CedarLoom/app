@@ -54,6 +54,20 @@ jobs:
       license-allow-list: ${{ needs.license-policy.outputs.licenses }}
       license-allow-packages: ${{ needs.license-policy.outputs.packages }}
 
+  # The title becomes the squash commit: no em dash or emoji, as scripts/check.sh checks for the files.
+  title:
+    if: github.repository_owner == 'CedarLoom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          perl -MEncode -e 'exit(decode_utf8($ENV{TITLE}) =~ /\x{2014}|[\x{1F000}-\x{1FAFF}\x{2300}-\x{23FF}\x{2600}-\x{27BF}\x{2B00}-\x{2BFF}]|\x{FE0F}/ ? 1 : 0)' ||
+            { echo "::error::The pull request title must not contain an em dash or an emoji."; exit 1; }
+
   codeql:
     if: github.repository_owner == 'CedarLoom'
     permissions:
@@ -133,7 +147,7 @@ jobs:
   # Required check: passes when all parallel jobs pass.
   checks:
     if: always() && github.repository_owner == 'CedarLoom'
-    needs: [gates, repository, platforms, e2e]
+    needs: [gates, title, repository, platforms, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

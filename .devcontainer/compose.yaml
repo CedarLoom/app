@@ -1,3 +1,5 @@
+# One compose project per checkout, from .env; COMPOSE_PROJECT_NAME overrides it.
+name: ${COMPOSE_NAME}
 services:
   app:
     build:
@@ -11,7 +13,7 @@ services:
     # no core dumps: one crash can fill the disk
     ulimits:
       core: 0
-    # WORKSPACE and GIT_COMMON come from .env, written by initializeCommand; host paths are kept so git worktree paths match
+    # WORKSPACE, GIT_COMMON and COMPOSE_NAME come from .env, written by initializeCommand; host paths are kept so git worktree paths match
     # on both sides. The shared .git is read-only: git runs on the host, and hooks or config written in the container would
     # run there. Shared SELinux label (z): containers of other worktrees mount the same .git.
     volumes:

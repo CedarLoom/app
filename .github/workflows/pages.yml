@@ -41,7 +41,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      # The site's types and tests run in `pnpm run check`. onBrokenLinks, onBrokenAnchors and onBrokenMarkdownLinks are `throw`: a broken link fails the build. The token
+      # The site's types and tests run in checks.yml.
+      # onBrokenLinks, onBrokenAnchors and onBrokenMarkdownLinks are `throw`: a broken link fails the build. The token
       # lifts the anonymous rate limit of the stars and forks the navbar shows.
       - name: Build
         env:

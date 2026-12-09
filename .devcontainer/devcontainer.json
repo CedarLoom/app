@@ -3,7 +3,7 @@
   "initializeCommand": [
     "sh",
     "-c",
-    "set -e; common=$(cd \"$(git rev-parse --git-common-dir)\" && pwd); printf 'WORKSPACE=%s\\nGIT_COMMON=%s\\n' \"$PWD\" \"$common\" > .devcontainer/.env"
+    "set -e; common=$(cd \"$(git rev-parse --git-common-dir)\" && pwd); printf 'WORKSPACE=%s\\nGIT_COMMON=%s\\nCOMPOSE_NAME=cedarloom-app-%s\\n' \"$PWD\" \"$common\" \"$(printf %s \"$PWD\" | cksum | cut -d ' ' -f 1)\" > .devcontainer/.env"
   ],
   "dockerComposeFile": "compose.yaml",
   "service": "app",
