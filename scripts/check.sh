@@ -77,7 +77,7 @@ step audit pnpm audit --audit-level high
 step reuse tool --from reuse --with charset-normalizer reuse --no-multiprocessing lint
 step typos tool typos
 step actionlint tool --from actionlint-py actionlint
-# In CI the zizmor action runs it with the online audits, at the same version.
+# In CI the shared gates run it with the online audits.
 if [ -n "${CI:-}" ]; then
   echo "==> zizmor: skipped, the workflow runs it in CI"
 else
