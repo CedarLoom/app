@@ -6,6 +6,8 @@ import { cedarloomSites } from './scripts/sites.mts';
 
 const slug = 'CedarLoom/app';
 const repo = `https://github.com/${slug}`;
+const url = 'https://cedarloom.github.io';
+const baseUrl = '/app/';
 
 type SiteLink = { label: string; href: string; target: '_self'; className: 'site-link' };
 
@@ -57,8 +59,8 @@ const config = async (): Promise<Config> => {
     tagline: 'Design, check and write the workflow definitions of a project for the CedarLoom plugins.',
     favicon: 'cedarloom-icon.svg',
     future: { v4: true },
-    url: 'https://cedarloom.github.io',
-    baseUrl: '/app/',
+    url,
+    baseUrl,
     organizationName: 'CedarLoom',
     projectName: 'app',
     trailingSlash: false,
@@ -82,7 +84,12 @@ const config = async (): Promise<Config> => {
         // Logo and title lead to the CedarLoom home page on every CedarLoom site.
         logo: { alt: '', src: 'cedarloom-icon.svg', href: 'https://cedarloom.github.io/', target: '_self' },
         items: [
-          ...siteLinks.map((link) => ({ ...link, position: 'left' as const })),
+          // This site's own entry is a page of this build, active on every page.
+          ...siteLinks.map((link) =>
+            link.href === url + baseUrl
+              ? { label: link.label, to: '/', activeBasePath: '/', className: link.className, position: 'left' as const }
+              : { ...link, position: 'left' as const },
+          ),
           // Read once per build: the browser makes no request to GitHub.
           { type: 'custom-repo', repo: slug, facts, position: 'right' },
         ],
