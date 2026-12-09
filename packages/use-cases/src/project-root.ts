@@ -3,7 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import type { Refusal } from '@cedarloom/core';
 import { entryAt, errorCode, readFound } from './project-files.ts';
 
-// What the app cannot reach counts as absent: a missing path, a link loop, a folder it may not read, a name too long to exist.
+// A .git entry the app cannot reach makes it unreadable: a missing path, a link loop, a folder it may not read, a long name.
 const UNREACHABLE = new Set<unknown>(['ENOENT', 'ENOTDIR', 'ELOOP', 'EACCES', 'EPERM', 'ENAMETOOLONG']);
 const GITDIR = Buffer.from('gitdir: ');
 

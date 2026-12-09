@@ -42,13 +42,6 @@
       " --help for usage."
     ],
     "cli.unknown-flag": [["command"], " has no option ", ["flag"], "."],
-    "edit.target-invalid": [
-      "The pointer \"",
-      ["pointer"],
-      "\" is not a place where ",
-      ["operation"],
-      " can apply in this definition."
-    ],
     "node.version-unsupported": ["Node.js ", ["found"], " is running; CedarLoom needs Node.js ", ["required"], "."],
     "plan.file-changed": [
       ["path"],
@@ -142,26 +135,6 @@
     "session.host": ["This server answers only at 127.0.0.1."],
     "session.origin": ["Requests from other sites are refused."],
     "session.token": ["This link was already used or has expired. Run cedarloom-app again for a new one."],
-    "settings.owner-entry": [
-      [
-        "kept",
-        "select",
-        {
-          "false": [
-            ["key"],
-            " in ",
-            ["path"],
-            " was set outside CedarLoom, and this plan changes it from true to false. Undo the run to set it back."
-          ],
-          "other": [
-            ["key"],
-            " in ",
-            ["path"],
-            " was set, changed or removed outside CedarLoom, so CedarLoom did not touch it. Change it yourself if needed."
-          ]
-        }
-      ]
-    ],
     "store.locked": [
       "The CedarLoom state store ",
       ["path"],

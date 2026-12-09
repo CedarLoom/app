@@ -46,13 +46,6 @@
       " --help aus, um die Hilfe zu sehen."
     ],
     "cli.unknown-flag": [["command"], " hat keine Option ", ["flag"], "."],
-    "edit.target-invalid": [
-      "Der Pointer \"",
-      ["pointer"],
-      "\" ist keine Stelle, an der ",
-      ["operation"],
-      " in dieser Definition angewendet werden kann."
-    ],
     "node.version-unsupported": ["Node.js ", ["found"], " läuft; CedarLoom braucht Node.js ", ["required"], "."],
     "plan.file-changed": [
       ["path"],
@@ -149,26 +142,6 @@
     "session.origin": ["Anfragen von anderen Websites werden abgelehnt."],
     "session.token": [
       "Dieser Link wurde bereits verwendet oder ist abgelaufen. Starten Sie cedarloom-app erneut für einen neuen Link."
-    ],
-    "settings.owner-entry": [
-      [
-        "kept",
-        "select",
-        {
-          "false": [
-            ["key"],
-            " in ",
-            ["path"],
-            " wurde außerhalb von CedarLoom gesetzt, und dieser Plan ändert den Wert von true auf false. Machen Sie den Lauf rückgängig, um ihn zurückzusetzen."
-          ],
-          "other": [
-            ["key"],
-            " in ",
-            ["path"],
-            " wurde außerhalb von CedarLoom gesetzt, geändert oder entfernt, daher hat CedarLoom den Eintrag nicht angefasst. Ändern Sie ihn bei Bedarf selbst."
-          ]
-        }
-      ]
     ],
     "store.locked": [
       "Der CedarLoom-Zustandsspeicher ",

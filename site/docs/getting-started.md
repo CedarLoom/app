@@ -4,9 +4,9 @@ The CedarLoom app shows the checks of the project in your browser, with the runs
 
 Words this guide uses:
 
-| Word | Meaning                                                                                      |
-| ---- | -------------------------------------------------------------------------------------------- |
-| Run  | A recorded change of files in the project, such as below `.claude/`, which the app can undo. |
+| Word | Meaning                                                                                                                                                                        |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Run  | A recorded change of files in the project, such as below `.claude/`, which the app can undo. Earlier CedarLoom versions recorded such changes; the app records only its undos. |
 
 ## Install
 

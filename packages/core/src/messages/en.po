@@ -136,14 +136,6 @@ msgid "project.git-unreadable"
 msgstr "{path} is neither a folder nor a file that starts with \"gitdir: \", or it cannot be read, so CedarLoom cannot tell which project this folder is in. Nothing was changed."
 
 #. js-lingui-explicit-id
-msgid "settings.owner-entry"
-msgstr "{kept, select, false {{key} in {path} was set outside CedarLoom, and this plan changes it from true to false. Undo the run to set it back.} other {{key} in {path} was set, changed or removed outside CedarLoom, so CedarLoom did not touch it. Change it yourself if needed.}}"
-
-#. js-lingui-explicit-id
-msgid "edit.target-invalid"
-msgstr "The pointer \"{pointer}\" is not a place where {operation} can apply in this definition."
-
-#. js-lingui-explicit-id
 msgid "session.host"
 msgstr "This server answers only at 127.0.0.1."
 

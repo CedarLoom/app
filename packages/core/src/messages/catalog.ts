@@ -20,7 +20,6 @@ export const MESSAGE_IDS = [
   'cli.missing-argument',
   'cli.surplus-argument',
   'cli.unknown-flag',
-  'edit.target-invalid',
   'node.version-unsupported',
   'plan.file-changed',
   'plan.folder-denied',
@@ -47,7 +46,6 @@ export const MESSAGE_IDS = [
   'session.host',
   'session.origin',
   'session.token',
-  'settings.owner-entry',
   'store.locked',
   'store.unreadable',
   'store.version-unsupported',
@@ -76,7 +74,6 @@ export interface MessagePlaceholders {
   'cli.missing-argument': 'argument' | 'command';
   'cli.surplus-argument': 'argument' | 'command';
   'cli.unknown-flag': 'command' | 'flag';
-  'edit.target-invalid': 'operation' | 'pointer';
   'node.version-unsupported': 'found' | 'required';
   'plan.file-changed': 'path';
   'plan.folder-denied': 'denied' | 'path';
@@ -103,7 +100,6 @@ export interface MessagePlaceholders {
   'session.host': never;
   'session.origin': never;
   'session.token': never;
-  'settings.owner-entry': 'kept' | 'key' | 'path';
   'store.locked': 'path';
   'store.unreadable': 'path';
   'store.version-unsupported': 'found' | 'supported';
