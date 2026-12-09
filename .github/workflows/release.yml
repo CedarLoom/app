@@ -55,8 +55,7 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token || secrets.GITHUB_TOKEN }}
 
-  # npm checks the file name of this calling workflow and the environment, so each trusted publisher names release.yml
-  # and the environment npm, whose deployment branch is main only.
+  # npm checks this calling workflow's file name and environment: each trusted publisher names release.yml and npm.
   publish:
     needs: release-please
     if: ${{ needs.release-please.outputs.released == 'true' }}

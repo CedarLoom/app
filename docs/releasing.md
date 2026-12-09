@@ -7,7 +7,7 @@ How `cedarloom-app` reaches npm, so that other projects can pin its version. A m
 - release-please keeps one release pull request open from the Conventional Commits on `main`. A maintainer merges it by hand: no scheduled or automatic release, no auto-merge.
 - `release.yml` on `main` publishes nothing without that merge: `publish` runs only when release-please created a release, which it does only for the merge commit of the release pull request, and the tag ruleset on `refs/tags/v*` (repository setup below) lets no one but the release App create, move or delete a release tag.
 - npm trusted publishing (OIDC from GitHub Actions) with provenance; no npm token is stored anywhere ([npm: trusted publishers](https://docs.npmjs.com/trusted-publishers)).
-- Publishing is the shared workflow [publish-npm.yml](https://github.com/LandinHaus/workflows/blob/v0.2.0/.github/workflows/publish-npm.yml), pinned by commit SHA. Its job holds the OIDC token while it installs and builds the tagged commit, with install and publish scripts switched off.
+- Publishing is the shared workflow [publish-npm.yml](https://github.com/LandinHaus/workflows/blob/v0.3.0/.github/workflows/publish-npm.yml), pinned by commit SHA. Its job holds the OIDC token while it installs and builds the tagged commit, with install and publish scripts switched off.
 - A published version is never replaced or unpublished: a bad release is deprecated with `npm deprecate` and fixed by the next release.
 - License: MIT, in each package's `license` field and the `LICENSE` file of each tarball. `@cedarloom/app` declares `MIT AND OFL-1.1`, because its built UI bundles the Albert Sans fonts (`brand/fonts`, OFL-1.1), and ships their `OFL.txt`.
 
