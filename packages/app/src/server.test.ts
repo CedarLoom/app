@@ -43,13 +43,20 @@ symlinkSync(join(base, 'outside'), join(linked, 'assets'), 'junction');
 
 // Secrets in order: the URL token secret-0, then the cookie secret-1 and the CSRF value secret-2.
 // Most tests have no UI built: the folder does not exist.
-const server = async (ui = join(base, 'missing')) => {
+const server = async (ui = join(base, 'missing'), secondBrain?: string) => {
   let now = 0;
   let count = 0;
   const session = new Session({ now: () => now, secret: () => `secret-${count++}` });
   const log: string[] = [];
   const machine = { exec: async () => null, report: '', exists: () => false, open: () => undefined };
-  const app = await buildServer({ session, log: (text) => void log.push(text), project: PROJECT, machine, ui });
+  const app = await buildServer({
+    session,
+    log: (text) => void log.push(text),
+    project: PROJECT,
+    machine,
+    ui,
+    secondBrain,
+  });
   const advance = (ms: number): void => {
     now += ms;
   };
@@ -231,6 +238,62 @@ describe('request guard, CSRF and headers', () => {
       expect(reply.headers['content-security-policy']).toBe(CSP);
       expect(Object.keys(reply.headers).filter((name) => name.startsWith('access-control-'))).toEqual([]);
     }
+  });
+});
+
+// A second-brain config folder with its dashboard page, one without, and one whose dashboard.html is a folder.
+const brain = join(base, 'brain');
+mkdirSync(join(base, 'empty'));
+mkdirSync(join(base, 'folder', 'dashboard.html'), { recursive: true });
+mkdirSync(brain);
+const PAGE = '<!doctype html><title>dashboard</title><script>document.title = "x";</script>';
+writeFileSync(join(brain, 'dashboard.html'), PAGE);
+
+const get = (app: App, url: string) => app.inject({ method: 'GET', url, headers: withCookie });
+
+describe('vault', () => {
+  it('answers its routes and the /vault view with 404 api.not-found without --second-brain, and serves them with it', async () => {
+    const without = (await server(built)).app;
+    await exchange(without, 'secret-0');
+    const absent = await Promise.all(['/api/vault', '/api/vault/dashboard', '/vault'].map((url) => get(without, url)));
+    const notFound = [404, { code: 'api.not-found', params: {} }];
+    expect(absent.map((reply) => [reply.statusCode, reply.json()])).toEqual([notFound, notFound, notFound]);
+    const app = (await server(built, brain)).app;
+    await exchange(app, 'secret-0');
+    const view = await get(app, '/vault');
+    expect([view.statusCode, view.headers['content-type'], view.body]).toEqual([
+      200,
+      'text/html; charset=utf-8',
+      '<!doctype html><title>ui</title>',
+    ]);
+    const status = await get(app, '/api/vault');
+    expect([status.statusCode, status.json()]).toEqual([200, {}]);
+  });
+
+  it('serves the page as HTML under a policy that sandboxes it to scripts, without network, framed by the app only', async () => {
+    const { app } = await server(undefined, brain);
+    await exchange(app, 'secret-0');
+    const reply = await get(app, '/api/vault/dashboard?share=1');
+    expect([reply.statusCode, reply.headers['content-type'], reply.body]).toEqual([
+      200,
+      'text/html; charset=utf-8',
+      PAGE,
+    ]);
+    expect(reply.headers['content-security-policy']).toBe(
+      "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; sandbox allow-scripts",
+    );
+  });
+
+  it.each([
+    ['empty', 404, 'vault.missing', {}],
+    ['folder', 500, 'vault.unreadable', { error: 'EISDIR' }],
+  ])('refuses a %s config folder with %i %s naming the page', async (name, status, code, params) => {
+    const { app } = await server(undefined, join(base, name));
+    await exchange(app, 'secret-0');
+    const path = join(base, name, 'dashboard.html');
+    const replies = await Promise.all(['/api/vault', '/api/vault/dashboard'].map((url) => get(app, url)));
+    const refused = [status, { code, params: { path, ...params } }];
+    expect(replies.map((reply) => [reply.statusCode, reply.json()])).toEqual([refused, refused]);
   });
 });
 

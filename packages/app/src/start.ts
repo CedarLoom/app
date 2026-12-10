@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
   type Code,
@@ -53,6 +54,8 @@ export interface AppIo extends SessionSource {
 
 interface Options {
   port: number;
+  /** The --second-brain folder as given, resolved against the working folder once it is read. */
+  secondBrain: string | undefined;
   open: boolean;
   help: boolean;
 }
@@ -91,6 +94,13 @@ const portValue = (flag: Flag): number | { refusal: Refusal } => {
   return port <= 65_535 && port !== 80 ? port : refused('cli.bad-value', { flag: '--port', value });
 };
 
+const folderValue = (flag: Flag): string | { refusal: Refusal } => {
+  const value = valueOf(flag);
+  if (value === undefined)
+    return refused('cli.missing-argument', { argument: '<folder>', command: `${BIN} --second-brain` });
+  return value === '' ? refused('cli.bad-value', { flag: '--second-brain', value: "''" }) : value;
+};
+
 // A flag this command does not take, or a value on a switch: --no-open=false is refused rather than read as on.
 const switchRefusal = ({ name, rawName, value }: Flag): { refusal: Refusal } | undefined => {
   if (name !== 'no-open' && name !== 'json' && name !== 'help')
@@ -106,6 +116,12 @@ const applied = (options: Options, flag: Flag): { refusal: Refusal } | undefined
     options.port = port;
     return undefined;
   }
+  if (flag.name === 'second-brain') {
+    const folder = folderValue(flag);
+    if (typeof folder !== 'string') return folder;
+    options.secondBrain = folder;
+    return undefined;
+  }
   const refusal = switchRefusal(flag);
   if (refusal === undefined && flag.name === 'no-open') options.open = false;
   if (refusal === undefined && flag.name === 'help') options.help = true;
@@ -114,13 +130,13 @@ const applied = (options: Options, flag: Flag): { refusal: Refusal } | undefined
 
 /** The options of a command line, or the usage refusal of its first wrong word; --json is read before. */
 const parse = (argv: readonly string[]): Options | { refusal: Refusal } => {
-  const options: Options = { port: 0, open: true, help: false };
+  const options: Options = { port: 0, secondBrain: undefined, open: true, help: false };
   const { tokens } = parseArgs({
     args: [...argv],
     strict: false,
     allowPositionals: true,
     tokens: true,
-    options: { port: { type: 'string' }, help: { type: 'boolean', short: 'h' } },
+    options: { port: { type: 'string' }, 'second-brain': { type: 'string' }, help: { type: 'boolean', short: 'h' } },
   });
   for (const token of tokens) {
     // The command takes no argument; an empty word is shown as the shell writes it.
@@ -251,7 +267,8 @@ export const start = async (io: AppIo): Promise<Started> => {
   const session = new Session(io, removePage);
   const project = { root, storeDir, clock: io.clock, node: io.node, required: io.required, cwd };
   const machine = { exec: io.exec(cwd), report: io.report, exists: io.exists, open: io.open };
-  const app = await buildServer({ session, log: io.stderr, project, machine, ui: io.uiDir });
+  const secondBrain = options.secondBrain === undefined ? undefined : resolve(cwd, options.secondBrain);
+  const app = await buildServer({ session, log: io.stderr, project, machine, ui: io.uiDir, secondBrain });
   try {
     await app.listen({ host: '127.0.0.1', port: options.port });
   } catch (error) {

@@ -17,6 +17,7 @@ import { z } from 'zod';
 import { apiRoutes, ERRORS, type Project } from './api.ts';
 import { cookieName, cookieValues, frameworkErrors, guard, portOf, type Session } from './session.ts';
 import { uiRoutes } from './ui-files.ts';
+import { vaultRoutes } from './vault.ts';
 import { type Machine, watcherRoutes } from './watcher-api.ts';
 
 export interface ServerOptions {
@@ -27,6 +28,8 @@ export interface ServerOptions {
   machine: Machine;
   /** The built UI's folder; the server starts without it and answers 404 for its files. */
   ui: string;
+  /** The second-brain config folder whose dashboard page the Vault view shows; without it the view's routes are absent. */
+  secondBrain?: string | undefined;
 }
 
 const refusal = (code: Code, params: Params = {}): { code: Code; params: Params } => ({ code, params });
@@ -147,7 +150,14 @@ const SERVER = {
 } as const;
 
 /** The local server: session security on every request, Refusal bodies for every error, the API and the UI's files. */
-export const buildServer = async ({ session, log, project, machine, ui }: ServerOptions): Promise<FastifyInstance> => {
+export const buildServer = async ({
+  session,
+  log,
+  project,
+  machine,
+  ui,
+  secondBrain,
+}: ServerOptions): Promise<FastifyInstance> => {
   const app = Fastify(SERVER);
   app.server.on('request', (req, res) => track(req.socket, res));
   // Zod schemas validate requests and responses and make the OpenAPI document; swagger collects the routes added after it.
@@ -181,6 +191,7 @@ export const buildServer = async ({ session, log, project, machine, ui }: Server
   sessionRoutes(app, session);
   apiRoutes(app, project);
   watcherRoutes(app, machine);
-  uiRoutes(app, ui);
+  if (secondBrain !== undefined) vaultRoutes(app, secondBrain);
+  uiRoutes(app, ui, secondBrain !== undefined);
   return app;
 };

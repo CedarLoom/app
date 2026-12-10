@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
@@ -25,14 +25,21 @@ const env = {
 const machine = { env, platform: process.platform, home: homedir(), cwd: root };
 const store = storeDir({ ...machine, projectRoot: root, realpath: realpathSync.native });
 recordRun(root, store);
+// A second-brain config folder with its dashboard page, so the Vault view's routes answer.
+mkdirSync(join(root, '.second-brain'));
+writeFileSync(join(root, '.second-brain', 'dashboard.html'), '<!doctype html><title>dashboard</title>');
 
 const path = (relative: string): string => fileURLToPath(new URL(relative, import.meta.url));
 const fixtures = createServer();
-const server = spawn(process.execPath, [path('../bin/cedarloom-app.js'), '--no-open', '--json', '--port', '0'], {
-  cwd: root,
-  env,
-  stdio: ['ignore', 'pipe', 'inherit'],
-});
+const server = spawn(
+  process.execPath,
+  [path('../bin/cedarloom-app.js'), '--no-open', '--json', '--port', '0', '--second-brain', '.second-brain'],
+  {
+    cwd: root,
+    env,
+    stdio: ['ignore', 'pipe', 'inherit'],
+  },
+);
 try {
   // A server that exits before its first line fails the run instead of leaving it waiting.
   const [line] = await Promise.race([

@@ -228,6 +228,18 @@
       " --yes aus, das ihn zuerst abschließt und dann Lauf ",
       ["run"],
       " rückgängig macht."
+    ],
+    "vault.missing": [
+      "Die Dashboard-Seite von second-brain ",
+      ["path"],
+      " existiert nicht. Der tägliche Lauf von second-brain schreibt sie."
+    ],
+    "vault.unreadable": [
+      "Die Dashboard-Seite von second-brain ",
+      ["path"],
+      " lässt sich nicht lesen (",
+      ["error"],
+      ")."
     ]
   }
 }

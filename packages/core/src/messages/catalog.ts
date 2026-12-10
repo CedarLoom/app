@@ -60,6 +60,8 @@ export const MESSAGE_IDS = [
   'undo.replaced',
   'undo.result-kept',
   'undo.unsettled',
+  'vault.missing',
+  'vault.unreadable',
 ] as const;
 
 /** The ICU arguments of each message, by id: the parameter names of its code. */
@@ -119,4 +121,6 @@ export interface MessagePlaceholders {
   'undo.replaced': 'by' | 'run';
   'undo.result-kept': 'path' | 'run';
   'undo.unsettled': 'run' | 'unsettled';
+  'vault.missing': 'path';
+  'vault.unreadable': 'error' | 'path';
 }

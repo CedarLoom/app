@@ -358,6 +358,7 @@
     "ui.unreachable": [
       "Die CedarLoom-App antwortet nicht. Starten Sie cedarloom-app neu und öffnen Sie den ausgegebenen Link."
     ],
+    "ui.vault.share": ["Geteilte Ansicht: Personen nach Rang"],
     "ui.view": [
       [
         "view",
@@ -372,6 +373,7 @@
           "queue": ["Warteschlange"],
           "setup": ["Einrichtung"],
           "tasks": ["Aufgaben"],
+          "vault": ["Vault"],
           "other": [["view"]]
         }
       ]

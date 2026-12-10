@@ -16,6 +16,14 @@ msgid "store.unreadable"
 msgstr "Der CedarLoom-Zustandsspeicher {path} lässt sich nicht lesen oder schreiben."
 
 #. js-lingui-explicit-id
+msgid "vault.missing"
+msgstr "Die Dashboard-Seite von second-brain {path} existiert nicht. Der tägliche Lauf von second-brain schreibt sie."
+
+#. js-lingui-explicit-id
+msgid "vault.unreadable"
+msgstr "Die Dashboard-Seite von second-brain {path} lässt sich nicht lesen ({error})."
+
+#. js-lingui-explicit-id
 msgid "plan.file-changed"
 msgstr "{path} wurde geändert, nachdem CedarLoom die Datei gelesen hat, daher hat CedarLoom sie nicht überschrieben. Prüfen Sie die Datei und führen Sie den Befehl dann erneut aus."
 

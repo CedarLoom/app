@@ -14,30 +14,39 @@ let root: string | undefined;
 let server: ChildProcessByStdio<null, Readable, null> | undefined;
 let url: string;
 
-test.beforeAll(async () => {
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'cedarloom-ui-')));
-  mkdirSync(join(root, '.git'));
+// cedarloom-app started in the project `root` with `args`, and the URL it prints with its token.
+const launch = async (project: string, args: readonly string[] = []) => {
   const bin = fileURLToPath(new URL('../../app/bin/cedarloom-app.js', import.meta.url));
-  server = spawn(process.execPath, [bin, '--no-open', '--json', '--port', '0'], {
-    cwd: root,
-    env: { ...process.env, CEDARLOOM_STATE_DIR: join(root, '.state') },
+  const child = spawn(process.execPath, [bin, '--no-open', '--json', '--port', '0', ...args], {
+    cwd: project,
+    env: { ...process.env, CEDARLOOM_STATE_DIR: join(project, '.state') },
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   // A server that exits before its first line fails the run instead of leaving it waiting.
   const [line] = await Promise.race([
-    once(createInterface({ input: server.stdout }), 'line'),
-    once(server, 'exit').then(([code]) => Promise.reject(new Error(`cedarloom-app exited with ${code}`))),
+    once(createInterface({ input: child.stdout }), 'line'),
+    once(child, 'exit').then(([code]) => Promise.reject(new Error(`cedarloom-app exited with ${code}`))),
   ]);
-  url = JSON.parse(String(line)).result.url;
-});
+  return { child, url: String(JSON.parse(String(line)).result.url) };
+};
 
 // beforeAll may have failed before the spawn, or the server may have exited already.
+const stop = async (child: typeof server): Promise<void> => {
+  if (child?.exitCode === null && child.signalCode === null) {
+    child.kill();
+    await once(child, 'exit');
+  }
+};
+
+test.beforeAll(async () => {
+  root = realpathSync(mkdtempSync(join(tmpdir(), 'cedarloom-ui-')));
+  mkdirSync(join(root, '.git'));
+  ({ child: server, url } = await launch(root));
+});
+
 test.afterAll(async () => {
   try {
-    if (server?.exitCode === null && server.signalCode === null) {
-      server.kill();
-      await once(server, 'exit');
-    }
+    await stop(server);
   } finally {
     if (root !== undefined) rmSync(root, { recursive: true, force: true });
   }
@@ -63,8 +72,12 @@ test('the token in the fragment opens the session, leaves the address and each v
   // The printed link pasted into a tab that already shows the page without a session.
   await page.goto(new URL('/', url).href);
   await expect(page.getByRole('alert')).toBeVisible();
+  const probed = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/vault');
   await page.goto(url);
   await expect(page.getByRole('tabpanel', { name: 'Doctor' }).getByRole('table')).toBeVisible();
+  // Without --second-brain the server has no Vault routes, and the UI no Vault tab.
+  expect((await probed).status()).toBe(404);
+  await expect(page.getByRole('tab', { name: 'Vault' })).toHaveCount(0);
   const plugin = 'https://cedarloom.github.io/cedarloom/';
   await expect(page.getByRole('link', { name: plugin })).toHaveAttribute('href', plugin);
   expect(page.url()).toBe(new URL('/', url).href);
@@ -150,6 +163,7 @@ const runsWith = async (page: Page, answers: Answers, path = '/runs'): Promise<v
     'GET /api/runs/r1': () => [200, { ...r1, planHash: HASH, operations: steps, generatedFrom: [] }],
     'GET /api/runs/r1/undo': () => [200, preview],
     'GET /api/runs/r1/diff': () => [200, diff],
+    'GET /api/vault': () => [404, { code: 'api.not-found', params: {} }],
     ...answers,
   };
   await page.route('**/api/**', async (route) => {
@@ -179,6 +193,43 @@ test('the Runs view previews the undo of a run, applies it and shows its finding
   await expect(page.locator(':focus')).toContainText('u1');
   await expect(page.getByRole('listitem')).toContainText('.claude/other.md');
   expect(sent).toEqual({ planHash: HASH });
+  await accessible(page);
+});
+
+test.describe('with --second-brain', () => {
+  let vault: Awaited<ReturnType<typeof launch>> | undefined;
+  test.beforeAll(async () => {
+    vault = await launch(root ?? '', ['--second-brain', fileURLToPath(new URL('second-brain', import.meta.url))]);
+  });
+  test.afterAll(() => stop(vault?.child));
+
+  test('the Vault tab shows the dashboard page in a frame that reaches neither the API nor the session', async ({
+    page,
+  }) => {
+    const link = vault?.url ?? '';
+    await page.goto(link);
+    await page.getByRole('tab', { name: 'Vault' }).click();
+    await expect(page).toHaveURL(new URL('/vault', link).href);
+    await expect(page.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+    const frame = page.frameLocator('iframe');
+    await expect(frame.getByRole('heading', { name: 'Fixture dashboard' })).toBeVisible();
+    const probes = ['search: none', 'cookie: blocked', 'parent: blocked', 'fetch: blocked', 'policy: connect-src'];
+    await Promise.all(probes.map((probe) => expect(frame.getByText(probe)).toBeVisible()));
+    await accessible(page);
+    // The page's own shared view, in a new frame: Back leaves the view instead of showing the page unshared.
+    await page.getByRole('switch').click();
+    await expect(frame.getByText('search: ?share=1')).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('tab', { name: 'Doctor', selected: true })).toBeVisible();
+  });
+});
+
+test('a dashboard page that cannot be read shows its refusal in place of the frame', async ({ page }) => {
+  const path = '/home/me/.second-brain/dashboard.html';
+  await runsWith(page, { 'GET /api/vault': () => [404, { code: 'vault.missing', params: { path } }] });
+  await page.getByRole('tab', { name: 'Vault' }).click();
+  await expect(page.getByRole('alert')).toContainText(path);
+  await expect(page.locator('iframe')).toHaveCount(0);
   await accessible(page);
 });
 

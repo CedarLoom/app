@@ -13,7 +13,11 @@ msgstr "Loading"
 
 #. js-lingui-explicit-id
 msgid "ui.view"
-msgstr "{view, select, doctor {Doctor} runs {Runs} config {Config} steps {Owner steps} shortcuts {Shortcuts} overview {Overview} queue {Queue} setup {Setup} tasks {Tasks} other {{view}}}"
+msgstr "{view, select, doctor {Doctor} runs {Runs} config {Config} steps {Owner steps} shortcuts {Shortcuts} overview {Overview} queue {Queue} setup {Setup} tasks {Tasks} vault {Vault} other {{view}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.vault.share"
+msgstr "Shared view: people by rank"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.check"

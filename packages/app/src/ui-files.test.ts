@@ -14,7 +14,7 @@ symlinkSync(join(root, 'assets', 'loop'), join(root, 'assets', 'loop'), 'junctio
 
 it('answers a link loop under the UI folder with 404', async () => {
   const app = Fastify();
-  uiRoutes(app, root);
+  uiRoutes(app, root, false);
   const reply = await app.inject({ method: 'GET', url: '/assets/loop/app.js' });
   expect(reply.statusCode).toBe(404);
 });

@@ -289,6 +289,39 @@ describe('start without a server', () => {
   });
 });
 
+describe('start, --second-brain', () => {
+  it('serves the dashboard page of a --second-brain folder given relative to the working folder', async () => {
+    const { io, out } = appIo(['--no-open', '--json', '--second-brain', 'brain']);
+    mkdirSync(join(io.cwd, 'brain'));
+    writeFileSync(join(io.cwd, 'brain', 'dashboard.html'), '<!doctype html><title>brain</title>');
+    const result = await start(io);
+    if ('close' in result) servers.push(result.close);
+    const { port } = JSON.parse(out.join('')).result;
+    const base = `http://127.0.0.1:${port}`;
+    const exchange = await fetch(`${base}/api/session`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{"token":"secret-0"}',
+    });
+    const cookie = exchange.headers.get('set-cookie')?.split(';')[0] ?? '';
+    const page = await fetch(`${base}/api/vault/dashboard`, { headers: { cookie } });
+    expect([page.status, await page.text()]).toEqual([200, '<!doctype html><title>brain</title>']);
+  });
+
+  it.each([
+    [['--second-brain'], 'cli.missing-argument', { argument: '<folder>', command: 'cedarloom-app --second-brain' }],
+    [
+      ['--second-brain', '--no-open'],
+      'cli.missing-argument',
+      { argument: '<folder>', command: 'cedarloom-app --second-brain' },
+    ],
+    [['--second-brain='], 'cli.bad-value', { flag: '--second-brain', value: "''" }],
+  ])('refuses %j with %s, exit 2', async (words, code, params) => {
+    const { result, document } = await started(['--json', ...words]);
+    expect([result, document.refusals]).toEqual([{ exitCode: 2 }, [{ code, params }]]);
+  });
+});
+
 describe('start, the --json document', () => {
   it('escapes a format character of a refused value in the --json document, equal after parsing', async () => {
     const { io, out } = appIo(['--json', '--port=\u202e']);

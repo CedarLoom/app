@@ -80,7 +80,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -481,7 +483,9 @@
                             "undo.file-changed",
                             "undo.replaced",
                             "undo.result-kept",
-                            "undo.unsettled"
+                            "undo.unsettled",
+                            "vault.missing",
+                            "vault.unreadable"
                           ]
                         },
                         "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -572,7 +576,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "params": {
@@ -655,7 +661,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -798,7 +806,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -884,7 +894,9 @@
               "undo.file-changed",
               "undo.replaced",
               "undo.result-kept",
-              "undo.unsettled"
+              "undo.unsettled",
+              "vault.missing",
+              "vault.unreadable"
             ]
           },
           "params": {
@@ -964,7 +976,9 @@
               "undo.file-changed",
               "undo.replaced",
               "undo.result-kept",
-              "undo.unsettled"
+              "undo.unsettled",
+              "vault.missing",
+              "vault.unreadable"
             ]
           },
           "params": {
@@ -1098,7 +1112,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -1355,7 +1371,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -1467,7 +1485,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -1878,6 +1898,7 @@
         "required": ["csrf"],
         "additionalProperties": false
       },
+      "VaultStatusInput": { "type": "object", "properties": {}, "additionalProperties": false },
       "DoctorResult": {
         "type": "object",
         "properties": {
@@ -1955,7 +1976,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -2356,7 +2379,9 @@
                             "undo.file-changed",
                             "undo.replaced",
                             "undo.result-kept",
-                            "undo.unsettled"
+                            "undo.unsettled",
+                            "vault.missing",
+                            "vault.unreadable"
                           ]
                         },
                         "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -2447,7 +2472,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "params": {
@@ -2530,7 +2557,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -2673,7 +2702,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -2759,7 +2790,9 @@
               "undo.file-changed",
               "undo.replaced",
               "undo.result-kept",
-              "undo.unsettled"
+              "undo.unsettled",
+              "vault.missing",
+              "vault.unreadable"
             ]
           },
           "params": {
@@ -2839,7 +2872,9 @@
               "undo.file-changed",
               "undo.replaced",
               "undo.result-kept",
-              "undo.unsettled"
+              "undo.unsettled",
+              "vault.missing",
+              "vault.unreadable"
             ]
           },
           "params": {
@@ -2977,7 +3012,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -3241,7 +3278,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -3355,7 +3394,9 @@
                     "undo.file-changed",
                     "undo.replaced",
                     "undo.result-kept",
-                    "undo.unsettled"
+                    "undo.unsettled",
+                    "vault.missing",
+                    "vault.unreadable"
                   ]
                 },
                 "severity": { "type": "string", "enum": ["error", "warning", "info"] },
@@ -3785,6 +3826,7 @@
         "required": ["csrf"],
         "additionalProperties": false
       },
+      "VaultStatus": { "type": "object", "properties": {}, "additionalProperties": false },
       "__shared": {
         "$defs": {
           "schema0": {
@@ -4256,6 +4298,24 @@
           "200": {
             "description": "Default Response",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportOpened" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/vault": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VaultStatus" } } }
           },
           "4XX": {
             "description": "Default Response",

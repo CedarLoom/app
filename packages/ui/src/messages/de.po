@@ -13,7 +13,11 @@ msgstr "Wird geladen"
 
 #. js-lingui-explicit-id
 msgid "ui.view"
-msgstr "{view, select, doctor {Diagnose} runs {Läufe} config {Konfiguration} steps {Ihre Schritte} shortcuts {Kurzwege} overview {Übersicht} queue {Warteschlange} setup {Einrichtung} tasks {Aufgaben} other {{view}}}"
+msgstr "{view, select, doctor {Diagnose} runs {Läufe} config {Konfiguration} steps {Ihre Schritte} shortcuts {Kurzwege} overview {Übersicht} queue {Warteschlange} setup {Einrichtung} tasks {Aufgaben} vault {Vault} other {{view}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.vault.share"
+msgstr "Geteilte Ansicht: Personen nach Rang"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.check"

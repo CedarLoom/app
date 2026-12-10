@@ -72,6 +72,7 @@ export const MESSAGE_IDS = [
   'ui.undo.nothing',
   'ui.undo.recorded',
   'ui.unreachable',
+  'ui.vault.share',
   'ui.view',
   'ui.work',
 ] as const;
@@ -145,6 +146,7 @@ export interface MessagePlaceholders {
   'ui.undo.nothing': never;
   'ui.undo.recorded': 'run';
   'ui.unreachable': never;
+  'ui.vault.share': never;
   'ui.view': 'view';
   'ui.work': 'key' | 'work';
 }

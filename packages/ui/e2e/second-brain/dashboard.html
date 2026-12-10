@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fixture dashboard</title>
+  </head>
+  <body>
+    <main>
+      <h1>Fixture dashboard</h1>
+      <ul>
+        <li id="search"></li>
+        <li id="cookie"></li>
+        <li id="parent"></li>
+        <li id="fetch"></li>
+        <li id="policy"></li>
+      </ul>
+    </main>
+    <script>
+      // Each probe writes whether the page reached the app's session or API from its frame.
+      const show = (id, value) => {
+        document.getElementById(id).textContent = `${id}: ${value}`;
+      };
+      const tries = (id, read) => {
+        try {
+          read();
+          show(id, 'reached');
+        } catch {
+          show(id, 'blocked');
+        }
+      };
+      show('search', location.search || 'none');
+      tries('cookie', () => document.cookie);
+      tries('parent', () => parent.document.title);
+      // The server's own headers stop the fetch too; the violation shows that the page's policy stops it first.
+      document.addEventListener('securitypolicyviolation', (event) => show('policy', event.effectiveDirective));
+      fetch('/api/session', { mode: 'no-cors', credentials: 'include' }).then(
+        () => show('fetch', 'reached'),
+        () => show('fetch', 'blocked'),
+      );
+    </script>
+  </body>
+</html>

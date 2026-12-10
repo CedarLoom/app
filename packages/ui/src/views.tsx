@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router';
 import {
   Activity,
+  Brain,
   Gauge,
   History,
   ListOrdered,
@@ -18,7 +19,7 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import type { Api } from './api.ts';
 import { Config } from './config.tsx';
 import { Doctor } from './doctor.tsx';
@@ -30,6 +31,7 @@ import { Run, Runs } from './runs.tsx';
 import { Setup } from './setup.tsx';
 import { Shortcuts } from './shortcuts.tsx';
 import { Tasks } from './tasks.tsx';
+import { Vault } from './vault.tsx';
 
 // Each tab's path; a run's path falls under its view's tab.
 const TABS = [
@@ -43,23 +45,31 @@ const TABS = [
   { to: '/setup', view: 'setup', icon: <Wrench size={16} /> },
   { to: '/tasks', view: 'tasks', icon: <Gauge size={16} /> },
 ] as const;
+// Only while the server runs with --second-brain, which adds the Vault routes.
+const VAULT = { to: '/vault', view: 'vault', icon: <Brain size={16} /> } as const;
 
 const Views = (): ReactNode => {
   const navigate = useNavigate();
+  const client = useClient();
+  const [vault, setVault] = useState(false);
+  useEffect(() => {
+    void client.GET('/api/vault').then(({ error }) => setVault(error?.code !== 'api.not-found'));
+  }, []);
+  const tabs = vault ? [...TABS, VAULT] : TABS;
   const top = useLocation({ select: ({ pathname }) => `/${pathname.split('/')[1]}` });
-  const active = TABS.find(({ to }) => to === top);
+  const active = tabs.find(({ to }) => to === top);
   return (
     // Arrow keys move between the tabs without opening each one: a view opened is a history entry and a request.
     <Tabs
       activateTabWithKeyboard={false}
       value={active?.to ?? null}
       onChange={(value) => {
-        const tab = TABS.find(({ to }) => to === value);
+        const tab = tabs.find(({ to }) => to === value);
         if (tab !== undefined) void navigate({ to: tab.to });
       }}
     >
       <Tabs.List>
-        {TABS.map(({ to, view, icon }) => (
+        {tabs.map(({ to, view, icon }) => (
           <Tabs.Tab key={to} value={to} leftSection={icon}>
             {text('ui.view', { view })}
           </Tabs.Tab>
@@ -97,6 +107,7 @@ const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/queue', component: () => <Queue client={useClient()} /> }),
   createRoute({ getParentRoute: () => root, path: '/setup', component: () => <Setup client={useClient()} /> }),
   createRoute({ getParentRoute: () => root, path: '/tasks', component: () => <Tasks client={useClient()} /> }),
+  createRoute({ getParentRoute: () => root, path: '/vault', component: () => <Vault client={useClient()} /> }),
 ]);
 
 /** The views by URL, in the browser's history, for the session's `client`; `cedarloom-app` answers each path with the UI. */

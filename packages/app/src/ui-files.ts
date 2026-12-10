@@ -3,8 +3,9 @@ import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 
 // The file types a UI build emits; any other file goes out as bytes, and nosniff keeps the browser from guessing.
+export const HTML = 'text/html; charset=utf-8';
 const TYPES: Readonly<Record<string, string>> = {
-  '.html': 'text/html; charset=utf-8',
+  '.html': HTML,
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
@@ -13,7 +14,7 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 
 // A folder, a link loop, a file it may not read (EPERM on Windows) or a name the file system cannot hold is no file either.
-const absent = (error: unknown): boolean =>
+export const absent = (error: unknown): error is Error & { code: unknown } =>
   error instanceof Error &&
   'code' in error &&
   ['ENOENT', 'ENOTDIR', 'EISDIR', 'ENAMETOOLONG', 'ELOOP', 'EACCES', 'EPERM', 'EINVAL'].includes(String(error.code));
@@ -43,9 +44,9 @@ const readInside = async (root: string, scope: string, path: string): Promise<Bu
 
 /**
  * GET / and the UI's view paths answer with `root`'s index.html and GET /assets/* with the files in its assets folder;
- * any other path gets 404.
+ * with `vault`, GET /vault too; any other path gets 404.
  */
-export const uiRoutes = (app: FastifyInstance, root: string): void => {
+export const uiRoutes = (app: FastifyInstance, root: string, vault: boolean): void => {
   const send = async (reply: FastifyReply, scope: string, path: string): Promise<FastifyReply> => {
     const bytes = await readInside(root, scope, path);
     if (bytes === null) {
@@ -68,6 +69,7 @@ export const uiRoutes = (app: FastifyInstance, root: string): void => {
     '/queue',
     '/setup',
     '/tasks',
+    ...(vault ? ['/vault'] : []),
   ]) {
     app.get(path, { schema }, (_req, reply) => send(reply, '.', 'index.html'));
   }

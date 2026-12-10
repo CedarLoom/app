@@ -205,6 +205,12 @@
       " --yes, which settles it first and then undoes run ",
       ["run"],
       "."
-    ]
+    ],
+    "vault.missing": [
+      "The second-brain dashboard page ",
+      ["path"],
+      " does not exist. The second-brain daily run writes it."
+    ],
+    "vault.unreadable": ["The second-brain dashboard page ", ["path"], " cannot be read (", ["error"], ")."]
   }
 }

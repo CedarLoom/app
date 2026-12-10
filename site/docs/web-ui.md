@@ -17,6 +17,8 @@ Doctor and Runs show the project. The Runs view also undoes a run: it shows the 
 
 Config, Overview, Queue, Owner steps, Setup, Shortcuts and Tasks read the output of the `cedarloom` command, which the app runs on this machine. Without the command they say how to install it: `npm install --global @cedarloom/cli`. They change no file of the project; only the buttons of Queue and Shortcuts run commands that change the watcher's queue or state.
 
+Vault shows only with `--second-brain <folder>`, where `<folder>` is the second-brain config folder (`$SECOND_BRAIN_HOME`). It shows the `dashboard.html` that the [second-brain](https://github.com/CedarLoom/second-brain) daily run writes there, as the page itself renders it, in a frame that runs the page's scripts but reaches neither the app's API nor your session. Its switch opens the page's own shared view, which names people by rank; it has no effect while second-brain's `people` setting is `roles`. The view runs no command and changes no file.
+
 | View        | Shows                                                                                                                                                                             |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Doctor      | The checks of Node.js and the project, then a link to the cedarloom plugin.                                                                                                       |
@@ -28,6 +30,7 @@ Config, Overview, Queue, Owner steps, Setup, Shortcuts and Tasks read the output
 | Setup       | `cedarloom doctor`: the checks of the plugin, gh, the accounts, free disk, the machine config, the rulesets and the watcher.                                                      |
 | Shortcuts   | The usage report, the watcher's status and last log lines, `cedarloom list` and your pull requests labeled `needs-owner`; its buttons run `cedarloom poll`, `pause` and `resume`. |
 | Tasks       | `cedarloom tasks`: finished and running tasks with score, outcome, time to merge, rounds and tokens, by repository, model and period; each task's phases; weekly trends.          |
+| Vault       | The second-brain dashboard page, with a switch to its shared view; only with `--second-brain`.                                                                                    |
 
 ![The Doctor view: the checks Node.js and Project, each Passed, then the link to the cedarloom plugin.](/img/web-ui-doctor-light.png#gh-light-mode-only)![The Doctor view: the checks Node.js and Project, each Passed, then the link to the cedarloom plugin.](/img/web-ui-doctor-dark.png#gh-dark-mode-only)
 
@@ -37,10 +40,11 @@ Config, Overview, Queue, Owner steps, Setup, Shortcuts and Tasks read the output
 
 ## Options
 
-| Option            | Effect                                                      |
-| ----------------- | ----------------------------------------------------------- |
-| `--port <n>`      | Listens on port `<n>`. `0`, the default, takes a free port. |
-| `--no-open`       | Prints the URL without opening the browser.                 |
-| `--json`          | Prints one JSON document instead of text.                   |
-| `--help`, `-h`    | Shows the usage.                                            |
-| `--version`, `-V` | Prints the version of `cedarloom-app`.                      |
+| Option                    | Effect                                                                                   |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `--port <n>`              | Listens on port `<n>`. `0`, the default, takes a free port.                              |
+| `--second-brain <folder>` | Shows the dashboard page of the second-brain config folder `<folder>` in the Vault view. |
+| `--no-open`               | Prints the URL without opening the browser.                                              |
+| `--json`                  | Prints one JSON document instead of text.                                                |
+| `--help`, `-h`            | Shows the usage.                                                                         |
+| `--version`, `-V`         | Prints the version of `cedarloom-app`.                                                   |

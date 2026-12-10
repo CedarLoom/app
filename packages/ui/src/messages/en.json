@@ -335,6 +335,7 @@
       ", and its steps before the stop may have changed files."
     ],
     "ui.unreachable": ["The CedarLoom app does not answer. Start cedarloom-app again and open the link it prints."],
+    "ui.vault.share": ["Shared view: people by rank"],
     "ui.view": [
       [
         "view",
@@ -349,6 +350,7 @@
           "queue": ["Queue"],
           "setup": ["Setup"],
           "tasks": ["Tasks"],
+          "vault": ["Vault"],
           "other": [["view"]]
         }
       ]

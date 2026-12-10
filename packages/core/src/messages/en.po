@@ -16,6 +16,14 @@ msgid "store.unreadable"
 msgstr "The CedarLoom state store {path} cannot be read or written."
 
 #. js-lingui-explicit-id
+msgid "vault.missing"
+msgstr "The second-brain dashboard page {path} does not exist. The second-brain daily run writes it."
+
+#. js-lingui-explicit-id
+msgid "vault.unreadable"
+msgstr "The second-brain dashboard page {path} cannot be read ({error})."
+
+#. js-lingui-explicit-id
 msgid "plan.file-changed"
 msgstr "{path} changed after CedarLoom read it, so CedarLoom did not overwrite it. Review the file, then run the command again."
 
