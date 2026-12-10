@@ -25,7 +25,7 @@ export const onPath = (
   const paths = platform === 'win32' ? win32 : posix;
   // execFile starts no .cmd or .bat file without a shell, so only these.
   const names = platform === 'win32' ? [`${command}.com`, `${command}.exe`] : [command];
-  for (const folder of (path ?? '').split(paths.delimiter).filter((folder) => paths.isAbsolute(folder))) {
+  for (const folder of (path ?? '').split(paths.delimiter).filter((entry) => paths.isAbsolute(entry))) {
     const found = names.map((name) => paths.join(folder, name)).find(runnable);
     if (found !== undefined) return found;
   }

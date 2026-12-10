@@ -67,7 +67,9 @@ describe('the cedarloom reads', () => {
       },
     });
   });
+});
 
+describe('the needs-owner search', () => {
   it("gives the needs-owner pull requests of the owners' repositories", async () => {
     const { exec } = fake({ [NEEDS_OWNER]: printed(recorded('gh-needs-owner.json')) });
     expect(await needsOwner(exec, ['acme', 'beta'])).toEqual({
