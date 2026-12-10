@@ -15,22 +15,14 @@ type Answered = { count: number; moved: { issue: string; to: To } | { failed: st
 // The start order changes only with the watcher's poll, at least a minute apart.
 const REFRESH_MS = 60_000;
 
-// The local queue's entries in the order this answer shows them. cedarloom queue --json gives no queue.json position,
-// so the entries move only to the top or the bottom, which need none.
-const localQueue = ({ starts, unreached }: Queued): string[] => [
-  ...starts.filter(({ source }) => source === 'queue').map(itemOf),
-  ...unreached,
-];
-
-// To top and To bottom for an entry of the local queue; the shown first entry has no To top, the shown last no To bottom.
+// To top and To bottom for an entry of the local queue. cedarloom queue --json gives no queue.json position, so the
+// entries move only to the top or the bottom, which need none, and no entry is known to be first or last.
 const Moves = ({
   issue,
-  local,
   moving,
   move,
 }: {
   issue: string;
-  local: readonly string[];
   moving: boolean;
   move: (issue: string, to: To) => void;
 }): ReactNode => (
@@ -41,7 +33,7 @@ const Moves = ({
         size="compact-sm"
         variant="default"
         aria-label={text('ui.queue.move-label', { to, issue })}
-        disabled={moving || issue === (to === 'top' ? local[0] : local.at(-1))}
+        disabled={moving}
         onClick={() => move(issue, to)}
       >
         {text('ui.queue.move', { to })}
@@ -52,7 +44,13 @@ const Moves = ({
 
 // The moves with `cedarloom queue move`, one at a time, and the queue its last answer gave, until the next refresh.
 const useMoves = (client: Api, refreshed: Queued) => {
-  const [moved, setMoved] = useState<{ from: Queued; queue: Queued } | null>(null);
+  const [moved, setMoved] = useState<Queued | null>(null);
+  // A refresh replaces the last move's queue, also one that arrives while a move is under way.
+  const [shown, setShown] = useState(refreshed);
+  if (shown !== refreshed) {
+    setShown(refreshed);
+    setMoved(null);
+  }
   const [answered, setAnswered] = useState<Answered | null>(null);
   const [moving, setMoving] = useState(false);
   // A second click before the first re-render sees no state change yet.
@@ -66,7 +64,7 @@ const useMoves = (client: Api, refreshed: Queued) => {
     try {
       const { data, error } = await client.POST('/api/queue/move', { body: { issue, to } });
       if (data !== undefined) {
-        setMoved({ from: refreshed, queue: data });
+        setMoved(data);
         answer({ issue, to });
         return;
       }
@@ -79,7 +77,7 @@ const useMoves = (client: Api, refreshed: Queued) => {
       setMoving(false);
     }
   };
-  const queue = moved !== null && moved.from === refreshed ? moved.queue : refreshed;
+  const queue = moved ?? refreshed;
   return { queue, answered, moving, move: (issue: string, to: To) => void move(issue, to) };
 };
 
@@ -96,8 +94,7 @@ const MoveAnswer = ({ moved }: { moved: Answered['moved'] }): ReactNode =>
 // The start order and the unreached entries of a queue answer, with To top and To bottom on each local entry.
 const Ordered = ({ client, refreshed }: { client: Api; refreshed: Queued }): ReactNode => {
   const { queue, answered, moving, move } = useMoves(client, refreshed);
-  const local = localQueue(queue);
-  const moves = (issue: string): ReactNode => <Moves issue={issue} local={local} moving={moving} move={move} />;
+  const moves = (issue: string): ReactNode => <Moves issue={issue} moving={moving} move={move} />;
   return (
     <WithFindings findings={queue.findings}>
       {answered !== null && <MoveAnswer key={answered.count} moved={answered.moved} />}

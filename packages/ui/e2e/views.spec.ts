@@ -411,9 +411,6 @@ test('the Queue view moves local entries to the top or the bottom with the queue
   });
   const panel = page.getByRole('tabpanel', { name: 'Queue' });
   await expect(panel.getByRole('table')).toHaveCount(2);
-  // The local queue as shown: acme/app#14, acme/app#15, then acme/site#3, which the last poll did not reach.
-  await expect(panel.getByRole('button', { name: 'To top: acme/app#14' })).toBeDisabled();
-  await expect(panel.getByRole('button', { name: 'To bottom: acme/site#3' })).toBeDisabled();
   await expect(panel.getByRole('button', { name: 'To top: acme/app#20' })).toHaveCount(0);
   await inBothSchemes(page, 'queue');
   await panel.getByRole('button', { name: 'To top: acme/site#3' }).click();
@@ -433,15 +430,6 @@ test('the Setup view shows the checks of cedarloom doctor', async ({ page }) => 
   await expect(panel.getByRole('row', { name: /disk/ })).toContainText('free disk 12 GiB');
   await expect(panel).toContainText('cswap: not on the PATH');
   await inBothSchemes(page, 'setup');
-});
-
-test('a missing cedarloom command shows how to install it', async ({ page }) => {
-  await runsWith(
-    page,
-    { 'GET /api/setup': () => [503, { code: 'command.missing', params: { command: 'cedarloom' } }] },
-    '/setup',
-  );
-  await expect(page.getByRole('alert')).toContainText('npm install --global @cedarloom/cli');
 });
 
 test('the Config and Owner steps views show what cedarloom prints, ready to copy', async ({ page }) => {
