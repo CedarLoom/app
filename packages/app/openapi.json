@@ -41,6 +41,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -58,6 +61,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -437,6 +441,9 @@
                             "cli.missing-argument",
                             "cli.surplus-argument",
                             "cli.unknown-flag",
+                            "command.failed",
+                            "command.missing",
+                            "command.unreadable",
                             "node.version-unsupported",
                             "plan.file-changed",
                             "plan.folder-denied",
@@ -454,6 +461,7 @@
                             "project.not-found",
                             "project.path-unresolvable",
                             "recovery.skipped",
+                            "report.missing",
                             "run.already-undone",
                             "run.not-found",
                             "server.listen-failed",
@@ -523,6 +531,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -540,6 +551,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -601,6 +613,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -618,6 +633,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -739,6 +755,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -756,6 +775,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -820,6 +840,9 @@
               "cli.missing-argument",
               "cli.surplus-argument",
               "cli.unknown-flag",
+              "command.failed",
+              "command.missing",
+              "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
               "plan.folder-denied",
@@ -837,6 +860,7 @@
               "project.not-found",
               "project.path-unresolvable",
               "recovery.skipped",
+              "report.missing",
               "run.already-undone",
               "run.not-found",
               "server.listen-failed",
@@ -895,6 +919,9 @@
               "cli.missing-argument",
               "cli.surplus-argument",
               "cli.unknown-flag",
+              "command.failed",
+              "command.missing",
+              "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
               "plan.folder-denied",
@@ -912,6 +939,7 @@
               "project.not-found",
               "project.path-unresolvable",
               "recovery.skipped",
+              "report.missing",
               "run.already-undone",
               "run.not-found",
               "server.listen-failed",
@@ -948,6 +976,100 @@
           "run": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" }
         },
         "required": ["code", "params"],
+        "additionalProperties": false
+      },
+      "ConfigCompareInput": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": { "type": "string" },
+                "key": { "type": "string" },
+                "suggested": {},
+                "actual": {},
+                "state": { "type": "string", "enum": ["match", "differs", "missing"] },
+                "fix": { "type": "string" }
+              },
+              "required": ["host", "key", "state"]
+            }
+          }
+        },
+        "required": ["rows"]
+      },
+      "OwnerStepsInput": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "target": { "type": "string" },
+                "reason": { "type": "string" },
+                "command": { "type": "array", "items": { "type": "string" } },
+                "page": { "type": "string", "format": "uri" }
+              },
+              "required": ["kind", "target", "reason"]
+            }
+          }
+        },
+        "required": ["steps"]
+      },
+      "WatcherShortcutsInput": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string" },
+          "logs": { "type": "string" },
+          "list": { "type": "string" },
+          "pullRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" },
+                "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                "title": { "type": "string" },
+                "url": { "type": "string", "format": "uri" }
+              },
+              "required": ["repo", "number", "title", "url"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["status", "logs", "list", "pullRequests"],
+        "additionalProperties": false
+      },
+      "WatchedReposInput": {
+        "type": "object",
+        "properties": {
+          "repos": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" }
+          }
+        },
+        "required": ["repos"],
+        "additionalProperties": false
+      },
+      "CommandOutputInput": {
+        "type": "object",
+        "properties": { "output": { "type": "string" } },
+        "required": ["output"],
+        "additionalProperties": false
+      },
+      "WatchedRepoInput": {
+        "type": "object",
+        "properties": { "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" } },
+        "required": ["repo"],
+        "additionalProperties": false
+      },
+      "ReportOpenedInput": {
+        "type": "object",
+        "properties": { "path": { "type": "string" } },
+        "required": ["path"],
         "additionalProperties": false
       },
       "SessionExchangeInput": {
@@ -1000,6 +1122,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -1017,6 +1142,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -1396,6 +1522,9 @@
                             "cli.missing-argument",
                             "cli.surplus-argument",
                             "cli.unknown-flag",
+                            "command.failed",
+                            "command.missing",
+                            "command.unreadable",
                             "node.version-unsupported",
                             "plan.file-changed",
                             "plan.folder-denied",
@@ -1413,6 +1542,7 @@
                             "project.not-found",
                             "project.path-unresolvable",
                             "recovery.skipped",
+                            "report.missing",
                             "run.already-undone",
                             "run.not-found",
                             "server.listen-failed",
@@ -1482,6 +1612,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -1499,6 +1632,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -1560,6 +1694,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -1577,6 +1714,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -1698,6 +1836,9 @@
                     "cli.missing-argument",
                     "cli.surplus-argument",
                     "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
                     "plan.folder-denied",
@@ -1715,6 +1856,7 @@
                     "project.not-found",
                     "project.path-unresolvable",
                     "recovery.skipped",
+                    "report.missing",
                     "run.already-undone",
                     "run.not-found",
                     "server.listen-failed",
@@ -1779,6 +1921,9 @@
               "cli.missing-argument",
               "cli.surplus-argument",
               "cli.unknown-flag",
+              "command.failed",
+              "command.missing",
+              "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
               "plan.folder-denied",
@@ -1796,6 +1941,7 @@
               "project.not-found",
               "project.path-unresolvable",
               "recovery.skipped",
+              "report.missing",
               "run.already-undone",
               "run.not-found",
               "server.listen-failed",
@@ -1854,6 +2000,9 @@
               "cli.missing-argument",
               "cli.surplus-argument",
               "cli.unknown-flag",
+              "command.failed",
+              "command.missing",
+              "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
               "plan.folder-denied",
@@ -1871,6 +2020,7 @@
               "project.not-found",
               "project.path-unresolvable",
               "recovery.skipped",
+              "report.missing",
               "run.already-undone",
               "run.not-found",
               "server.listen-failed",
@@ -1907,6 +2057,104 @@
           "run": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" }
         },
         "required": ["code", "params"],
+        "additionalProperties": false
+      },
+      "ConfigCompare": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "host": { "type": "string" },
+                "key": { "type": "string" },
+                "suggested": { "$ref": "#/components/schemas/__shared/$defs/schema0" },
+                "actual": { "$ref": "#/components/schemas/__shared/$defs/schema0" },
+                "state": { "type": "string", "enum": ["match", "differs", "missing"] },
+                "fix": { "type": "string" }
+              },
+              "required": ["host", "key", "state"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["rows"],
+        "additionalProperties": false
+      },
+      "OwnerSteps": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "target": { "type": "string" },
+                "reason": { "type": "string" },
+                "command": { "type": "array", "items": { "type": "string" } },
+                "page": { "type": "string", "format": "uri" }
+              },
+              "required": ["kind", "target", "reason"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["steps"],
+        "additionalProperties": false
+      },
+      "WatcherShortcuts": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string" },
+          "logs": { "type": "string" },
+          "list": { "type": "string" },
+          "pullRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" },
+                "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                "title": { "type": "string" },
+                "url": { "type": "string", "format": "uri" }
+              },
+              "required": ["repo", "number", "title", "url"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["status", "logs", "list", "pullRequests"],
+        "additionalProperties": false
+      },
+      "WatchedRepos": {
+        "type": "object",
+        "properties": {
+          "repos": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" }
+          }
+        },
+        "required": ["repos"],
+        "additionalProperties": false
+      },
+      "CommandOutput": {
+        "type": "object",
+        "properties": { "output": { "type": "string" } },
+        "required": ["output"],
+        "additionalProperties": false
+      },
+      "WatchedRepo": {
+        "type": "object",
+        "properties": { "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" } },
+        "required": ["repo"],
+        "additionalProperties": false
+      },
+      "ReportOpened": {
+        "type": "object",
+        "properties": { "path": { "type": "string" } },
+        "required": ["path"],
         "additionalProperties": false
       },
       "SessionExchange": {
@@ -2114,6 +2362,158 @@
           "4XX": {
             "description": "Default Response",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/config": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConfigCompare" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/todo": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/OwnerSteps" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/watcher": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WatcherShortcuts" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/watcher/repos": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WatchedRepos" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/watcher/poll": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CommandOutput" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/watcher/pause": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WatchedRepoInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CommandOutput" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/watcher/resume": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WatchedRepoInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CommandOutput" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/report": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportOpened" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
           },
           "5XX": {
             "description": "Default Response",
