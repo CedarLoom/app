@@ -1072,9 +1072,10 @@
               },
               "required": ["class", "source", "repo", "number", "title", "priority", "held"]
             }
-          }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["since", "health", "inProgress", "pullRequests", "merged", "held", "next"]
+        "required": ["since", "health", "inProgress", "pullRequests", "merged", "held", "next", "warnings"]
       },
       "CedarloomQueueInput": {
         "type": "object",
@@ -1100,9 +1101,10 @@
               "required": ["class", "source", "repo", "number", "title", "priority", "held"]
             }
           },
-          "unreached": { "type": "array", "items": { "type": "string" } }
+          "unreached": { "type": "array", "items": { "type": "string" } },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["starts", "unreached"]
+        "required": ["starts", "unreached", "warnings"]
       },
       "CedarloomDoctorInput": {
         "type": "object",
@@ -1118,9 +1120,10 @@
               },
               "required": ["id", "status", "text"]
             }
-          }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["checks"]
+        "required": ["checks", "warnings"]
       },
       "CedarloomTodoInput": {
         "type": "object",
@@ -1138,17 +1141,21 @@
               },
               "required": ["kind", "target", "reason"]
             }
-          }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["steps"]
+        "required": ["steps", "warnings"]
       },
       "QueueMoveInput": {
         "type": "object",
         "properties": {
-          "issue": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+#[1-9][0-9]{0,9}$" },
-          "position": { "type": "integer", "minimum": 1, "maximum": 10000 }
+          "issue": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}#[1-9][0-9]{0,9}$"
+          },
+          "to": { "type": "string", "enum": ["top", "bottom"] }
         },
-        "required": ["issue", "position"],
+        "required": ["issue", "to"],
         "additionalProperties": false
       },
       "SessionExchangeInput": {
@@ -2238,9 +2245,10 @@
               "required": ["class", "source", "repo", "number", "title", "priority", "held"],
               "additionalProperties": false
             }
-          }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["since", "health", "inProgress", "pullRequests", "merged", "held", "next"],
+        "required": ["since", "health", "inProgress", "pullRequests", "merged", "held", "next", "warnings"],
         "additionalProperties": false
       },
       "CedarloomQueue": {
@@ -2268,9 +2276,10 @@
               "additionalProperties": false
             }
           },
-          "unreached": { "type": "array", "items": { "type": "string" } }
+          "unreached": { "type": "array", "items": { "type": "string" } },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["starts", "unreached"],
+        "required": ["starts", "unreached", "warnings"],
         "additionalProperties": false
       },
       "CedarloomDoctor": {
@@ -2288,9 +2297,10 @@
               "required": ["id", "status", "text"],
               "additionalProperties": false
             }
-          }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["checks"],
+        "required": ["checks", "warnings"],
         "additionalProperties": false
       },
       "CedarloomTodo": {
@@ -2310,18 +2320,22 @@
               "required": ["kind", "target", "reason"],
               "additionalProperties": false
             }
-          }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
         },
-        "required": ["steps"],
+        "required": ["steps", "warnings"],
         "additionalProperties": false
       },
       "QueueMove": {
         "type": "object",
         "properties": {
-          "issue": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+#[1-9][0-9]{0,9}$" },
-          "position": { "type": "integer", "minimum": 1, "maximum": 10000 }
+          "issue": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}#[1-9][0-9]{0,9}$"
+          },
+          "to": { "type": "string", "enum": ["top", "bottom"] }
         },
-        "required": ["issue", "position"],
+        "required": ["issue", "to"],
         "additionalProperties": false
       },
       "SessionExchange": {

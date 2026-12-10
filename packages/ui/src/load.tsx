@@ -22,24 +22,30 @@ export const Load = <T,>({
   every?: number;
 }): ReactNode => {
   const [answer, setAnswer] = useState<Answer<T> | 'unreachable' | null>(null);
-  // Sent once, or on its interval: a parent remounts it with a key to ask again.
+  // Sent once, or again `every` after each answer, so a slow answer never overlaps the next request; a parent remounts
+  // it with a key to ask again.
   useEffect(() => {
     let mounted = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = (): void => {
+      if (mounted && every !== undefined) timer = setTimeout(ask, every);
+    };
     const ask = (): void =>
       void request().then(
         (received) => {
           if (mounted) setAnswer(received);
+          next();
         },
         (error: unknown) => {
           if (mounted) setAnswer('unreachable');
+          next();
           throw error;
         },
       );
     ask();
-    const timer = every === undefined ? undefined : setInterval(ask, every);
     return () => {
       mounted = false;
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, []);
   if (answer === null) return <Loader role="status" aria-label={text('ui.loading')} />;

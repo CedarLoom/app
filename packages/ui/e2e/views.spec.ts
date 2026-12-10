@@ -192,6 +192,7 @@ const overview = {
   ],
   held: [{ at: 'acme/app#14', time: '2026-11-19T05:50:00.000Z', reason: 'not picked: blocked by acme/app#12' }],
   next: [start(20, 'Add the export', 'follow-up')],
+  warnings: ['note: the newest 100 of 140 merged pull requests of the gh login read'],
 };
 const queue = {
   starts: [
@@ -200,6 +201,7 @@ const queue = {
     start(15, 'Name the files', 'queue', 'not picked: it waits for room under the worker cap, behind acme/app#14'),
   ],
   unreached: ['acme/site#3'],
+  warnings: [],
 };
 const doctor = {
   checks: [
@@ -207,6 +209,7 @@ const doctor = {
     { id: 'disk', status: 'fail', text: 'free disk 12 GiB, at or below the floor of 20 GiB' },
     { id: 'cswap', status: 'skipped', text: 'cswap: not on the PATH' },
   ],
+  warnings: [],
 };
 const todo = {
   steps: [
@@ -223,8 +226,9 @@ const todo = {
       page: 'https://github.com/acme/site/pull/8',
     },
   ],
+  warnings: [],
 };
-type Answers = Record<string, (() => [number, unknown]) | undefined>;
+type Answers = Record<string, (() => [number, unknown] | Promise<[number, unknown]>) | undefined>;
 
 // The view at `path`, by default Runs, with the API answered by `answers`, by method and path: no recorded run and no
 // cedarloom command is needed. An unlisted request fails as one the server never answered.
@@ -245,7 +249,7 @@ const viewWith = async (page: Page, answers: Answers, path = '/runs'): Promise<v
     const request = route.request();
     const answer = all[`${request.method()} ${new URL(request.url()).pathname}`];
     if (answer === undefined) return route.abort();
-    const [status, json] = answer();
+    const [status, json] = await answer();
     return route.fulfill({ status, json });
   });
   await page.goto(new URL(path, url).href);
@@ -330,21 +334,35 @@ test('browser Back from a run focuses the link of the run it left', async ({ pag
 // The page in a color scheme passes axe and matches its screenshot (compared in CI only).
 const inScheme = async (page: Page, name: string, colorScheme: 'light' | 'dark'): Promise<void> => {
   await page.emulateMedia({ colorScheme });
+  // The brand tokens follow the media query at once, Mantine's own colors once its listener sets the scheme.
+  await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', colorScheme);
   await accessible(page);
-  await expect(page).toHaveScreenshot(`${name}-${colorScheme}.png`, { fullPage: true });
+  // Soft: one run renders every missing or changed screenshot, light and dark.
+  await expect.soft(page).toHaveScreenshot(`${name}-${colorScheme}.png`, { fullPage: true });
 };
 const inBothSchemes = async (page: Page, name: string): Promise<void> => {
   await inScheme(page, name, 'light');
   await inScheme(page, name, 'dark');
 };
 
-test('the Overview view shows the watcher and asks again every minute', async ({ page }) => {
+test('the Overview view shows the watcher and keeps it while it asks again a minute later', async ({ page }) => {
   await page.clock.install();
   let asked = 0;
+  const again = Promise.withResolvers<void>();
   const stopped = { ...overview, health: { ...overview.health, running: false, pid: null } };
-  await viewWith(page, { 'GET /api/cedarloom/overview': () => [200, asked++ === 0 ? overview : stopped] }, '/overview');
+  await viewWith(
+    page,
+    {
+      'GET /api/cedarloom/overview': async () => [
+        200,
+        asked++ === 0 ? overview : await again.promise.then(() => stopped),
+      ],
+    },
+    '/overview',
+  );
   const panel = page.getByRole('tabpanel', { name: 'Overview' });
   await expect(panel).toContainText('The watcher runs as process 4242.');
+  await expect(panel.getByRole('note')).toContainText('the newest 100 of 140 merged pull requests');
   await expect(panel.getByRole('link', { name: 'acme/app#20' })).toHaveAttribute(
     'href',
     'https://github.com/acme/app/pull/20',
@@ -352,30 +370,39 @@ test('the Overview view shows the watcher and asks again every minute', async ({
   await expect(panel).toContainText('not picked: blocked by acme/app#12');
   await inBothSchemes(page, 'overview');
   await page.clock.runFor(60_000);
+  await expect.poll(() => asked).toBe(2);
+  // While the second answer is open, the first stays and no loader shows.
+  await expect(panel).toContainText('The watcher runs as process 4242.');
+  await expect(page.getByRole('status')).toHaveCount(0);
+  again.resolve();
   await expect(panel).toContainText('The watcher does not run.');
 });
 
-test('the Queue view moves a local entry with the queue command and shows the new order', async ({ page }) => {
-  let sent: unknown;
-  const reordered = { ...queue, starts: [queue.starts[0], queue.starts[1]], unreached: ['acme/site#3', 'acme/app#15'] };
-  await viewWith(
-    page,
-    {
-      'POST /api/cedarloom/queue/move': () => [200, reordered],
-    },
-    '/queue',
-  );
+test('the Queue view moves local entries to the top or the bottom with the queue command', async ({ page }) => {
+  const sent: unknown[] = [];
+  const reordered = { ...queue, unreached: [] };
+  await viewWith(page, { 'POST /api/cedarloom/queue/move': () => [200, reordered] }, '/queue');
   page.on('request', (request) => {
-    if (request.method() === 'POST') sent = request.postDataJSON();
+    if (request.method() === 'POST') sent.push(request.postDataJSON());
   });
   const panel = page.getByRole('tabpanel', { name: 'Queue' });
   await expect(panel.getByRole('table')).toHaveCount(2);
-  await expect(panel.getByRole('button', { name: 'Up: acme/app#14' })).toBeDisabled();
+  // The local queue as shown: acme/app#14, acme/app#15, then acme/site#3, which the last poll did not reach.
+  await expect(panel.getByRole('button', { name: 'To top: acme/app#14' })).toBeDisabled();
+  await expect(panel.getByRole('button', { name: 'To bottom: acme/site#3' })).toBeDisabled();
+  await expect(panel.getByRole('button', { name: 'To top: acme/app#20' })).toHaveCount(0);
   await inBothSchemes(page, 'queue');
-  await panel.getByRole('button', { name: 'Up: acme/site#3' }).click();
-  await expect(page.locator(':focus')).toHaveText('acme/site#3 moved to position 2.');
-  expect(sent).toEqual({ issue: 'acme/site#3', position: 2 });
-  await expect(panel.getByRole('button', { name: 'Down: acme/app#15' })).toBeDisabled();
+  await panel.getByRole('button', { name: 'To top: acme/site#3' }).click();
+  await expect(page.locator(':focus')).toHaveText(
+    "acme/site#3 moves to the top of your queue. The start order shows this after the watcher's next poll.",
+  );
+  await expect(panel.getByRole('table')).toHaveCount(1);
+  await panel.getByRole('button', { name: 'To bottom: acme/app#14' }).click();
+  await expect(page.locator(':focus')).toContainText('acme/app#14 moves to the bottom of your queue.');
+  expect(sent).toEqual([
+    { issue: 'acme/site#3', to: 'top' },
+    { issue: 'acme/app#14', to: 'bottom' },
+  ]);
 });
 
 test('the Owner steps view lists each command and page without running them', async ({ page }) => {

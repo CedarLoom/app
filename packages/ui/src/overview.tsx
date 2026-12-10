@@ -7,6 +7,7 @@ import { Load } from './load.tsx';
 import { text } from './message.ts';
 import type { components } from './openapi.d.ts';
 import { itemOf, START_COLUMNS, startCells, workText } from './starts.tsx';
+import { Warnings } from './warnings.tsx';
 
 type Watched = components['schemas']['CedarloomOverview'];
 
@@ -89,8 +90,9 @@ const Merged = ({ since, pulls }: { since: string; pulls: Watched['merged'] }): 
 /** The watcher's health, its work in progress, the owner's open and merged pull requests, held and next starts. */
 export const Overview = ({ client }: { client: Api }): ReactNode => (
   <Load request={() => client.GET('/api/cedarloom/overview')} every={REFRESH_MS}>
-    {({ since, health, inProgress, pullRequests, merged, held, next }) => (
+    {({ since, health, inProgress, pullRequests, merged, held, next, warnings }) => (
       <Stack>
+        <Warnings warnings={warnings} />
         <Health health={health} />
         <InProgress jobs={inProgress} />
         <PullRequests pulls={pullRequests} />

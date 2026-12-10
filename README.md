@@ -11,11 +11,11 @@
 [![Checks](https://github.com/CedarLoom/app/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/CedarLoom/app/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](REUSE.toml)
 
-The CedarLoom app shows the checks of your project and the runs recorded for it in your browser. A run is a recorded change of files in the project, such as below `.claude/`, which the app can undo. The app belongs to CedarLoom, the [cedarloom plugin](https://cedarloom.github.io/cedarloom/) for [Claude Code](https://code.claude.com/docs/en/overview) (Anthropic's coding assistant), and works without it.
+The CedarLoom app shows the checks of your project and the runs recorded for it in your browser. A run is a recorded change of files in the project, such as below `.claude/`, which the app can undo. With the `cedarloom` command installed, it also shows what CedarLoom's watcher does: its health, the start queue, the steps left to you and the setup checks. The app belongs to CedarLoom, the [cedarloom plugin](https://cedarloom.github.io/cedarloom/) for [Claude Code](https://code.claude.com/docs/en/overview) (Anthropic's coding assistant), and works without it.
 
 ## Install
 
-You need Git and Node.js 26 or later. The app runs with `npx`, which fetches it from npm. For the short name `cedarloom-app`, install it once with `npm i -g @cedarloom/app`.
+You need Git and Node.js 26 or later. The app runs with `npx`, which fetches it from npm. For the short name `cedarloom-app`, install it once with `npm i -g @cedarloom/app`. The views of the watcher need the `cedarloom` command: `npm install --global @cedarloom/cli`.
 
 ## First run
 

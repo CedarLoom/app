@@ -345,11 +345,15 @@ const move = (
 ) => app.inject({ method: 'POST', url: '/api/cedarloom/queue/move', headers: { ...cookie, ...headers }, payload });
 
 describe('the cedarloom reads', () => {
-  it('answers GET /api/cedarloom/doctor with the checks the command printed, though it exited with 1', async () => {
+  it('answers GET /api/cedarloom/doctor with the checks and the warnings the command printed, though it exited with 1', async () => {
     const checks = [{ id: 'gh', status: 'fail', text: 'gh: not logged in' }];
-    const { cedarloom } = command({ 'doctor --json': printed({ checks }, 1) });
+    const stderr = 'warning: acme/app: not read\nother output\n';
+    const { cedarloom } = command({ 'doctor --json': { ...printed({ checks }, 1), stderr } });
     const { app } = await served(undefined, cedarloom);
-    expect(answer(await get(app, '/api/cedarloom/doctor'))).toEqual([200, { checks }]);
+    expect(answer(await get(app, '/api/cedarloom/doctor'))).toEqual([
+      200,
+      { checks, warnings: ['warning: acme/app: not read'] },
+    ]);
   });
 
   it('answers 503 cedarloom.missing when the command is not installed', async () => {
@@ -368,26 +372,27 @@ describe('the cedarloom reads', () => {
 });
 
 describe('the cedarloom queue move', () => {
-  it('moves a queued issue with cedarloom queue move, then answers the queue', async () => {
+  it('moves a queued issue to the top with cedarloom queue move, then answers the queue', async () => {
     const { ran, cedarloom } = command({ 'queue move o/r#4 1': printed(null), 'queue --json': printed(QUEUE) });
     const { app } = await served(undefined, cedarloom);
-    expect(answer(await move(app, { issue: 'o/r#4', position: 1 }))).toEqual([200, QUEUE]);
+    expect(answer(await move(app, { issue: 'o/r#4', to: 'top' }))).toEqual([200, { ...QUEUE, warnings: [] }]);
     expect(ran).toEqual(['queue move o/r#4 1', 'queue --json']);
   });
 
   it('answers 502 cedarloom.failed when the move exits with an error', async () => {
     const { app } = await served(undefined, command({}).cedarloom);
-    expect(answer(await move(app, { issue: 'o/r#9', position: 2 }))).toEqual([
+    expect(answer(await move(app, { issue: 'o/r#9', to: 'bottom' }))).toEqual([
       502,
-      { code: 'cedarloom.failed', params: { command: 'queue move o/r#9 2', reason: 'unknown command' } },
+      { code: 'cedarloom.failed', params: { command: 'queue move o/r#9 999999', reason: 'unknown command' } },
     ]);
   });
 
   it.each([
-    [{ issue: '--help', position: 1 }, 'issue'],
-    [{ issue: 'o/r#0', position: 1 }, 'issue'],
-    [{ issue: 'o/r#1; rm', position: 1 }, 'issue'],
-    [{ issue: 'o/r#1', position: 0 }, 'position'],
+    [{ issue: '--help', to: 'top' }, 'issue'],
+    [{ issue: 'o/r#0', to: 'top' }, 'issue'],
+    [{ issue: 'o/r#1 & calc', to: 'top' }, 'issue'],
+    [{ issue: `o/${'r'.repeat(101)}#1`, to: 'top' }, 'issue'],
+    [{ issue: 'o/r#1', to: 'up' }, 'to'],
   ])('refuses the move %j with 400 and runs nothing', async (payload, field) => {
     const { ran, cedarloom } = command({});
     const { app } = await served(undefined, cedarloom);
@@ -398,7 +403,7 @@ describe('the cedarloom queue move', () => {
   it('refuses the move without the CSRF header with 403 and runs nothing', async () => {
     const { ran, cedarloom } = command({});
     const { app } = await served(undefined, cedarloom);
-    expect(answer(await move(app, { issue: 'o/r#4', position: 1 }, {}))).toEqual([
+    expect(answer(await move(app, { issue: 'o/r#4', to: 'top' }, {}))).toEqual([
       403,
       { code: 'session.csrf', params: {} },
     ]);

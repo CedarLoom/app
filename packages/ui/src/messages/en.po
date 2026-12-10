@@ -141,16 +141,24 @@ msgstr "Queued, not reached by the last poll"
 
 #. js-lingui-explicit-id
 msgid "ui.queue.move"
-msgstr "{direction, select, up {Up} other {Down}}"
+msgstr "{to, select, top {To top} other {To bottom}}"
 
 #. js-lingui-explicit-id
 msgid "ui.queue.move-label"
-msgstr "{direction, select, up {Up} other {Down}}: {issue}"
+msgstr "{to, select, top {To top} other {To bottom}}: {issue}"
 
 #. js-lingui-explicit-id
 msgid "ui.queue.moved"
-msgstr "{issue} moved to position {position}."
+msgstr "{issue} moves to the {to, select, top {top} other {bottom}} of your queue."
 
 #. js-lingui-explicit-id
 msgid "ui.steps.note"
 msgstr "The app lists these steps only: run each command in a terminal, or open its page."
+
+#. js-lingui-explicit-id
+msgid "ui.warnings"
+msgstr "The cedarloom command could not read everything, so parts of this view may be empty or incomplete:"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.later"
+msgstr "The start order shows this after the watcher's next poll."

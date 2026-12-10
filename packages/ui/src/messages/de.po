@@ -141,16 +141,24 @@ msgstr "In der Warteschlange, von der letzten Abfrage nicht erreicht"
 
 #. js-lingui-explicit-id
 msgid "ui.queue.move"
-msgstr "{direction, select, up {Hoch} other {Runter}}"
+msgstr "{to, select, top {Nach oben} other {Nach unten}}"
 
 #. js-lingui-explicit-id
 msgid "ui.queue.move-label"
-msgstr "{direction, select, up {Hoch} other {Runter}}: {issue}"
+msgstr "{to, select, top {Nach oben} other {Nach unten}}: {issue}"
 
 #. js-lingui-explicit-id
 msgid "ui.queue.moved"
-msgstr "{issue} steht jetzt an Position {position}."
+msgstr "{issue} rückt {to, select, top {an den Anfang} other {an das Ende}} Ihrer Warteschlange."
 
 #. js-lingui-explicit-id
 msgid "ui.steps.note"
 msgstr "Die App listet diese Schritte nur auf: Führen Sie jeden Befehl in einem Terminal aus oder öffnen Sie seine Seite."
+
+#. js-lingui-explicit-id
+msgid "ui.warnings"
+msgstr "Der Befehl cedarloom konnte nicht alles lesen, daher können Teile dieser Ansicht leer oder unvollständig sein:"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.later"
+msgstr "Die Startreihenfolge zeigt das nach der nächsten Abfrage des Watchers."

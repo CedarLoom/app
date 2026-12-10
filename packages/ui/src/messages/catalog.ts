@@ -24,6 +24,7 @@ export const MESSAGE_IDS = [
   'ui.overview.merged',
   'ui.overview.section',
   'ui.priority',
+  'ui.queue.later',
   'ui.queue.move',
   'ui.queue.move-label',
   'ui.queue.moved',
@@ -42,6 +43,7 @@ export const MESSAGE_IDS = [
   'ui.undo.recorded',
   'ui.unreachable',
   'ui.view',
+  'ui.warnings',
   'ui.work',
 ] as const;
 
@@ -66,9 +68,10 @@ export interface MessagePlaceholders {
   'ui.overview.merged': 'since';
   'ui.overview.section': 'section';
   'ui.priority': 'priority';
-  'ui.queue.move': 'direction';
-  'ui.queue.move-label': 'direction' | 'issue';
-  'ui.queue.moved': 'issue' | 'position';
+  'ui.queue.later': never;
+  'ui.queue.move': 'to';
+  'ui.queue.move-label': 'issue' | 'to';
+  'ui.queue.moved': 'issue' | 'to';
   'ui.queue.unreached': never;
   'ui.run.empty': never;
   'ui.run.status': 'status';
@@ -84,5 +87,6 @@ export interface MessagePlaceholders {
   'ui.undo.recorded': 'run';
   'ui.unreachable': never;
   'ui.view': 'view';
+  'ui.warnings': never;
   'ui.work': 'key' | 'work';
 }

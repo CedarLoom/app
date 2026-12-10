@@ -1356,6 +1356,7 @@ export interface components {
         priority: string;
         held: string | null;
       }[];
+      warnings: string[];
     };
     CedarloomQueueInput: {
       starts: {
@@ -1368,6 +1369,7 @@ export interface components {
         held: string | null;
       }[];
       unreached: string[];
+      warnings: string[];
     };
     CedarloomDoctorInput: {
       checks: {
@@ -1375,6 +1377,7 @@ export interface components {
         status: string;
         text: string;
       }[];
+      warnings: string[];
     };
     CedarloomTodoInput: {
       steps: {
@@ -1384,10 +1387,12 @@ export interface components {
         command?: string[];
         page?: string;
       }[];
+      warnings: string[];
     };
     QueueMoveInput: {
       issue: string;
-      position: number;
+      /** @enum {string} */
+      to: 'top' | 'bottom';
     };
     SessionExchangeInput: {
       token: string;
@@ -2066,6 +2071,7 @@ export interface components {
         priority: string;
         held: string | null;
       }[];
+      warnings: string[];
     };
     CedarloomQueue: {
       starts: {
@@ -2078,6 +2084,7 @@ export interface components {
         held: string | null;
       }[];
       unreached: string[];
+      warnings: string[];
     };
     CedarloomDoctor: {
       checks: {
@@ -2085,6 +2092,7 @@ export interface components {
         status: string;
         text: string;
       }[];
+      warnings: string[];
     };
     CedarloomTodo: {
       steps: {
@@ -2094,10 +2102,12 @@ export interface components {
         command?: string[];
         page?: string;
       }[];
+      warnings: string[];
     };
     QueueMove: {
       issue: string;
-      position: number;
+      /** @enum {string} */
+      to: 'top' | 'bottom';
     };
     SessionExchange: {
       token: string;

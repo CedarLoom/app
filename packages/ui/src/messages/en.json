@@ -147,9 +147,15 @@
     "ui.priority": [
       ["priority", "select", { "high": ["High"], "normal": ["Normal"], "low": ["Low"], "other": [["priority"]] }]
     ],
-    "ui.queue.move": [["direction", "select", { "up": ["Up"], "other": ["Down"] }]],
-    "ui.queue.move-label": [["direction", "select", { "up": ["Up"], "other": ["Down"] }], ": ", ["issue"]],
-    "ui.queue.moved": [["issue"], " moved to position ", ["position"], "."],
+    "ui.queue.later": ["The start order shows this after the watcher's next poll."],
+    "ui.queue.move": [["to", "select", { "top": ["To top"], "other": ["To bottom"] }]],
+    "ui.queue.move-label": [["to", "select", { "top": ["To top"], "other": ["To bottom"] }], ": ", ["issue"]],
+    "ui.queue.moved": [
+      ["issue"],
+      " moves to the ",
+      ["to", "select", { "top": ["top"], "other": ["bottom"] }],
+      " of your queue."
+    ],
     "ui.queue.unreached": ["Queued, not reached by the last poll"],
     "ui.run.empty": ["This run has no operations."],
     "ui.run.status": [
@@ -196,6 +202,9 @@
           "other": [["view"]]
         }
       ]
+    ],
+    "ui.warnings": [
+      "The cedarloom command could not read everything, so parts of this view may be empty or incomplete:"
     ],
     "ui.work": [
       [

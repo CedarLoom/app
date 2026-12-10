@@ -76,8 +76,11 @@ export const CedarloomTodo = z.object({
   ),
 });
 
-/** An issue of a watched repository as the queue names it; it starts with no dash, so it is never read as an option. */
-const QueuedIssue = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+#[1-9][0-9]{0,9}$/);
+/**
+ * An issue of a watched repository as the queue names it, within GitHub's name lengths; it starts with no dash, so it is
+ * never read as an option, and holds no character a shell reads.
+ */
+const QueuedIssue = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}#[1-9][0-9]{0,9}$/);
 
-/** Moves a local queue entry to a position, 1 being the top. */
-export const QueueMove = z.strictObject({ issue: QueuedIssue, position: z.int().min(1).max(10_000) });
+/** Moves an entry of the local queue to its top or its bottom. */
+export const QueueMove = z.strictObject({ issue: QueuedIssue, to: z.enum(['top', 'bottom']) });
