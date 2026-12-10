@@ -54,15 +54,20 @@ const InProgress = ({ jobs }: { jobs: Watched['inProgress'] }): ReactNode => (
   </Section>
 );
 
+// A pull request's row key, its link and its title.
+const pullCells = (pull: { repo: string; number: number; url: string; title: string }): [string, ReactNode, string] => [
+  itemOf(pull),
+  <ExternalLink href={pull.url}>{itemOf(pull)}</ExternalLink>,
+  pull.title,
+];
+
 const PullRequests = ({ pulls }: { pulls: Watched['pullRequests'] }): ReactNode => (
   <Section title={text('ui.overview.section', { section: 'pulls' })}>
     <Listing
       columns={['what', 'title', 'checks', 'merge', 'note']}
       empty={text('ui.empty')}
       rows={pulls.map((pull) => [
-        itemOf(pull),
-        <ExternalLink href={pull.url}>{itemOf(pull)}</ExternalLink>,
-        pull.title,
+        ...pullCells(pull),
         text('ui.checks', { checks: pull.checks }),
         text('ui.merge-state', { state: pull.mergeState }),
         pull.needsOwner ?? pull.watcher ?? '',
@@ -76,12 +81,7 @@ const Merged = ({ since, pulls }: { since: string; pulls: Watched['merged'] }): 
     <Listing
       columns={['what', 'title', 'merged']}
       empty={text('ui.empty')}
-      rows={pulls.map((pull) => [
-        itemOf(pull),
-        <ExternalLink href={pull.url}>{itemOf(pull)}</ExternalLink>,
-        pull.title,
-        pull.mergedAt,
-      ])}
+      rows={pulls.map((pull) => [...pullCells(pull), pull.mergedAt])}
     />
   </Section>
 );

@@ -213,7 +213,7 @@ const todo = {
     {
       kind: 'merge',
       target: 'acme/app#20',
-      reason: 'green and clean, labelled needs-owner',
+      reason: 'green and clean, with needs-owner',
       command: ['gh', 'pr', 'merge', '20', '--repo', 'acme/app'],
     },
     {
