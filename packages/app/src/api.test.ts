@@ -5,7 +5,6 @@ import { DatabaseSync } from 'node:sqlite';
 import { openStore } from '@cedarloom/use-cases';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import { recordRun } from '../scripts/recorded-run.ts';
-import type { Cedarloom } from './command.ts';
 import { buildServer } from './server.ts';
 import { Session } from './session.ts';
 
@@ -38,10 +37,7 @@ const r1 = {
 
 // A project whose store holds run r1, and a server with an exchanged session: cookie secret-1, CSRF value secret-2.
 // `begun` runs as a run is recorded, after the checks before it.
-const served = async (
-  begun: (notes: string) => void = () => undefined,
-  cedarloom: Cedarloom = async () => 'missing',
-) => {
+const served = async (begun: (notes: string) => void = () => undefined) => {
   const root = folder();
   mkdirSync(join(root, '.git'));
   const storeDir = folder();
@@ -54,8 +50,9 @@ const served = async (
     return 'u1';
   };
   const clock = { now: () => new Date('2026-11-19T07:00:00.000Z'), newRunId };
-  const project = { root, storeDir, clock, node: '26.13.0', required: '>=26', cwd: root, cedarloom };
-  const app = await buildServer({ session, log: () => undefined, project, ui: join(root, 'ui') });
+  const project = { root, storeDir, clock, node: '26.13.0', required: '>=26', cwd: root };
+  const machine = { exec: async () => null, report: '', exists: () => false, open: () => undefined };
+  const app = await buildServer({ session, log: () => undefined, project, machine, ui: join(root, 'ui') });
   onTestFinished(() => app.close());
   await app.inject({ method: 'POST', url: '/api/session', headers: { host: HOST }, payload: { token: 'secret-0' } });
   return { app, notes, root, storeDir };
@@ -321,92 +318,5 @@ describe('undo apply refusals', () => {
       409,
       { code: 'plan.file-changed', params: { path: '.claude/notes.md' }, run: 'u1' },
     ]);
-  });
-});
-
-const QUEUE = {
-  starts: [{ class: 'ready', source: 'queue', repo: 'o/r', number: 3, title: 'Three', priority: 'normal', held: null }],
-  unreached: ['o/r#4'],
-};
-// A command that answers each argv by its text, and records the argvs it ran.
-const command = (answers: Record<string, Exclude<Awaited<ReturnType<Cedarloom>>, 'missing'>>) => {
-  const ran: string[] = [];
-  const cedarloom: Cedarloom = async (args) => {
-    ran.push(args.join(' '));
-    return answers[args.join(' ')] ?? { status: 1, stdout: '', stderr: 'unknown command\n' };
-  };
-  return { ran, cedarloom };
-};
-const printed = (document: unknown, status = 0) => ({ status, stdout: JSON.stringify(document), stderr: '' });
-const move = (
-  app: App,
-  payload: Record<string, unknown>,
-  headers: Record<string, string> = { 'x-cedarloom-csrf': 'secret-2' },
-) => app.inject({ method: 'POST', url: '/api/cedarloom/queue/move', headers: { ...cookie, ...headers }, payload });
-
-describe('the cedarloom reads', () => {
-  it('answers GET /api/cedarloom/doctor with the checks and the warnings the command printed, though it exited with 1', async () => {
-    const checks = [{ id: 'gh', status: 'fail', text: 'gh: not logged in' }];
-    const stderr = 'warning: acme/app: not read\nother output\n';
-    const { cedarloom } = command({ 'doctor --json': { ...printed({ checks }, 1), stderr } });
-    const { app } = await served(undefined, cedarloom);
-    expect(answer(await get(app, '/api/cedarloom/doctor'))).toEqual([
-      200,
-      { checks, warnings: ['warning: acme/app: not read'] },
-    ]);
-  });
-
-  it('answers 503 cedarloom.missing when the command is not installed', async () => {
-    const { app } = await served();
-    expect(answer(await get(app, '/api/cedarloom/overview'))).toEqual([503, { code: 'cedarloom.missing', params: {} }]);
-  });
-
-  it('answers 502 cedarloom.failed with the last stderr line when the command prints no document', async () => {
-    const { cedarloom } = command({ 'todo --json': { status: 1, stdout: '', stderr: 'warning\ngh: rate limited\n' } });
-    const { app } = await served(undefined, cedarloom);
-    expect(answer(await get(app, '/api/cedarloom/todo'))).toEqual([
-      502,
-      { code: 'cedarloom.failed', params: { command: 'todo --json', reason: 'gh: rate limited' } },
-    ]);
-  });
-});
-
-describe('the cedarloom queue move', () => {
-  it('moves a queued issue to the top with cedarloom queue move, then answers the queue', async () => {
-    const { ran, cedarloom } = command({ 'queue move o/r#4 1': printed(null), 'queue --json': printed(QUEUE) });
-    const { app } = await served(undefined, cedarloom);
-    expect(answer(await move(app, { issue: 'o/r#4', to: 'top' }))).toEqual([200, { ...QUEUE, warnings: [] }]);
-    expect(ran).toEqual(['queue move o/r#4 1', 'queue --json']);
-  });
-
-  it('answers 502 cedarloom.failed when the move exits with an error', async () => {
-    const { app } = await served(undefined, command({}).cedarloom);
-    expect(answer(await move(app, { issue: 'o/r#9', to: 'bottom' }))).toEqual([
-      502,
-      { code: 'cedarloom.failed', params: { command: 'queue move o/r#9 999999', reason: 'unknown command' } },
-    ]);
-  });
-
-  it.each([
-    [{ issue: '--help', to: 'top' }, 'issue'],
-    [{ issue: 'o/r#0', to: 'top' }, 'issue'],
-    [{ issue: 'o/r#1 & calc', to: 'top' }, 'issue'],
-    [{ issue: `o/${'r'.repeat(101)}#1`, to: 'top' }, 'issue'],
-    [{ issue: 'o/r#1', to: 'up' }, 'to'],
-  ])('refuses the move %j with 400 and runs nothing', async (payload, field) => {
-    const { ran, cedarloom } = command({});
-    const { app } = await served(undefined, cedarloom);
-    expect(answer(await move(app, payload))).toEqual([400, { code: 'api.bad-fields', params: { issues: [field] } }]);
-    expect(ran).toEqual([]);
-  });
-
-  it('refuses the move without the CSRF header with 403 and runs nothing', async () => {
-    const { ran, cedarloom } = command({});
-    const { app } = await served(undefined, cedarloom);
-    expect(answer(await move(app, { issue: 'o/r#4', to: 'top' }, {}))).toEqual([
-      403,
-      { code: 'session.csrf', params: {} },
-    ]);
-    expect(ran).toEqual([]);
   });
 });

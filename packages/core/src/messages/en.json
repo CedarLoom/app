@@ -29,15 +29,6 @@
       ["run"],
       " stopped; the Runs view of cedarloom-app shows which steps were written."
     ],
-    "cedarloom.failed": [
-      "The command cedarloom ",
-      ["command"],
-      " gave no answer this app can read. Its last error line: ",
-      ["reason"]
-    ],
-    "cedarloom.missing": [
-      "The cedarloom command is not installed, or not on the PATH of cedarloom-app. Install it with npm install --global @cedarloom/cli, then reload this page."
-    ],
     "cli.bad-value": [["value"], " is not a valid value for ", ["flag"], "."],
     "cli.flag-conflict": ["These options cannot be used together: ", ["flags"], "."],
     "cli.internal": ["CedarLoom stopped on an unexpected error. Please report it with the output above."],
@@ -51,6 +42,28 @@
       " --help for usage."
     ],
     "cli.unknown-flag": [["command"], " has no option ", ["flag"], "."],
+    "command.failed": [["command"], " stopped with exit code ", ["exitCode"], ". Run it in a terminal to see why."],
+    "command.missing": [
+      "The ",
+      ["command"],
+      " command is not installed or not on the PATH of cedarloom-app. ",
+      [
+        "command",
+        "select",
+        { "cedarloom": ["Install it with npm install --global @cedarloom/cli"], "other": ["Install it"] }
+      ],
+      ", then load this page again."
+    ],
+    "command.partial": [
+      ["command"],
+      " stopped with exit code ",
+      ["exitCode"],
+      " after a warning, so parts of this view may be missing. Run it in a terminal to see the warning."
+    ],
+    "command.unreadable": [
+      ["command"],
+      " printed output this app cannot read. Update that command, then load this page again."
+    ],
     "node.version-unsupported": ["Node.js ", ["found"], " is running; CedarLoom needs Node.js ", ["required"], "."],
     "plan.file-changed": [
       ["path"],
@@ -124,6 +137,11 @@
       " was left from the interrupted run ",
       ["run"],
       " and could not be settled: the filesystem refused a change there, or a link is on the way. No change is made until it is settled."
+    ],
+    "report.missing": [
+      "There is no usage report yet: ",
+      ["path"],
+      " does not exist. Run cedarloom report to write it."
     ],
     "run.already-undone": ["Run ", ["run"], " was already undone by run ", ["by"], "."],
     "run.not-found": ["No run with the id ", ["run"], "."],

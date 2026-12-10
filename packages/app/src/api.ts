@@ -28,17 +28,12 @@ import {
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import type { ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import type { Cedarloom } from './command.ts';
 
-/**
- * What the API routes act on: the project the server started in, its store, the inputs of the doctor checks, and the
- * cedarloom command run in its folder.
- */
+/** What the API routes act on: the project the server started in, its store, and the inputs of the doctor checks. */
 export interface Project extends DoctorRequest {
   root: string;
   storeDir: string;
   clock: StoreClock;
-  cedarloom: Cedarloom;
 }
 
 // Named components of the OpenAPI document, so the client generated from it names its types.

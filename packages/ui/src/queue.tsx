@@ -1,15 +1,14 @@
-import { Refusal } from '@cedarloom/core';
-import { Button, Group, Stack, Text, Title } from '@mantine/core';
+import { Button, Group, Text, Title } from '@mantine/core';
 import { type ReactNode, useRef, useState } from 'react';
 import type { Api } from './api.ts';
+import { WithFindings } from './findings.tsx';
 import { Listing } from './listing.tsx';
-import { Failed, focused, Load } from './load.tsx';
+import { Failed, focused, Load, refusalText } from './load.tsx';
 import { text } from './message.ts';
 import type { components } from './openapi.d.ts';
 import { itemOf, START_COLUMNS, startCells } from './starts.tsx';
-import { Warnings } from './warnings.tsx';
 
-type Queued = components['schemas']['CedarloomQueue'];
+type Queued = components['schemas']['StartQueue'];
 type To = 'top' | 'bottom';
 type Answered = { count: number; moved: { issue: string; to: To } | { failed: string } };
 
@@ -65,14 +64,13 @@ const useMoves = (client: Api, refreshed: Queued) => {
     busy.current = true;
     setMoving(true);
     try {
-      const { data, error } = await client.POST('/api/cedarloom/queue/move', { body: { issue, to } });
+      const { data, error } = await client.POST('/api/queue/move', { body: { issue, to } });
       if (data !== undefined) {
         setMoved({ from: refreshed, queue: data });
         answer({ issue, to });
         return;
       }
-      const refusal = Refusal.safeParse(error);
-      answer({ failed: refusal.success ? text(refusal.data.code, refusal.data.params) : text('ui.unreachable') });
+      answer({ failed: refusalText(error) });
     } catch (error) {
       answer({ failed: text('ui.unreachable') });
       throw error;
@@ -101,9 +99,8 @@ const Ordered = ({ client, refreshed }: { client: Api; refreshed: Queued }): Rea
   const local = localQueue(queue);
   const moves = (issue: string): ReactNode => <Moves issue={issue} local={local} moving={moving} move={move} />;
   return (
-    <Stack>
+    <WithFindings findings={queue.findings}>
       {answered !== null && <MoveAnswer key={answered.count} moved={answered.moved} />}
-      <Warnings warnings={queue.warnings} />
       <Listing
         columns={[...START_COLUMNS, 'move']}
         empty={text('ui.empty')}
@@ -121,13 +118,13 @@ const Ordered = ({ client, refreshed }: { client: Api; refreshed: Queued }): Rea
           <Listing columns={['what', 'move']} rows={queue.unreached.map((issue) => [issue, issue, moves(issue)])} />
         </>
       )}
-    </Stack>
+    </WithFindings>
   );
 };
 
 /** What the watcher starts next, from every source, in its start order; the entries of the owner's local queue move. */
 export const Queue = ({ client }: { client: Api }): ReactNode => (
-  <Load request={() => client.GET('/api/cedarloom/queue')} every={REFRESH_MS}>
+  <Load request={() => client.GET('/api/queue')} every={REFRESH_MS}>
     {(refreshed) => <Ordered client={client} refreshed={refreshed} />}
   </Load>
 );

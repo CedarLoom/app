@@ -7,9 +7,10 @@ import {
   useLocation,
   useNavigate,
 } from '@tanstack/react-router';
-import { Activity, History, ListOrdered, ListTodo, Stethoscope, Wrench } from 'lucide-react';
+import { Activity, History, ListOrdered, ListTodo, SlidersHorizontal, Stethoscope, Wrench, Zap } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Api } from './api.ts';
+import { Config } from './config.tsx';
 import { Doctor } from './doctor.tsx';
 import { text } from './message.ts';
 import { Overview } from './overview.tsx';
@@ -17,14 +18,17 @@ import { OwnerSteps } from './owner-steps.tsx';
 import { Queue } from './queue.tsx';
 import { Run, Runs } from './runs.tsx';
 import { Setup } from './setup.tsx';
+import { Shortcuts } from './shortcuts.tsx';
 
 // Each tab's path; a run's path falls under its view's tab.
 const TABS = [
   { to: '/', view: 'doctor', icon: <Stethoscope size={16} /> },
   { to: '/runs', view: 'runs', icon: <History size={16} /> },
+  { to: '/config', view: 'config', icon: <SlidersHorizontal size={16} /> },
+  { to: '/steps', view: 'steps', icon: <ListTodo size={16} /> },
+  { to: '/shortcuts', view: 'shortcuts', icon: <Zap size={16} /> },
   { to: '/overview', view: 'overview', icon: <Activity size={16} /> },
   { to: '/queue', view: 'queue', icon: <ListOrdered size={16} /> },
-  { to: '/steps', view: 'steps', icon: <ListTodo size={16} /> },
   { to: '/setup', view: 'setup', icon: <Wrench size={16} /> },
 ] as const;
 
@@ -74,9 +78,11 @@ const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/', component: () => <Doctor client={useClient()} /> }),
   createRoute({ getParentRoute: () => root, path: '/runs', component: () => <Runs client={useClient()} /> }),
   runRoute,
+  createRoute({ getParentRoute: () => root, path: '/config', component: () => <Config client={useClient()} /> }),
+  createRoute({ getParentRoute: () => root, path: '/steps', component: () => <OwnerSteps client={useClient()} /> }),
+  createRoute({ getParentRoute: () => root, path: '/shortcuts', component: () => <Shortcuts client={useClient()} /> }),
   createRoute({ getParentRoute: () => root, path: '/overview', component: () => <Overview client={useClient()} /> }),
   createRoute({ getParentRoute: () => root, path: '/queue', component: () => <Queue client={useClient()} /> }),
-  createRoute({ getParentRoute: () => root, path: '/steps', component: () => <OwnerSteps client={useClient()} /> }),
   createRoute({ getParentRoute: () => root, path: '/setup', component: () => <Setup client={useClient()} /> }),
 ]);
 

@@ -3,7 +3,7 @@ import { text } from './message.ts';
 import type { components } from './openapi.d.ts';
 
 /** A start of the watcher's start order. */
-export type Start = components['schemas']['CedarloomQueue']['starts'][number];
+export type Start = components['schemas']['StartQueue']['starts'][number];
 
 /** A kind of work (a start's class or source, a job's kind) as its text; a kind this app does not know shows as itself. */
 export const workText = (work: string): string => text('ui.work', { key: work.replaceAll('-', '_'), work });

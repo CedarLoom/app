@@ -180,14 +180,6 @@ msgid "api.internal"
 msgstr "Something went wrong in CedarLoom. The details are in the terminal where cedarloom-app runs."
 
 #. js-lingui-explicit-id
-msgid "cedarloom.missing"
-msgstr "The cedarloom command is not installed, or not on the PATH of cedarloom-app. Install it with npm install --global @cedarloom/cli, then reload this page."
-
-#. js-lingui-explicit-id
-msgid "cedarloom.failed"
-msgstr "The command cedarloom {command} gave no answer this app can read. Its last error line: {reason}"
-
-#. js-lingui-explicit-id
 msgid "cli.surplus-argument"
 msgstr "{command} does not take the argument {argument}. Run {command} --help for usage."
 
@@ -210,3 +202,23 @@ msgstr "These options cannot be used together: {flags}."
 #. js-lingui-explicit-id
 msgid "cli.internal"
 msgstr "CedarLoom stopped on an unexpected error. Please report it with the output above."
+
+#. js-lingui-explicit-id
+msgid "command.missing"
+msgstr "The {command} command is not installed or not on the PATH of cedarloom-app. {command, select, cedarloom {Install it with npm install --global @cedarloom/cli} other {Install it}}, then load this page again."
+
+#. js-lingui-explicit-id
+msgid "command.failed"
+msgstr "{command} stopped with exit code {exitCode}. Run it in a terminal to see why."
+
+#. js-lingui-explicit-id
+msgid "command.unreadable"
+msgstr "{command} printed output this app cannot read. Update that command, then load this page again."
+
+#. js-lingui-explicit-id
+msgid "command.partial"
+msgstr "{command} stopped with exit code {exitCode} after a warning, so parts of this view may be missing. Run it in a terminal to see the warning."
+
+#. js-lingui-explicit-id
+msgid "report.missing"
+msgstr "There is no usage report yet: {path} does not exist. Run cedarloom report to write it."

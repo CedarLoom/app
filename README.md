@@ -11,11 +11,11 @@
 [![Checks](https://github.com/CedarLoom/app/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/CedarLoom/app/actions/workflows/checks.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](REUSE.toml)
 
-The CedarLoom app shows the checks of your project and the runs recorded for it in your browser. A run is a recorded change of files in the project, such as below `.claude/`, which the app can undo. With the `cedarloom` command installed, it also shows what CedarLoom's watcher does: its health, the start queue, the steps left to you and the setup checks. The app belongs to CedarLoom, the [cedarloom plugin](https://cedarloom.github.io/cedarloom/) for [Claude Code](https://code.claude.com/docs/en/overview) (Anthropic's coding assistant), and works without it.
+The CedarLoom app shows the checks of your project and the runs recorded for it in your browser. A run is a recorded change of files in the project, such as below `.claude/`, which the app can undo. The app belongs to CedarLoom, the [cedarloom plugin](https://cedarloom.github.io/cedarloom/) for [Claude Code](https://code.claude.com/docs/en/overview) (Anthropic's coding assistant), and works without it.
 
 ## Install
 
-You need Git and Node.js 26 or later. The app runs with `npx`, which fetches it from npm. For the short name `cedarloom-app`, install it once with `npm i -g @cedarloom/app`. The views of the watcher need the `cedarloom` command: `npm install --global @cedarloom/cli`.
+You need Git and Node.js 26 or later. The app runs with `npx`, which fetches it from npm. For the short name `cedarloom-app`, install it once with `npm i -g @cedarloom/app`.
 
 ## First run
 
@@ -28,6 +28,19 @@ npx @cedarloom/app
 It opens a page on your computer with the project's checks and its runs, and runs until you press Ctrl+C.
 
 The [Getting started guide](https://cedarloom.github.io/app/getting-started) walks through the checks and the views.
+
+## CedarLoom on this machine
+
+Where the [`cedarloom` command](https://github.com/CedarLoom/cedarloom/tree/main/cli) and `gh` are installed, six more views read their output:
+
+- Config: each host's config against CedarLoom's suggestions (`cedarloom config compare`), each fix ready to copy. The app writes no config file.
+- Overview: the watcher's health, its work in progress, your open and merged pull requests, held and next starts (`cedarloom overview --json`), read again every minute.
+- Queue: what starts next from every source, in start order (`cedarloom queue --json`). To top and To bottom move an entry of your local queue with `cedarloom queue move`.
+- Owner steps: the steps only you can take (`cedarloom todo --json`), each with its command or page, and `cedarloom todo --script <file>` ready to copy.
+- Setup: the checks of the plugin, gh, the accounts, free disk, the machine config, the rulesets and the watcher (`cedarloom doctor --json`).
+- Shortcuts: the usage report, the watcher's status, its last log lines, `cedarloom list` and your open pull requests labeled `needs-owner`. Its buttons run `cedarloom poll`, `cedarloom pause` and `cedarloom resume`, which change only the watcher on this machine.
+
+The app reads only the output of these commands and imports no plugin code. Without the `cedarloom` command, these views say how to install it: `npm install --global @cedarloom/cli`.
 
 ## More
 

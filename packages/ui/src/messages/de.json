@@ -27,6 +27,14 @@
           "started": ["Gestartet"],
           "operation": ["Operation"],
           "path": ["Pfad"],
+          "setting": ["Einstellung"],
+          "suggested": ["Vorschlag"],
+          "actual": ["Aktuell"],
+          "state": ["Zustand"],
+          "fix": ["Korrektur"],
+          "target": ["Ziel"],
+          "reason": ["Grund"],
+          "repo": ["Repository"],
           "kind": ["Art"],
           "what": ["Was"],
           "title": ["Titel"],
@@ -35,18 +43,27 @@
           "note": ["Hinweis"],
           "merged": ["Gemergt"],
           "time": ["Zeit"],
-          "reason": ["Grund"],
           "position": ["Position"],
           "class": ["Klasse"],
           "source": ["Quelle"],
           "priority": ["Priorität"],
           "detail": ["Detail"],
-          "target": ["Ziel"],
           "move": ["Verschieben"],
           "other": [["column"]]
         }
       ]
     ],
+    "ui.config.intro": [
+      "Die CedarLoom-Konfiguration jedes Hosts im Vergleich mit den Vorschlägen von CedarLoom, wie cedarloom config compare sie ausgibt. Die App schreibt keine Konfigurationsdatei: Kopieren Sie eine Korrektur und führen Sie sie in einem Terminal aus."
+    ],
+    "ui.config.state": [
+      [
+        "state",
+        "select",
+        { "match": ["Stimmt überein"], "differs": ["Weicht ab"], "missing": ["Fehlt"], "other": [["state"]] }
+      ]
+    ],
+    "ui.copy": [["copied", "select", { "true": ["Kopiert"], "other": ["Kopieren"] }]],
     "ui.diff": ["Änderungen"],
     "ui.diff.withheld": [
       [
@@ -173,9 +190,33 @@
     ],
     "ui.runs.back": ["Alle Läufe"],
     "ui.runs.empty": ["Noch keine Läufe."],
+    "ui.shortcuts.command": [
+      [
+        "command",
+        "select",
+        { "poll": ["Jetzt abfragen"], "pause": ["Pausieren"], "resume": ["Fortsetzen"], "other": [["command"]] }
+      ]
+    ],
+    "ui.shortcuts.command-repo": [
+      ["command", "select", { "pause": ["Pausieren"], "resume": ["Fortsetzen"], "other": [["command"]] }],
+      " ",
+      ["repo"]
+    ],
+    "ui.shortcuts.list": ["Worker, Koordinatoren und geplante Läufe"],
+    "ui.shortcuts.local": ["Die Schaltflächen auf dieser Seite ändern nur den Watcher auf diesem Rechner."],
+    "ui.shortcuts.logs": ["Letzte Protokollzeilen"],
+    "ui.shortcuts.needs-owner": ["Offene Pull Requests mit dem Label needs-owner"],
+    "ui.shortcuts.none": ["Keine."],
+    "ui.shortcuts.open-report": ["Nutzungsbericht öffnen"],
+    "ui.shortcuts.opened": [["path"], " geöffnet."],
+    "ui.shortcuts.report": ["Nutzungsbericht"],
+    "ui.shortcuts.repos": ["Beobachtete Repositorys"],
+    "ui.shortcuts.watcher": ["Watcher"],
     "ui.start.started": ["Gestartet"],
-    "ui.steps.note": [
-      "Die App listet diese Schritte nur auf: Führen Sie jeden Befehl in einem Terminal aus oder öffnen Sie seine Seite."
+    "ui.steps.empty": ["Keine offenen Schritte."],
+    "ui.steps.machine": ["Dieser Rechner"],
+    "ui.steps.script": [
+      "Dieser Befehl schreibt alle offenen Schritte als ein Bash-Skript, das jeden Schritt erneut prüft und vor dem Ausführen nachfragt:"
     ],
     "ui.title": ["CedarLoom"],
     "ui.undo": ["Rückgängig machen"],
@@ -199,16 +240,15 @@
         {
           "doctor": ["Diagnose"],
           "runs": ["Läufe"],
+          "config": ["Konfiguration"],
+          "steps": ["Ihre Schritte"],
+          "shortcuts": ["Kurzwege"],
           "overview": ["Übersicht"],
           "queue": ["Warteschlange"],
-          "steps": ["Schritte für Sie"],
           "setup": ["Einrichtung"],
           "other": [["view"]]
         }
       ]
-    ],
-    "ui.warnings": [
-      "Der Befehl cedarloom konnte nicht alles lesen, daher können Teile dieser Ansicht leer oder unvollständig sein:"
     ],
     "ui.work": [
       [

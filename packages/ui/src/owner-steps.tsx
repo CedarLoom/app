@@ -1,39 +1,37 @@
-import { Code, Stack, Text } from '@mantine/core';
+import { shellLine } from '@cedarloom/core';
+import { Anchor, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 import type { Api } from './api.ts';
-import { ExternalLink } from './external-link.tsx';
+import { CopyLine } from './copy-line.tsx';
+import { WithFindings } from './findings.tsx';
 import { Listing } from './listing.tsx';
 import { Load } from './load.tsx';
 import { text } from './message.ts';
-import { Warnings } from './warnings.tsx';
 
-// An argv as one line to paste into a POSIX shell: a word with any other character goes in single quotes.
-const commandLine = (argv: readonly string[]): string =>
-  argv.map((arg) => (/^[\w./:=@+,-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", "'\\''")}'`)).join(' ');
+const SCRIPT = 'cedarloom todo --script owner-steps.sh';
 
-/** The steps of `cedarloom todo` that only the owner can take, each with its command or its page; the app runs none. */
+/** The steps of `cedarloom todo --json`, each with its reason and its command or page, then the script of them all. */
 export const OwnerSteps = ({ client }: { client: Api }): ReactNode => (
-  <Load request={() => client.GET('/api/cedarloom/todo')}>
-    {({ steps, warnings }) => (
-      <Stack>
-        <Text>{text('ui.steps.note')}</Text>
-        <Warnings warnings={warnings} />
+  <Load request={() => client.GET('/api/todo')}>
+    {({ steps, findings }) => (
+      <WithFindings findings={findings}>
         <Listing
-          columns={['kind', 'target', 'reason', 'action']}
-          empty={text('ui.empty')}
-          rows={steps.map(({ kind, target, reason, command, page }) => [
-            `${kind} ${target}`,
-            kind,
-            target,
-            reason,
-            command === undefined ? (
-              page !== undefined && <ExternalLink href={page}>{page}</ExternalLink>
+          columns={['target', 'reason', 'action']}
+          rows={steps.map((step) => [
+            `${step.kind} ${step.target}`,
+            step.target === '' ? text('ui.steps.machine') : step.target,
+            step.reason,
+            'page' in step ? (
+              <Anchor href={step.page}>{step.page}</Anchor>
             ) : (
-              <Code>{commandLine(command)}</Code>
+              <CopyLine line={shellLine(step.command)} />
             ),
           ])}
+          empty={text('ui.steps.empty')}
         />
-      </Stack>
+        <Text>{text('ui.steps.script')}</Text>
+        <CopyLine line={SCRIPT} />
+      </WithFindings>
     )}
   </Load>
 );

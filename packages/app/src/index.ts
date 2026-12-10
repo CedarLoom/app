@@ -1,12 +1,11 @@
 import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { realpathSync, statSync } from 'node:fs';
+import { existsSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printable } from '@cedarloom/core';
-import { storeDir } from '@cedarloom/use-cases';
-import { located, runner } from './command.ts';
+import { execIn, storeDir, usageReport } from '@cedarloom/use-cases';
 import { opener } from './opener.ts';
 import { type AppIo, crashed, type Started, start } from './start.ts';
 
@@ -20,18 +19,6 @@ const openFile = (path: string): void => {
   child.on('error', (error) => process.stderr.write(`${printable(error.message)}\n`));
   child.unref();
 };
-
-// The cedarloom command, looked up at each run, so one installed while the app runs counts on the next reload.
-const cedarloom = runner(
-  () =>
-    located(
-      'cedarloom',
-      process.platform,
-      process.env['PATH'],
-      (path) => statSync(path, { throwIfNoEntry: false })?.isFile() === true,
-    ),
-  process.env['SystemRoot'],
-);
 
 /** What a listening server needs of its process: the signals that stop it, and the exit with a code. */
 export interface Host {
@@ -81,7 +68,6 @@ export const run = (manifest: { version: string; engines: { node: string } }): v
     storeDir: store,
     uiDir: fileURLToPath(new URL('../dist/ui', import.meta.url)),
     clock: { now: () => new Date(), newRunId: randomUUID },
-    cedarloom,
     node: process.versions.node,
     required: manifest.engines.node,
     version: manifest.version,
@@ -89,6 +75,9 @@ export const run = (manifest: { version: string; engines: { node: string } }): v
     now: () => performance.now(),
     secret: () => randomBytes(32).toString('base64url'),
     open: openFile,
+    exec: execIn,
+    report: usageReport(process.env, home),
+    exists: existsSync,
     platform: process.platform,
     stdout: (text) => process.stdout.write(text),
     stderr: (text) => process.stderr.write(text),

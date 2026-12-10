@@ -1,27 +1,18 @@
-import { Stack, Text, Title } from '@mantine/core';
+import { Anchor, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 import type { Api } from './api.ts';
-import { ExternalLink } from './external-link.tsx';
+import { WithFindings } from './findings.tsx';
 import { Listing } from './listing.tsx';
 import { Load } from './load.tsx';
+import { Section } from './section.tsx';
 import { text } from './message.ts';
 import type { components } from './openapi.d.ts';
 import { itemOf, START_COLUMNS, startCells, workText } from './starts.tsx';
-import { Warnings } from './warnings.tsx';
 
-type Watched = components['schemas']['CedarloomOverview'];
+type Watched = components['schemas']['WatcherOverview'];
 
 // cedarloom overview reads GitHub once per run, so a minute keeps it current without spending the API quota.
 const REFRESH_MS = 60_000;
-
-const Section = ({ title, children }: { title: string; children: ReactNode }): ReactNode => (
-  <Stack gap="xs">
-    <Title order={2} size="h4">
-      {title}
-    </Title>
-    {children}
-  </Stack>
-);
 
 const Health = ({ health }: { health: Watched['health'] }): ReactNode => (
   <>
@@ -44,9 +35,9 @@ const InProgress = ({ jobs }: { jobs: Watched['inProgress'] }): ReactNode => (
       columns={['kind', 'what', 'title', 'status', 'started']}
       empty={text('ui.empty')}
       rows={jobs.map((job) => [
-        `${job.repo} ${job.numbers.join(' ')} ${job.started}`,
+        job.job,
         workText(job.kind),
-        `${job.repo}${job.numbers.map((number) => ` #${String(number)}`).join('')}`,
+        `${job.repo}${job.numbers.map((number) => ` #${String(number)}`).join('')}${job.schedule === undefined ? '' : ` ${job.schedule}`}`,
         job.titles.join('; '),
         text('ui.job.status', { key: job.status.replaceAll('-', '_'), status: job.status }),
         job.started,
@@ -58,7 +49,7 @@ const InProgress = ({ jobs }: { jobs: Watched['inProgress'] }): ReactNode => (
 // A pull request's row key, its link and its title.
 const pullCells = (pull: { repo: string; number: number; url: string; title: string }): [string, ReactNode, string] => [
   itemOf(pull),
-  <ExternalLink href={pull.url}>{itemOf(pull)}</ExternalLink>,
+  <Anchor href={pull.url}>{itemOf(pull)}</Anchor>,
   pull.title,
 ];
 
@@ -89,10 +80,9 @@ const Merged = ({ since, pulls }: { since: string; pulls: Watched['merged'] }): 
 
 /** The watcher's health, its work in progress, the owner's open and merged pull requests, held and next starts. */
 export const Overview = ({ client }: { client: Api }): ReactNode => (
-  <Load request={() => client.GET('/api/cedarloom/overview')} every={REFRESH_MS}>
-    {({ since, health, inProgress, pullRequests, merged, held, next, warnings }) => (
-      <Stack>
-        <Warnings warnings={warnings} />
+  <Load request={() => client.GET('/api/overview')} every={REFRESH_MS}>
+    {({ since, health, inProgress, pullRequests, merged, held, next, findings }) => (
+      <WithFindings findings={findings}>
         <Health health={health} />
         <InProgress jobs={inProgress} />
         <PullRequests pulls={pullRequests} />
@@ -111,7 +101,7 @@ export const Overview = ({ client }: { client: Api }): ReactNode => (
             rows={next.map((start, index) => [String(index), ...startCells(start, index)])}
           />
         </Section>
-      </Stack>
+      </WithFindings>
     )}
   </Load>
 );

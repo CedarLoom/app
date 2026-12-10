@@ -7,6 +7,9 @@
 export const MESSAGE_IDS = [
   'ui.checks',
   'ui.column',
+  'ui.config.intro',
+  'ui.config.state',
+  'ui.copy',
   'ui.diff',
   'ui.diff.withheld',
   'ui.doctor.check',
@@ -33,8 +36,22 @@ export const MESSAGE_IDS = [
   'ui.run.status',
   'ui.runs.back',
   'ui.runs.empty',
+  'ui.shortcuts.command',
+  'ui.shortcuts.command-repo',
+  'ui.shortcuts.list',
+  'ui.shortcuts.local',
+  'ui.shortcuts.logs',
+  'ui.shortcuts.needs-owner',
+  'ui.shortcuts.none',
+  'ui.shortcuts.open-report',
+  'ui.shortcuts.opened',
+  'ui.shortcuts.report',
+  'ui.shortcuts.repos',
+  'ui.shortcuts.watcher',
   'ui.start.started',
-  'ui.steps.note',
+  'ui.steps.empty',
+  'ui.steps.machine',
+  'ui.steps.script',
   'ui.title',
   'ui.undo',
   'ui.undo.apply',
@@ -43,7 +60,6 @@ export const MESSAGE_IDS = [
   'ui.undo.recorded',
   'ui.unreachable',
   'ui.view',
-  'ui.warnings',
   'ui.work',
 ] as const;
 
@@ -51,6 +67,9 @@ export const MESSAGE_IDS = [
 export interface MessagePlaceholders {
   'ui.checks': 'checks';
   'ui.column': 'column';
+  'ui.config.intro': never;
+  'ui.config.state': 'state';
+  'ui.copy': 'copied';
   'ui.diff': never;
   'ui.diff.withheld': 'reason';
   'ui.doctor.check': 'id';
@@ -77,8 +96,22 @@ export interface MessagePlaceholders {
   'ui.run.status': 'status';
   'ui.runs.back': never;
   'ui.runs.empty': never;
+  'ui.shortcuts.command': 'command';
+  'ui.shortcuts.command-repo': 'command' | 'repo';
+  'ui.shortcuts.list': never;
+  'ui.shortcuts.local': never;
+  'ui.shortcuts.logs': never;
+  'ui.shortcuts.needs-owner': never;
+  'ui.shortcuts.none': never;
+  'ui.shortcuts.open-report': never;
+  'ui.shortcuts.opened': 'path';
+  'ui.shortcuts.report': never;
+  'ui.shortcuts.repos': never;
+  'ui.shortcuts.watcher': never;
   'ui.start.started': never;
-  'ui.steps.note': never;
+  'ui.steps.empty': never;
+  'ui.steps.machine': never;
+  'ui.steps.script': never;
   'ui.title': never;
   'ui.undo': never;
   'ui.undo.apply': never;
@@ -87,6 +120,5 @@ export interface MessagePlaceholders {
   'ui.undo.recorded': 'run';
   'ui.unreachable': never;
   'ui.view': 'view';
-  'ui.warnings': never;
   'ui.work': 'key' | 'work';
 }

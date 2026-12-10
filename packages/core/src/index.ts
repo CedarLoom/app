@@ -8,7 +8,23 @@ export {
   UndoApply,
   UndoPreview,
 } from './api.ts';
-export { CedarloomDoctor, CedarloomOverview, CedarloomQueue, CedarloomTodo, QueueMove } from './cedarloom.ts';
+export {
+  CommandOutput,
+  ConfigCompare,
+  NeedsOwner,
+  Owner,
+  OwnerSteps,
+  OwnerStepsResult,
+  QueueMove,
+  RepoName,
+  SetupChecks,
+  StartQueue,
+  StartQueueResult,
+  WatchedRepos,
+  WatcherOverview,
+  WatcherOverviewResult,
+  WatcherShortcuts,
+} from './cedarloom.ts';
 export { canonicalHash, canonicalJson, type Hasher, JsonValue } from './canonical-json.ts';
 export { Code, Finding, Params, Refusal } from './finding.ts';
 export { type Language, languageOf, localeLanguage } from './language.js';
@@ -25,3 +41,4 @@ export { nodeSupported } from './node-range.js';
 export { CreateFile, DeleteFile, Hash, PlanOperation, PlanPreview, planHash, ReplaceFile } from './plan.ts';
 export { Run, RunId, RunOperation, RunSummary, SettingsEntry } from './run.ts';
 export { isReservedName } from './reserved-name.ts';
+export { shellLine } from './shell-line.ts';

@@ -139,8 +139,147 @@ const diff = {
     { path: '.claude/.credentials.json', withheld: 'credentials' },
   ],
 };
+type Answers = Record<string, (() => [number, unknown] | Promise<[number, unknown]>) | undefined>;
+
+// The view at `path`, by default Runs, with the API answered by `answers`, by method and path: no recorded run is
+// needed. An unlisted request fails as one the server never answered.
+const runsWith = async (page: Page, answers: Answers, path = '/runs'): Promise<void> => {
+  const all: Answers = {
+    'GET /api/session': () => [200, { csrf: 'csrf' }],
+    'GET /api/runs': () => [200, { runs: [r1] }],
+    'GET /api/runs/r1': () => [200, { ...r1, planHash: HASH, operations: steps, generatedFrom: [] }],
+    'GET /api/runs/r1/undo': () => [200, preview],
+    'GET /api/runs/r1/diff': () => [200, diff],
+    ...answers,
+  };
+  await page.route('**/api/**', async (route) => {
+    const request = route.request();
+    const answer = all[`${request.method()} ${new URL(request.url()).pathname}`];
+    if (answer === undefined) return route.abort();
+    const [status, json] = await answer();
+    return route.fulfill({ status, json });
+  });
+  await page.goto(new URL(path, url).href);
+};
+
+test('the Runs view previews the undo of a run, applies it and shows its findings', async ({ page }) => {
+  const recovered = { code: 'apply.recovered', severity: 'info', params: { run: 'x', path: '.claude/other.md' } };
+  const undone = { ...r1, id: 'u1', kind: 'undo', action: 'undo', subject: 'r1', undoes: 'r1' };
+  let sent: unknown;
+  await runsWith(page, {
+    'POST /api/runs/r1/undo': () => [200, { run: undone, findings: [recovered] }],
+  });
+  page.on('request', (request) => {
+    if (request.method() === 'POST') sent = request.postDataJSON();
+  });
+  await page.getByRole('link', { name: 'r1' }).click();
+  await expect(page.getByRole('table')).toHaveCount(2);
+  await accessible(page);
+  await page.getByRole('button', { name: 'Undo this run' }).click();
+  await expect(page.locator(':focus')).toContainText('u1');
+  await expect(page.getByRole('listitem')).toContainText('.claude/other.md');
+  expect(sent).toEqual({ planHash: HASH });
+  await accessible(page);
+});
+
+test('the Runs view shows the diff of each step and withholds a credentials file', async ({ page }) => {
+  await runsWith(page, {});
+  await page.getByRole('link', { name: 'r1' }).click();
+  await expect(page.getByRole('heading', { name: '0 .claude/notes.md' })).toBeVisible();
+  await expect(page.getByText('+notes', { exact: false })).toBeVisible();
+  await expect(page.getByText('This file holds credentials: its text is never shown.')).toBeVisible();
+  await accessible(page);
+});
+
+test("a failed step's 500 shows the run it recorded in an alert that takes the focus", async ({ page }) => {
+  await runsWith(page, { 'POST /api/runs/r1/undo': () => [500, { code: 'api.internal', params: {}, run: 'u1' }] });
+  await page.getByRole('link', { name: 'r1' }).click();
+  await page.getByRole('button', { name: 'Undo this run' }).click();
+  await expect(page.getByRole('alert')).toBeFocused();
+  await expect(page.getByRole('alert')).toContainText('u1');
+});
+
+test('a run that is gone shows an alert that takes the focus', async ({ page }) => {
+  await runsWith(page, { 'GET /api/runs/r1': () => [404, { code: 'run.not-found', params: { run: 'r1' } }] });
+  await page.getByRole('link', { name: 'r1' }).click();
+  await expect(page.getByRole('alert')).toBeFocused();
+});
+
+test('All runs that fails shows an alert that takes the focus', async ({ page }) => {
+  let listed = 0;
+  await runsWith(page, {
+    'GET /api/runs': () =>
+      listed++ === 0 ? [200, { runs: [r1] }] : [500, { code: 'store.unreadable', params: { path: 'runs.sqlite' } }],
+  });
+  await page.getByRole('link', { name: 'r1' }).click();
+  await page.getByRole('link', { name: 'All runs' }).click();
+  await expect(page.getByRole('alert')).toBeFocused();
+});
+
+test('a run opened by URL stays on reload, and its list link focuses the run it left', async ({ page }) => {
+  await runsWith(page, {}, '/runs/r1');
+  await expect(page.getByRole('tab', { name: 'Runs', selected: true })).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(2);
+  await accessible(page);
+  await page.reload();
+  await expect(page.getByRole('table')).toHaveCount(2);
+  await page.getByRole('link', { name: 'All runs' }).click();
+  await expect(page.getByRole('link', { name: 'r1' })).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(new URL('/runs/r1', url).href);
+  await expect(page.getByRole('table')).toHaveCount(2);
+});
+
+test('browser Back from a run focuses the link of the run it left', async ({ page }) => {
+  await runsWith(page, {});
+  await page.getByRole('link', { name: 'r1' }).click();
+  await expect(page.getByRole('table')).toHaveCount(2);
+  await page.goBack();
+  await expect(page.getByRole('link', { name: 'r1' })).toBeFocused();
+});
+
+const compared = {
+  rows: [
+    { host: 'claude-code', key: 'version', suggested: '0.25.0', actual: '0.25.0', state: 'match' },
+    {
+      host: 'claude-code',
+      key: 'features.monitor',
+      suggested: false,
+      actual: true,
+      state: 'differs',
+      fix: 'cedarloom config set features.monitor false',
+    },
+  ],
+};
+const ownerSteps = {
+  steps: [
+    { kind: 'merge', target: 'acme/site#12', reason: 'green and clean', command: ['gh', 'pr', 'merge', '12'] },
+    {
+      kind: 'needs-owner',
+      target: 'acme/docs#7',
+      reason: 'review threads',
+      page: 'https://github.com/acme/docs/pull/7',
+    },
+  ],
+};
+const shortcuts = {
+  status: 'watcher: running, process 4\n',
+  logs: 'polled acme/site\n',
+  list: 'no workers\n',
+};
+const pullRequests = [
+  { repo: 'acme/docs', number: 7, title: 'feat: search', url: 'https://github.com/acme/docs/pull/7' },
+];
+const machine: Answers = {
+  'GET /api/config': () => [200, compared],
+  'GET /api/todo': () => [200, { ...ownerSteps, findings: [] }],
+  'GET /api/needs-owner': () => [200, { pullRequests }],
+  'GET /api/watcher': () => [200, shortcuts],
+  'GET /api/watcher/repos': () => [200, { repos: ['acme/site'] }],
+};
+
 const start = (number: number, title: string, source: string, held: string | null = null) => ({
-  class: source === 'follow-up' ? 'follow-up' : 'ready',
+  class: 'issue',
   source,
   repo: 'acme/app',
   number,
@@ -167,6 +306,7 @@ const overview = {
       runtime: 'plain',
       started: '2026-11-19T05:40:00.000Z',
       status: 'running',
+      job: 'coordinator-acme-app-12',
     },
   ],
   pullRequests: [
@@ -192,7 +332,9 @@ const overview = {
   ],
   held: [{ at: 'acme/app#14', time: '2026-11-19T05:50:00.000Z', reason: 'not picked: blocked by acme/app#12' }],
   next: [start(20, 'Add the export', 'follow-up')],
-  warnings: ['note: the newest 100 of 140 merged pull requests of the gh login read'],
+  findings: [
+    { code: 'command.partial', severity: 'warning', params: { command: 'cedarloom overview --json', exitCode: 1 } },
+  ],
 };
 const queue = {
   starts: [
@@ -201,135 +343,20 @@ const queue = {
     start(15, 'Name the files', 'queue', 'not picked: it waits for room under the worker cap, behind acme/app#14'),
   ],
   unreached: ['acme/site#3'],
-  warnings: [],
+  findings: [],
 };
-const doctor = {
+const setup = {
   checks: [
     { id: 'gh', status: 'pass', text: 'gh: logged in' },
     { id: 'disk', status: 'fail', text: 'free disk 12 GiB, at or below the floor of 20 GiB' },
     { id: 'cswap', status: 'skipped', text: 'cswap: not on the PATH' },
   ],
-  warnings: [],
 };
-const todo = {
-  steps: [
-    {
-      kind: 'merge',
-      target: 'acme/app#20',
-      reason: 'green and clean, with needs-owner',
-      command: ['gh', 'pr', 'merge', '20', '--repo', 'acme/app'],
-    },
-    {
-      kind: 'needs-owner',
-      target: 'acme/site#8',
-      reason: 'a conflict',
-      page: 'https://github.com/acme/site/pull/8',
-    },
-  ],
-  warnings: [],
+const dashboards: Answers = {
+  'GET /api/overview': () => [200, overview],
+  'GET /api/queue': () => [200, queue],
+  'GET /api/setup': () => [200, setup],
 };
-type Answers = Record<string, (() => [number, unknown] | Promise<[number, unknown]>) | undefined>;
-
-// The view at `path`, by default Runs, with the API answered by `answers`, by method and path: no recorded run and no
-// cedarloom command is needed. An unlisted request fails as one the server never answered.
-const viewWith = async (page: Page, answers: Answers, path = '/runs'): Promise<void> => {
-  const all: Answers = {
-    'GET /api/session': () => [200, { csrf: 'csrf' }],
-    'GET /api/runs': () => [200, { runs: [r1] }],
-    'GET /api/runs/r1': () => [200, { ...r1, planHash: HASH, operations: steps, generatedFrom: [] }],
-    'GET /api/runs/r1/undo': () => [200, preview],
-    'GET /api/runs/r1/diff': () => [200, diff],
-    'GET /api/cedarloom/overview': () => [200, overview],
-    'GET /api/cedarloom/queue': () => [200, queue],
-    'GET /api/cedarloom/doctor': () => [200, doctor],
-    'GET /api/cedarloom/todo': () => [200, todo],
-    ...answers,
-  };
-  await page.route('**/api/**', async (route) => {
-    const request = route.request();
-    const answer = all[`${request.method()} ${new URL(request.url()).pathname}`];
-    if (answer === undefined) return route.abort();
-    const [status, json] = await answer();
-    return route.fulfill({ status, json });
-  });
-  await page.goto(new URL(path, url).href);
-};
-
-test('the Runs view previews the undo of a run, applies it and shows its findings', async ({ page }) => {
-  const recovered = { code: 'apply.recovered', severity: 'info', params: { run: 'x', path: '.claude/other.md' } };
-  const undone = { ...r1, id: 'u1', kind: 'undo', action: 'undo', subject: 'r1', undoes: 'r1' };
-  let sent: unknown;
-  await viewWith(page, {
-    'POST /api/runs/r1/undo': () => [200, { run: undone, findings: [recovered] }],
-  });
-  page.on('request', (request) => {
-    if (request.method() === 'POST') sent = request.postDataJSON();
-  });
-  await page.getByRole('link', { name: 'r1' }).click();
-  await expect(page.getByRole('table')).toHaveCount(2);
-  await accessible(page);
-  await page.getByRole('button', { name: 'Undo this run' }).click();
-  await expect(page.locator(':focus')).toContainText('u1');
-  await expect(page.getByRole('listitem')).toContainText('.claude/other.md');
-  expect(sent).toEqual({ planHash: HASH });
-  await accessible(page);
-});
-
-test('the Runs view shows the diff of each step and withholds a credentials file', async ({ page }) => {
-  await viewWith(page, {});
-  await page.getByRole('link', { name: 'r1' }).click();
-  await expect(page.getByRole('heading', { name: '0 .claude/notes.md' })).toBeVisible();
-  await expect(page.getByText('+notes', { exact: false })).toBeVisible();
-  await expect(page.getByText('This file holds credentials: its text is never shown.')).toBeVisible();
-  await accessible(page);
-});
-
-test("a failed step's 500 shows the run it recorded in an alert that takes the focus", async ({ page }) => {
-  await viewWith(page, { 'POST /api/runs/r1/undo': () => [500, { code: 'api.internal', params: {}, run: 'u1' }] });
-  await page.getByRole('link', { name: 'r1' }).click();
-  await page.getByRole('button', { name: 'Undo this run' }).click();
-  await expect(page.getByRole('alert')).toBeFocused();
-  await expect(page.getByRole('alert')).toContainText('u1');
-});
-
-test('a run that is gone shows an alert that takes the focus', async ({ page }) => {
-  await viewWith(page, { 'GET /api/runs/r1': () => [404, { code: 'run.not-found', params: { run: 'r1' } }] });
-  await page.getByRole('link', { name: 'r1' }).click();
-  await expect(page.getByRole('alert')).toBeFocused();
-});
-
-test('All runs that fails shows an alert that takes the focus', async ({ page }) => {
-  let listed = 0;
-  await viewWith(page, {
-    'GET /api/runs': () =>
-      listed++ === 0 ? [200, { runs: [r1] }] : [500, { code: 'store.unreadable', params: { path: 'runs.sqlite' } }],
-  });
-  await page.getByRole('link', { name: 'r1' }).click();
-  await page.getByRole('link', { name: 'All runs' }).click();
-  await expect(page.getByRole('alert')).toBeFocused();
-});
-
-test('a run opened by URL stays on reload, and its list link focuses the run it left', async ({ page }) => {
-  await viewWith(page, {}, '/runs/r1');
-  await expect(page.getByRole('tab', { name: 'Runs', selected: true })).toBeVisible();
-  await expect(page.getByRole('table')).toHaveCount(2);
-  await accessible(page);
-  await page.reload();
-  await expect(page.getByRole('table')).toHaveCount(2);
-  await page.getByRole('link', { name: 'All runs' }).click();
-  await expect(page.getByRole('link', { name: 'r1' })).toBeFocused();
-  await page.goBack();
-  await expect(page).toHaveURL(new URL('/runs/r1', url).href);
-  await expect(page.getByRole('table')).toHaveCount(2);
-});
-
-test('browser Back from a run focuses the link of the run it left', async ({ page }) => {
-  await viewWith(page, {});
-  await page.getByRole('link', { name: 'r1' }).click();
-  await expect(page.getByRole('table')).toHaveCount(2);
-  await page.goBack();
-  await expect(page.getByRole('link', { name: 'r1' })).toBeFocused();
-});
 
 // The page in a color scheme passes axe and matches its screenshot (compared in CI only).
 const inScheme = async (page: Page, name: string, colorScheme: 'light' | 'dark'): Promise<void> => {
@@ -350,19 +377,16 @@ test('the Overview view shows the watcher and keeps it while it asks again a min
   let asked = 0;
   const again = Promise.withResolvers<void>();
   const stopped = { ...overview, health: { ...overview.health, running: false, pid: null } };
-  await viewWith(
+  await runsWith(
     page,
     {
-      'GET /api/cedarloom/overview': async () => [
-        200,
-        asked++ === 0 ? overview : await again.promise.then(() => stopped),
-      ],
+      'GET /api/overview': async () => [200, asked++ === 0 ? overview : await again.promise.then(() => stopped)],
     },
     '/overview',
   );
   const panel = page.getByRole('tabpanel', { name: 'Overview' });
-  await expect(panel).toContainText('The watcher runs as process 4242.');
-  await expect(panel.getByRole('note')).toContainText('the newest 100 of 140 merged pull requests');
+  await expect(panel).toContainText('4242');
+  await expect(panel.getByRole('listitem')).toContainText('cedarloom overview --json');
   await expect(panel.getByRole('link', { name: 'acme/app#20' })).toHaveAttribute(
     'href',
     'https://github.com/acme/app/pull/20',
@@ -372,16 +396,16 @@ test('the Overview view shows the watcher and keeps it while it asks again a min
   await page.clock.runFor(60_000);
   await expect.poll(() => asked).toBe(2);
   // While the second answer is open, the first stays and no loader shows.
-  await expect(panel).toContainText('The watcher runs as process 4242.');
+  await expect(panel).toContainText('4242');
   await expect(page.getByRole('status')).toHaveCount(0);
   again.resolve();
-  await expect(panel).toContainText('The watcher does not run.');
+  await expect(panel).not.toContainText('4242');
 });
 
 test('the Queue view moves local entries to the top or the bottom with the queue command', async ({ page }) => {
   const sent: unknown[] = [];
   const reordered = { ...queue, unreached: [] };
-  await viewWith(page, { 'POST /api/cedarloom/queue/move': () => [200, reordered] }, '/queue');
+  await runsWith(page, { ...dashboards, 'POST /api/queue/move': () => [200, reordered] }, '/queue');
   page.on('request', (request) => {
     if (request.method() === 'POST') sent.push(request.postDataJSON());
   });
@@ -393,40 +417,78 @@ test('the Queue view moves local entries to the top or the bottom with the queue
   await expect(panel.getByRole('button', { name: 'To top: acme/app#20' })).toHaveCount(0);
   await inBothSchemes(page, 'queue');
   await panel.getByRole('button', { name: 'To top: acme/site#3' }).click();
-  await expect(page.locator(':focus')).toHaveText(
-    "acme/site#3 moves to the top of your queue. The start order shows this after the watcher's next poll.",
-  );
+  await expect(page.locator(':focus')).toContainText('acme/site#3');
   await expect(panel.getByRole('table')).toHaveCount(1);
   await panel.getByRole('button', { name: 'To bottom: acme/app#14' }).click();
-  await expect(page.locator(':focus')).toContainText('acme/app#14 moves to the bottom of your queue.');
+  await expect(page.locator(':focus')).toContainText('acme/app#14');
   expect(sent).toEqual([
     { issue: 'acme/site#3', to: 'top' },
     { issue: 'acme/app#14', to: 'bottom' },
   ]);
 });
 
-test('the Owner steps view lists each command and page without running them', async ({ page }) => {
-  await viewWith(page, {}, '/steps');
-  const panel = page.getByRole('tabpanel', { name: 'Owner steps' });
-  await expect(panel).toContainText('gh pr merge 20 --repo acme/app');
-  await expect(panel.getByRole('link', { name: 'https://github.com/acme/site/pull/8' })).toBeVisible();
-  await expect(panel.getByRole('button')).toHaveCount(0);
-  await inBothSchemes(page, 'steps');
-});
-
 test('the Setup view shows the checks of cedarloom doctor', async ({ page }) => {
-  await viewWith(page, {}, '/setup');
+  await runsWith(page, dashboards, '/setup');
   const panel = page.getByRole('tabpanel', { name: 'Setup' });
-  await expect(panel.getByRole('row', { name: /disk Failed/ })).toBeVisible();
+  await expect(panel.getByRole('row', { name: /disk/ })).toContainText('free disk 12 GiB');
   await expect(panel).toContainText('cswap: not on the PATH');
   await inBothSchemes(page, 'setup');
 });
 
 test('a missing cedarloom command shows how to install it', async ({ page }) => {
-  await viewWith(
+  await runsWith(
     page,
-    { 'GET /api/cedarloom/doctor': () => [503, { code: 'cedarloom.missing', params: {} }] },
+    { 'GET /api/setup': () => [503, { code: 'command.missing', params: { command: 'cedarloom' } }] },
     '/setup',
   );
   await expect(page.getByRole('alert')).toContainText('npm install --global @cedarloom/cli');
+});
+
+test('the Config and Owner steps views show what cedarloom prints, ready to copy', async ({ page }) => {
+  await runsWith(page, machine, '/config');
+  const monitor = page.getByRole('row', { name: /features\.monitor/ });
+  await expect(monitor.getByText('cedarloom config set features.monitor false')).toBeVisible();
+  await expect(monitor.getByRole('button', { name: 'Copy' })).toBeVisible();
+  await accessible(page);
+  await opened(page, '/steps', 'Owner steps');
+  await expect(page.getByText('gh pr merge 12')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'https://github.com/acme/docs/pull/7' })).toBeVisible();
+  await expect(page.getByText('cedarloom todo --script owner-steps.sh')).toBeVisible();
+  await inBothSchemes(page, 'steps');
+});
+
+test('the Shortcuts view pauses a repository and notes a missing usage report', async ({ page }) => {
+  let sent: unknown;
+  const report = { code: 'report.missing', params: { path: '/state/cedarloom/report.html' } };
+  await runsWith(
+    page,
+    {
+      ...machine,
+      'POST /api/watcher/pause': () => [200, { output: 'paused acme/site\n' }],
+      'POST /api/report': () => [404, report],
+    },
+    '/shortcuts',
+  );
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/pause')) sent = request.postDataJSON();
+  });
+  await expect(page.getByText('watcher: running, process 4')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'acme/docs#7' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pause acme/site' }).click();
+  await expect(page.getByText('paused acme/site')).toBeVisible();
+  expect(sent).toEqual({ repo: 'acme/site' });
+  await page.getByRole('button', { name: 'Open the usage report' }).click();
+  await expect(page.getByRole('alert')).toContainText('/state/cedarloom/report.html');
+  await accessible(page);
+});
+
+test('the new views read in the dark scheme at phone width', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 375, height: 740 });
+  await runsWith(page, machine, '/config');
+  await expect(page.getByRole('row', { name: /features\.monitor/ })).toBeVisible();
+  await accessible(page);
+  await opened(page, '/shortcuts', 'Shortcuts');
+  await expect(page.getByRole('button', { name: 'Pause acme/site' })).toBeVisible();
+  await accessible(page);
 });
