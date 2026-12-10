@@ -17,7 +17,7 @@ export const numberText = (value: number | null): string =>
 export const durationText = (ms: number | null): string => {
   if (ms === null) return text('ui.tasks.none');
   const minutes = ms / 60_000;
-  return minutes < 60
+  return Math.round(minutes) < 60
     ? text('ui.tasks.duration', { unit: 'minutes', amount: decimal.format(Math.round(minutes)) })
     : text('ui.tasks.duration', { unit: 'hours', amount: decimal.format(minutes / 60) });
 };

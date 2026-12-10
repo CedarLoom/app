@@ -441,8 +441,8 @@ test('the Tasks view sorts and filters the tasks, shows weekly trends and opens 
   const panel = page.getByRole('tabpanel', { name: 'Tasks' });
   const trends = panel.getByRole('table').nth(1);
   await expect(trends.locator('tbody tr')).toHaveText([
-    '2026-11-2397100%2M',
-    '2026-11-30480%3.9M',
+    '2026-11-2398100%2M',
+    '2026-11-30450%3.9M',
     '2026-12-0799100%1M',
   ]);
   await inBothSchemes(page, 'tasks');

@@ -217,8 +217,8 @@ describe('the task records', () => {
     const read = await taskList(exec);
     expect(read.ok && read.value.tasks.map(({ repo, issue, outcome, score }) => [repo, issue, outcome, score])).toEqual(
       [
-        ['acme/app', 12, 'merged', 97],
-        ['acme/site', 7, 'merged', 63],
+        ['acme/app', 12, 'merged', 98],
+        ['acme/site', 7, 'merged', 57],
         ['acme/app', 15, 'failed', 33],
         ['acme/site', 11, 'merged', 99],
         ['acme/app', 18, null, null],

@@ -115,8 +115,10 @@ const taskRow = (task: Task, open: (key: string) => void, left: string | null): 
   ];
 };
 
-// The list, its filters and order, and the open task, of one read; `now` is when it arrived.
-const Dashboard = ({ tasks, now }: { tasks: Task[]; now: number }): ReactNode => {
+// The list, its filters and order, and the open task, of one read.
+const Dashboard = ({ tasks }: { tasks: Task[] }): ReactNode => {
+  // When the read arrived: the shares of a running task are those of that time.
+  const [now] = useState(Date.now);
   const [shown, setShown] = useState<Shown>({ repo: '', model: '', period: 'all', order: 'newest' });
   const [open, setOpen] = useState<string | null>(null);
   // The task left for the list: its button takes the focus back.
@@ -132,7 +134,15 @@ const Dashboard = ({ tasks, now }: { tasks: Task[]; now: number }): ReactNode =>
   const listed = filtered(tasks, shown, now);
   return (
     <Stack>
-      <Filters tasks={tasks} shown={shown} show={(change) => setShown({ ...shown, ...change })} />
+      <Filters
+        tasks={tasks}
+        shown={shown}
+        show={(change) => {
+          // A filter that hides and shows the task again must not take the focus from the select.
+          setLeft(null);
+          setShown({ ...shown, ...change });
+        }}
+      />
       <Listing
         columns={['task', 'outcome', 'score', 'to_merge', 'rounds', 'tokens', 'started']}
         empty={text('ui.empty')}
@@ -148,5 +158,5 @@ const Dashboard = ({ tasks, now }: { tasks: Task[]; now: number }): ReactNode =>
  * and the weekly trends work on that read, without another request.
  */
 export const Tasks = ({ client }: { client: Api }): ReactNode => (
-  <Load request={() => client.GET('/api/tasks')}>{({ tasks }) => <Dashboard tasks={tasks} now={Date.now()} />}</Load>
+  <Load request={() => client.GET('/api/tasks')}>{({ tasks }) => <Dashboard tasks={tasks} />}</Load>
 );

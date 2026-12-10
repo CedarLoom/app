@@ -52,7 +52,7 @@
         ]
       }
     ],
-    "score": 97,
+    "score": 98,
     "shares": {
       "time": { "queued": 0.048, "claimed": 0.012, "build": 0.405, "ci": 0.095, "review": 0.119, "merge": 0.321 },
       "tokens": { "build": 1 }
@@ -133,7 +133,7 @@
         ]
       }
     ],
-    "score": 63,
+    "score": 57,
     "shares": {
       "time": {
         "claimed": 0.001,
@@ -244,18 +244,18 @@
   {
     "repo": "acme/app",
     "issue": 18,
-    "pr": null,
+    "pr": 22,
     "outcome": null,
     "start": "2026-12-09T08:00:00.000Z",
     "end": null,
     "phases": {
       "queued": { "start": "2026-12-09T08:00:00.000Z", "end": "2026-12-09T08:30:00.000Z" },
-      "claimed": { "start": "2026-12-09T08:30:00.000Z", "end": null },
-      "build": null,
+      "claimed": { "start": "2026-12-09T08:30:00.000Z", "end": "2026-12-09T10:00:00.000Z" },
+      "build": { "start": "2026-12-09T08:31:00.000Z", "end": "2026-12-09T10:00:00.000Z" },
       "push": null,
       "ci": [],
       "review": [],
-      "fix": [],
+      "fix": [{ "start": "2026-12-09T14:00:00.000Z", "end": "2026-12-09T15:00:00.000Z", "kind": "follow-up" }],
       "owner": [],
       "merge": null
     },
@@ -263,12 +263,54 @@
       "ciRed": 0,
       "ciGreen": 0,
       "findings": { "blocking": 0, "important": 0, "minor": 0 },
-      "followUps": 0,
+      "followUps": 1,
       "conflicts": 0,
       "questions": 0
     },
-    "jobs": [],
+    "jobs": [
+      {
+        "kind": "build",
+        "start": "2026-12-09T08:31:00.000Z",
+        "end": "2026-12-09T10:00:00.000Z",
+        "outcome": null,
+        "runtime": "plain",
+        "host": "claude-code",
+        "tokens": [
+          {
+            "host": "claude-code",
+            "model": "claude-opus-5-5",
+            "account": null,
+            "input_tokens": 800000,
+            "output_tokens": 200000,
+            "cache_creation_input_tokens": 300000,
+            "cache_read_input_tokens": 5000000
+          }
+        ]
+      },
+      {
+        "kind": "follow-up",
+        "start": "2026-12-09T14:00:00.000Z",
+        "end": "2026-12-09T15:00:00.000Z",
+        "outcome": null,
+        "runtime": "plain",
+        "host": "claude-code",
+        "tokens": [
+          {
+            "host": "claude-code",
+            "model": "claude-opus-5-5",
+            "account": null,
+            "input_tokens": 300000,
+            "output_tokens": 50000,
+            "cache_creation_input_tokens": 50000,
+            "cache_read_input_tokens": 1500000
+          }
+        ]
+      }
+    ],
     "score": null,
-    "shares": { "time": { "queued": 0.4, "claimed": 0.6 }, "tokens": null }
+    "shares": {
+      "time": { "queued": 0.063, "claimed": 0.002, "build": 0.185, "fix": 0.125, "wait": 0.625 },
+      "tokens": { "build": 0.765, "fix": 0.235 }
+    }
   }
 ]

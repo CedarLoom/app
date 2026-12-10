@@ -137,7 +137,8 @@ const QueuedIssue = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9
 export const QueueMove = z.strictObject({ issue: QueuedIssue, to: z.enum(['top', 'bottom']) });
 export type QueueMove = z.infer<typeof QueueMove>;
 
-// A phase's span: its end null while it runs. Times as toISOString writes them, so they order as text.
+// A phase's span: its end null when it never closed, so it lasts to the task's end, or to now while the task runs.
+// Times as toISOString writes them, so they order as text.
 const Span = z.object({ start: z.iso.datetime(), end: z.iso.datetime().nullable() });
 const Ended = z.object({ start: z.iso.datetime(), end: z.iso.datetime() });
 

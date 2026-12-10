@@ -27,19 +27,29 @@ const spansOf = (task: Task, phase: Phase): { start: string; end: string | null 
 const Timeline = ({ task, phase, now }: { task: Task; phase: Phase; now: number }): ReactNode => {
   const start = Date.parse(task.start);
   const whole = Math.max(durationOf(task, now), 1);
-  const at = (time: string | null): number => ((time === null ? now : Date.parse(time)) - start) / whole;
+  const end = task.end ?? new Date(now).toISOString();
+  // A span without an end lasts to the task's end; one that reaches past its start or end shows up to it.
+  const at = (time: string | null): number => Math.min(1, Math.max(0, (Date.parse(time ?? end) - start) / whole));
   return (
-    <Box pos="relative" h={12} miw={160} bg="var(--mantine-color-default-border)" aria-hidden>
-      {spansOf(task, phase).map((span) => (
+    <Box
+      pos="relative"
+      h={12}
+      miw={160}
+      style={{ overflow: 'hidden' }}
+      bg="var(--mantine-color-default-border)"
+      aria-hidden
+    >
+      {spansOf(task, phase).map((span, index) => (
         <Box
-          key={span.start}
+          // Two reviews after one CI round share their start.
+          key={index}
           pos="absolute"
           top={0}
           h={12}
           bg="var(--mantine-primary-color-filled)"
           style={{
-            left: `${String(Math.max(0, at(span.start)) * 100)}%`,
-            width: `max(2px, ${String(Math.max(0, at(span.end) - at(span.start)) * 100)}%)`,
+            left: `${String(at(span.start) * 100)}%`,
+            width: `max(2px, ${String((at(span.end) - at(span.start)) * 100)}%)`,
           }}
         />
       ))}
