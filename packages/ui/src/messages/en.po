@@ -13,7 +13,7 @@ msgstr "Loading"
 
 #. js-lingui-explicit-id
 msgid "ui.view"
-msgstr "{view, select, doctor {Doctor} runs {Runs} other {{view}}}"
+msgstr "{view, select, doctor {Doctor} runs {Runs} overview {Overview} queue {Queue} steps {Owner steps} setup {Setup} other {{view}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.check"
@@ -21,7 +21,7 @@ msgstr "{id, select, node {Node.js} project {Project} other {{id}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.status"
-msgstr "{status, select, pass {Passed} warn {Warning} fail {Failed} other {{status}}}"
+msgstr "{status, select, pass {Passed} warn {Warning} fail {Failed} skipped {Skipped} advice {Advice} other {{status}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.plugin"
@@ -29,7 +29,7 @@ msgstr "Claude Code gets CedarLoom from the cedarloom plugin:"
 
 #. js-lingui-explicit-id
 msgid "ui.column"
-msgstr "{column, select, check {Check} status {Status} run {Run} action {Action} subject {Subject} started {Started} operation {Operation} path {Path} other {{column}}}"
+msgstr "{column, select, check {Check} status {Status} run {Run} action {Action} subject {Subject} started {Started} operation {Operation} path {Path} kind {Kind} what {What} title {Title} checks {Checks} merge {Merge state} note {Note} merged {Merged} time {Time} reason {Reason} position {Position} class {Class} source {Source} priority {Priority} detail {Detail} target {Target} move {Move} other {{column}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.run.status"
@@ -90,3 +90,67 @@ msgstr "Changes"
 #. js-lingui-explicit-id
 msgid "ui.diff.withheld"
 msgstr "{reason, select, credentials {This file holds credentials: its text is never shown.} unwritten {This step wrote nothing.} missing {Neither the project nor the run store still holds the texts of this step.} oversized {This change is too large to show as a diff.} other {{reason}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.empty"
+msgstr "None."
+
+#. js-lingui-explicit-id
+msgid "ui.overview.health"
+msgstr "{running, select, yes {The watcher runs as process {pid}.} other {The watcher does not run.}} Last poll: {polled, select, none {never} other {{polled}}}. Runtime: {runtime}. Worker cap: {maxWorkers}."
+
+#. js-lingui-explicit-id
+msgid "ui.overview.ended"
+msgstr "Its last end: {ended}"
+
+#. js-lingui-explicit-id
+msgid "ui.overview.section"
+msgstr "{section, select, progress {In progress} pulls {Open pull requests} held {Held starts} next {Next starts} other {{section}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.overview.merged"
+msgstr "Merged since {since}"
+
+#. js-lingui-explicit-id
+msgid "ui.work"
+msgstr "{key, select, red {Red branch fix} alert {Alert fix} follow_up {Follow-up} ready {Ready issue} scheduled {Scheduled run} queue {Your queue} label {Ready label} coordinator {Coordinator} worker {Worker} fix {Fix} other {{work}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.job.status"
+msgstr "{key, select, running {Running} needs_you {Waits for you} other {{status}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.checks"
+msgstr "{checks, select, success {Passed} failure {Failed} pending {Pending} error {Error} none {None} other {{checks}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.merge-state"
+msgstr "{state, select, clean {Clean} blocked {Blocked} behind {Behind} dirty {Conflict} unstable {Unstable} draft {Draft} other {{state}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.priority"
+msgstr "{priority, select, high {High} normal {Normal} low {Low} other {{priority}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.start.started"
+msgstr "Started"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.unreached"
+msgstr "Queued, not reached by the last poll"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.move"
+msgstr "{direction, select, up {Up} other {Down}}"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.move-label"
+msgstr "{direction, select, up {Up} other {Down}}: {issue}"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.moved"
+msgstr "{issue} moved to position {position}."
+
+#. js-lingui-explicit-id
+msgid "ui.steps.note"
+msgstr "The app lists these steps only: run each command in a terminal, or open its page."

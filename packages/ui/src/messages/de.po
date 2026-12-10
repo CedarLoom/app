@@ -13,7 +13,7 @@ msgstr "Wird geladen"
 
 #. js-lingui-explicit-id
 msgid "ui.view"
-msgstr "{view, select, doctor {Diagnose} runs {Läufe} other {{view}}}"
+msgstr "{view, select, doctor {Diagnose} runs {Läufe} overview {Übersicht} queue {Warteschlange} steps {Schritte für Sie} setup {Einrichtung} other {{view}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.check"
@@ -21,7 +21,7 @@ msgstr "{id, select, node {Node.js} project {Projekt} other {{id}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.status"
-msgstr "{status, select, pass {Bestanden} warn {Warnung} fail {Fehlgeschlagen} other {{status}}}"
+msgstr "{status, select, pass {Bestanden} warn {Warnung} fail {Fehlgeschlagen} skipped {Übersprungen} advice {Hinweis} other {{status}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.doctor.plugin"
@@ -29,7 +29,7 @@ msgstr "Claude Code erhält CedarLoom über das Plugin cedarloom:"
 
 #. js-lingui-explicit-id
 msgid "ui.column"
-msgstr "{column, select, check {Prüfung} status {Status} run {Lauf} action {Aktion} subject {Gegenstand} started {Gestartet} operation {Operation} path {Pfad} other {{column}}}"
+msgstr "{column, select, check {Prüfung} status {Status} run {Lauf} action {Aktion} subject {Gegenstand} started {Gestartet} operation {Operation} path {Pfad} kind {Art} what {Was} title {Titel} checks {Checks} merge {Merge-Status} note {Hinweis} merged {Gemergt} time {Zeit} reason {Grund} position {Position} class {Klasse} source {Quelle} priority {Priorität} detail {Detail} target {Ziel} move {Verschieben} other {{column}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.run.status"
@@ -90,3 +90,67 @@ msgstr "Änderungen"
 #. js-lingui-explicit-id
 msgid "ui.diff.withheld"
 msgstr "{reason, select, credentials {Diese Datei enthält Zugangsdaten: Ihr Text wird nie angezeigt.} unwritten {Dieser Schritt hat nichts geschrieben.} missing {Weder das Projekt noch der Laufspeicher enthält die Texte dieses Schritts noch.} oversized {Diese Änderung ist zu groß, um sie als Diff anzuzeigen.} other {{reason}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.empty"
+msgstr "Keine."
+
+#. js-lingui-explicit-id
+msgid "ui.overview.health"
+msgstr "{running, select, yes {Der Watcher läuft als Prozess {pid}.} other {Der Watcher läuft nicht.}} Letzte Abfrage: {polled, select, none {nie} other {{polled}}}. Laufzeit: {runtime}. Worker-Obergrenze: {maxWorkers}."
+
+#. js-lingui-explicit-id
+msgid "ui.overview.ended"
+msgstr "Sein letztes Ende: {ended}"
+
+#. js-lingui-explicit-id
+msgid "ui.overview.section"
+msgstr "{section, select, progress {In Arbeit} pulls {Offene Pull Requests} held {Zurückgehaltene Starts} next {Nächste Starts} other {{section}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.overview.merged"
+msgstr "Gemergt seit {since}"
+
+#. js-lingui-explicit-id
+msgid "ui.work"
+msgstr "{key, select, red {Fix des roten Branches} alert {Fix einer Warnung} follow_up {Nacharbeit} ready {Bereites Issue} scheduled {Geplanter Lauf} queue {Ihre Warteschlange} label {Bereit-Label} coordinator {Koordinator} worker {Worker} fix {Fix} other {{work}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.job.status"
+msgstr "{key, select, running {Läuft} needs_you {Wartet auf Sie} other {{status}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.checks"
+msgstr "{checks, select, success {Bestanden} failure {Fehlgeschlagen} pending {Ausstehend} error {Fehler} none {Keine} other {{checks}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.merge-state"
+msgstr "{state, select, clean {Bereit} blocked {Blockiert} behind {Veraltet} dirty {Konflikt} unstable {Instabil} draft {Entwurf} other {{state}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.priority"
+msgstr "{priority, select, high {Hoch} normal {Normal} low {Niedrig} other {{priority}}}"
+
+#. js-lingui-explicit-id
+msgid "ui.start.started"
+msgstr "Gestartet"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.unreached"
+msgstr "In der Warteschlange, von der letzten Abfrage nicht erreicht"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.move"
+msgstr "{direction, select, up {Hoch} other {Runter}}"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.move-label"
+msgstr "{direction, select, up {Hoch} other {Runter}}: {issue}"
+
+#. js-lingui-explicit-id
+msgid "ui.queue.moved"
+msgstr "{issue} steht jetzt an Position {position}."
+
+#. js-lingui-explicit-id
+msgid "ui.steps.note"
+msgstr "Die App listet diese Schritte nur auf: Führen Sie jeden Befehl in einem Terminal aus oder öffnen Sie seine Seite."

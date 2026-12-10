@@ -35,6 +35,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -431,6 +433,8 @@
                             "apply.recovered",
                             "apply.unsettled",
                             "apply.write-mismatch",
+                            "cedarloom.failed",
+                            "cedarloom.missing",
                             "cli.bad-value",
                             "cli.flag-conflict",
                             "cli.internal",
@@ -517,6 +521,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -595,6 +601,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -733,6 +741,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -814,6 +824,8 @@
               "apply.recovered",
               "apply.unsettled",
               "apply.write-mismatch",
+              "cedarloom.failed",
+              "cedarloom.missing",
               "cli.bad-value",
               "cli.flag-conflict",
               "cli.internal",
@@ -889,6 +901,8 @@
               "apply.recovered",
               "apply.unsettled",
               "apply.write-mismatch",
+              "cedarloom.failed",
+              "cedarloom.missing",
               "cli.bad-value",
               "cli.flag-conflict",
               "cli.internal",
@@ -950,6 +964,193 @@
         "required": ["code", "params"],
         "additionalProperties": false
       },
+      "CedarloomOverviewInput": {
+        "type": "object",
+        "properties": {
+          "since": { "type": "string" },
+          "health": {
+            "type": "object",
+            "properties": {
+              "running": { "type": "boolean" },
+              "pid": {
+                "anyOf": [
+                  { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                  { "type": "null" }
+                ]
+              },
+              "polled": { "type": ["string", "null"] },
+              "ended": { "type": ["string", "null"] },
+              "runtime": { "type": "string" },
+              "maxWorkers": {
+                "anyOf": [
+                  { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                  { "type": "string" }
+                ]
+              }
+            },
+            "required": ["running", "pid", "polled", "ended", "runtime", "maxWorkers"]
+          },
+          "inProgress": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "repo": { "type": "string" },
+                "numbers": {
+                  "type": "array",
+                  "items": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+                },
+                "titles": { "type": "array", "items": { "type": "string" } },
+                "runtime": { "type": "string" },
+                "started": { "type": "string" },
+                "status": { "type": "string" }
+              },
+              "required": ["kind", "repo", "numbers", "titles", "runtime", "started", "status"]
+            }
+          },
+          "pullRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": { "type": "string" },
+                "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                "title": { "type": "string" },
+                "url": { "type": "string" },
+                "checks": { "type": "string" },
+                "mergeState": { "type": "string" },
+                "watcher": { "type": ["string", "null"] },
+                "needsOwner": { "type": ["string", "null"] }
+              },
+              "required": ["repo", "number", "title", "url", "checks", "mergeState", "watcher", "needsOwner"]
+            }
+          },
+          "merged": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": { "type": "string" },
+                "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                "title": { "type": "string" },
+                "url": { "type": "string" },
+                "mergedAt": { "type": "string" }
+              },
+              "required": ["repo", "number", "title", "url", "mergedAt"]
+            }
+          },
+          "held": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": { "type": "string" },
+                "time": { "type": "string" },
+                "reason": { "type": "string" }
+              },
+              "required": ["at", "time", "reason"]
+            }
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "class": { "type": "string" },
+                "source": { "type": "string" },
+                "repo": { "type": "string" },
+                "number": {
+                  "anyOf": [
+                    { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                    { "type": "null" }
+                  ]
+                },
+                "title": { "type": "string" },
+                "priority": { "type": "string" },
+                "held": { "type": ["string", "null"] }
+              },
+              "required": ["class", "source", "repo", "number", "title", "priority", "held"]
+            }
+          }
+        },
+        "required": ["since", "health", "inProgress", "pullRequests", "merged", "held", "next"]
+      },
+      "CedarloomQueueInput": {
+        "type": "object",
+        "properties": {
+          "starts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "class": { "type": "string" },
+                "source": { "type": "string" },
+                "repo": { "type": "string" },
+                "number": {
+                  "anyOf": [
+                    { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                    { "type": "null" }
+                  ]
+                },
+                "title": { "type": "string" },
+                "priority": { "type": "string" },
+                "held": { "type": ["string", "null"] }
+              },
+              "required": ["class", "source", "repo", "number", "title", "priority", "held"]
+            }
+          },
+          "unreached": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["starts", "unreached"]
+      },
+      "CedarloomDoctorInput": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "status": { "type": "string" },
+                "text": { "type": "string" }
+              },
+              "required": ["id", "status", "text"]
+            }
+          }
+        },
+        "required": ["checks"]
+      },
+      "CedarloomTodoInput": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "target": { "type": "string" },
+                "reason": { "type": "string" },
+                "command": { "type": "array", "items": { "type": "string" } },
+                "page": { "type": "string" }
+              },
+              "required": ["kind", "target", "reason"]
+            }
+          }
+        },
+        "required": ["steps"]
+      },
+      "QueueMoveInput": {
+        "type": "object",
+        "properties": {
+          "issue": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+#[1-9][0-9]{0,9}$" },
+          "position": { "type": "integer", "minimum": 1, "maximum": 10000 }
+        },
+        "required": ["issue", "position"],
+        "additionalProperties": false
+      },
       "SessionExchangeInput": {
         "type": "object",
         "properties": { "token": { "type": "string" } },
@@ -994,6 +1195,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -1390,6 +1593,8 @@
                             "apply.recovered",
                             "apply.unsettled",
                             "apply.write-mismatch",
+                            "cedarloom.failed",
+                            "cedarloom.missing",
                             "cli.bad-value",
                             "cli.flag-conflict",
                             "cli.internal",
@@ -1476,6 +1681,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -1554,6 +1761,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -1692,6 +1901,8 @@
                     "apply.recovered",
                     "apply.unsettled",
                     "apply.write-mismatch",
+                    "cedarloom.failed",
+                    "cedarloom.missing",
                     "cli.bad-value",
                     "cli.flag-conflict",
                     "cli.internal",
@@ -1773,6 +1984,8 @@
               "apply.recovered",
               "apply.unsettled",
               "apply.write-mismatch",
+              "cedarloom.failed",
+              "cedarloom.missing",
               "cli.bad-value",
               "cli.flag-conflict",
               "cli.internal",
@@ -1848,6 +2061,8 @@
               "apply.recovered",
               "apply.unsettled",
               "apply.write-mismatch",
+              "cedarloom.failed",
+              "cedarloom.missing",
               "cli.bad-value",
               "cli.flag-conflict",
               "cli.internal",
@@ -1907,6 +2122,206 @@
           "run": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$" }
         },
         "required": ["code", "params"],
+        "additionalProperties": false
+      },
+      "CedarloomOverview": {
+        "type": "object",
+        "properties": {
+          "since": { "type": "string" },
+          "health": {
+            "type": "object",
+            "properties": {
+              "running": { "type": "boolean" },
+              "pid": {
+                "anyOf": [
+                  { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                  { "type": "null" }
+                ]
+              },
+              "polled": { "type": ["string", "null"] },
+              "ended": { "type": ["string", "null"] },
+              "runtime": { "type": "string" },
+              "maxWorkers": {
+                "anyOf": [
+                  { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                  { "type": "string" }
+                ]
+              }
+            },
+            "required": ["running", "pid", "polled", "ended", "runtime", "maxWorkers"],
+            "additionalProperties": false
+          },
+          "inProgress": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "repo": { "type": "string" },
+                "numbers": {
+                  "type": "array",
+                  "items": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+                },
+                "titles": { "type": "array", "items": { "type": "string" } },
+                "runtime": { "type": "string" },
+                "started": { "type": "string" },
+                "status": { "type": "string" }
+              },
+              "required": ["kind", "repo", "numbers", "titles", "runtime", "started", "status"],
+              "additionalProperties": false
+            }
+          },
+          "pullRequests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": { "type": "string" },
+                "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                "title": { "type": "string" },
+                "url": { "type": "string" },
+                "checks": { "type": "string" },
+                "mergeState": { "type": "string" },
+                "watcher": { "type": ["string", "null"] },
+                "needsOwner": { "type": ["string", "null"] }
+              },
+              "required": ["repo", "number", "title", "url", "checks", "mergeState", "watcher", "needsOwner"],
+              "additionalProperties": false
+            }
+          },
+          "merged": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "repo": { "type": "string" },
+                "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                "title": { "type": "string" },
+                "url": { "type": "string" },
+                "mergedAt": { "type": "string" }
+              },
+              "required": ["repo", "number", "title", "url", "mergedAt"],
+              "additionalProperties": false
+            }
+          },
+          "held": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at": { "type": "string" },
+                "time": { "type": "string" },
+                "reason": { "type": "string" }
+              },
+              "required": ["at", "time", "reason"],
+              "additionalProperties": false
+            }
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "class": { "type": "string" },
+                "source": { "type": "string" },
+                "repo": { "type": "string" },
+                "number": {
+                  "anyOf": [
+                    { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                    { "type": "null" }
+                  ]
+                },
+                "title": { "type": "string" },
+                "priority": { "type": "string" },
+                "held": { "type": ["string", "null"] }
+              },
+              "required": ["class", "source", "repo", "number", "title", "priority", "held"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["since", "health", "inProgress", "pullRequests", "merged", "held", "next"],
+        "additionalProperties": false
+      },
+      "CedarloomQueue": {
+        "type": "object",
+        "properties": {
+          "starts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "class": { "type": "string" },
+                "source": { "type": "string" },
+                "repo": { "type": "string" },
+                "number": {
+                  "anyOf": [
+                    { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
+                    { "type": "null" }
+                  ]
+                },
+                "title": { "type": "string" },
+                "priority": { "type": "string" },
+                "held": { "type": ["string", "null"] }
+              },
+              "required": ["class", "source", "repo", "number", "title", "priority", "held"],
+              "additionalProperties": false
+            }
+          },
+          "unreached": { "type": "array", "items": { "type": "string" } }
+        },
+        "required": ["starts", "unreached"],
+        "additionalProperties": false
+      },
+      "CedarloomDoctor": {
+        "type": "object",
+        "properties": {
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "status": { "type": "string" },
+                "text": { "type": "string" }
+              },
+              "required": ["id", "status", "text"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["checks"],
+        "additionalProperties": false
+      },
+      "CedarloomTodo": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string" },
+                "target": { "type": "string" },
+                "reason": { "type": "string" },
+                "command": { "type": "array", "items": { "type": "string" } },
+                "page": { "type": "string" }
+              },
+              "required": ["kind", "target", "reason"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["steps"],
+        "additionalProperties": false
+      },
+      "QueueMove": {
+        "type": "object",
+        "properties": {
+          "issue": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+#[1-9][0-9]{0,9}$" },
+          "position": { "type": "integer", "minimum": 1, "maximum": 10000 }
+        },
+        "required": ["issue", "position"],
         "additionalProperties": false
       },
       "SessionExchange": {
@@ -2114,6 +2529,100 @@
           "4XX": {
             "description": "Default Response",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/cedarloom/overview": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CedarloomOverview" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/cedarloom/queue": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CedarloomQueue" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/cedarloom/doctor": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CedarloomDoctor" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/cedarloom/todo": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CedarloomTodo" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/cedarloom/queue/move": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/QueueMoveInput" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CedarloomQueue" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
           },
           "5XX": {
             "description": "Default Response",

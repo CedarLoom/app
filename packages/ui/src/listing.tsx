@@ -2,7 +2,31 @@ import { Table, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { text } from './message.ts';
 
-type Column = 'check' | 'status' | 'run' | 'action' | 'subject' | 'started' | 'operation' | 'path';
+type Column =
+  | 'check'
+  | 'status'
+  | 'run'
+  | 'action'
+  | 'subject'
+  | 'started'
+  | 'operation'
+  | 'path'
+  | 'kind'
+  | 'what'
+  | 'title'
+  | 'checks'
+  | 'merge'
+  | 'note'
+  | 'merged'
+  | 'time'
+  | 'reason'
+  | 'position'
+  | 'class'
+  | 'source'
+  | 'priority'
+  | 'detail'
+  | 'target'
+  | 'move';
 
 /** A table: a header of the named columns, then a row per entry (its key, then its cells); `empty`, if given, for none. */
 export const Listing = ({

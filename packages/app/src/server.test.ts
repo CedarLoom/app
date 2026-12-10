@@ -21,6 +21,7 @@ const PROJECT = {
   node: '26.13.0',
   required: '>=26',
   cwd: '',
+  cedarloom: async () => 'missing' as const,
 };
 
 // A built UI in base/ui, a file beside it, base/ui/assets/out linking to a folder outside it and base/ui/assets/up to base/ui.

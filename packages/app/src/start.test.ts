@@ -52,6 +52,7 @@ const appIo = (argv: string[], open?: (path: string) => void) => {
     storeDir: () => folder(),
     uiDir: join(state, 'ui'),
     clock: { now: () => new Date(0), newRunId: () => 'r1' },
+    cedarloom: async () => 'missing',
     node: '26.13.0',
     required: '>=26',
     version: '1.2.3',

@@ -15,6 +15,7 @@ import {
 } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import { apiRoutes, ERRORS, type Project } from './api.ts';
+import { cedarloomRoutes } from './cedarloom-routes.ts';
 import { cookieName, cookieValues, frameworkErrors, guard, portOf, type Session } from './session.ts';
 import { uiRoutes } from './ui-files.ts';
 
@@ -178,6 +179,7 @@ export const buildServer = async ({ session, log, project, ui }: ServerOptions):
   errors(app, log);
   sessionRoutes(app, session);
   apiRoutes(app, project);
+  cedarloomRoutes(app, project.cedarloom, log);
   uiRoutes(app, ui);
   return app;
 };

@@ -29,6 +29,15 @@
       ["run"],
       " stopped; the Runs view of cedarloom-app shows which steps were written."
     ],
+    "cedarloom.failed": [
+      "The command cedarloom ",
+      ["command"],
+      " gave no answer this app can read. Its last error line: ",
+      ["reason"]
+    ],
+    "cedarloom.missing": [
+      "The cedarloom command is not installed, or not on the PATH of cedarloom-app. Install it with npm install --global @cedarloom/cli, then reload this page."
+    ],
     "cli.bad-value": [["value"], " is not a valid value for ", ["flag"], "."],
     "cli.flag-conflict": ["These options cannot be used together: ", ["flags"], "."],
     "cli.internal": ["CedarLoom stopped on an unexpected error. Please report it with the output above."],

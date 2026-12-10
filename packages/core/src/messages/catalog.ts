@@ -14,6 +14,8 @@ export const MESSAGE_IDS = [
   'apply.recovered',
   'apply.unsettled',
   'apply.write-mismatch',
+  'cedarloom.failed',
+  'cedarloom.missing',
   'cli.bad-value',
   'cli.flag-conflict',
   'cli.internal',
@@ -68,6 +70,8 @@ export interface MessagePlaceholders {
   'apply.recovered': 'path' | 'run';
   'apply.unsettled': 'path' | 'run';
   'apply.write-mismatch': 'path' | 'run';
+  'cedarloom.failed': 'command' | 'reason';
+  'cedarloom.missing': never;
   'cli.bad-value': 'flag' | 'value';
   'cli.flag-conflict': 'flags';
   'cli.internal': never;

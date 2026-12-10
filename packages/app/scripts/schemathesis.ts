@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, realpathSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { homedir, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { storeDir } from '@cedarloom/use-cases';
@@ -15,7 +15,30 @@ import { recordRun } from './recorded-run.ts';
 // its run.
 const root = realpathSync(mkdtempSync(join(tmpdir(), 'cedarloom-schemathesis-')));
 mkdirSync(join(root, '.git'));
-const env = { ...process.env, CEDARLOOM_STATE_DIR: join(root, '.state') };
+// A cedarloom command of fixed answers first on the PATH, so the gate never runs a real one (queue move edits its queue).
+const documents = {
+  overview: {
+    since: '2026-11-19T06:00:00Z',
+    health: { running: false, pid: null, polled: null, ended: null, runtime: 'plain', maxWorkers: 'auto' },
+    inProgress: [],
+    pullRequests: [],
+    merged: [],
+    held: [],
+    next: [],
+  },
+  queue: { starts: [], unreached: [] },
+  doctor: { checks: [] },
+  todo: { steps: [] },
+};
+const answers = Object.entries(documents).map(([name, document]) => `  ${name}) echo '${JSON.stringify(document)}' ;;`);
+mkdirSync(join(root, 'bin'));
+const stub = ['#!/bin/sh', '[ "$2" = move ] && exit 0', 'case "$1" in', ...answers, 'esac', ''].join('\n');
+writeFileSync(join(root, 'bin', 'cedarloom'), stub, { mode: 0o755 });
+const env = {
+  ...process.env,
+  CEDARLOOM_STATE_DIR: join(root, '.state'),
+  PATH: `${join(root, 'bin')}${delimiter}${process.env['PATH'] ?? ''}`,
+};
 const machine = { env, platform: process.platform, home: homedir(), cwd: root };
 const store = storeDir({ ...machine, projectRoot: root, realpath: realpathSync.native });
 recordRun(root, store);

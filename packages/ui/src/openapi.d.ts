@@ -412,6 +412,275 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/cedarloom/overview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CedarloomOverview'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cedarloom/queue': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CedarloomQueue'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cedarloom/doctor': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CedarloomDoctor'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cedarloom/todo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CedarloomTodo'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/cedarloom/queue/move': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody: {
+        content: {
+          'application/json': components['schemas']['QueueMoveInput'];
+        };
+      };
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['CedarloomQueue'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -435,6 +704,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -655,6 +926,8 @@ export interface components {
             | 'apply.recovered'
             | 'apply.unsettled'
             | 'apply.write-mismatch'
+            | 'cedarloom.failed'
+            | 'cedarloom.missing'
             | 'cli.bad-value'
             | 'cli.flag-conflict'
             | 'cli.internal'
@@ -715,6 +988,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -772,6 +1047,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -860,6 +1137,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -920,6 +1199,8 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'cedarloom.failed'
+        | 'cedarloom.missing'
         | 'cli.bad-value'
         | 'cli.flag-conflict'
         | 'cli.internal'
@@ -977,6 +1258,8 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'cedarloom.failed'
+        | 'cedarloom.missing'
         | 'cli.bad-value'
         | 'cli.flag-conflict'
         | 'cli.internal'
@@ -1023,6 +1306,89 @@ export interface components {
       };
       run?: string;
     };
+    CedarloomOverviewInput: {
+      since: string;
+      health: {
+        running: boolean;
+        pid: number | null;
+        polled: string | null;
+        ended: string | null;
+        runtime: string;
+        maxWorkers: number | string;
+      };
+      inProgress: {
+        kind: string;
+        repo: string;
+        numbers: number[];
+        titles: string[];
+        runtime: string;
+        started: string;
+        status: string;
+      }[];
+      pullRequests: {
+        repo: string;
+        number: number;
+        title: string;
+        url: string;
+        checks: string;
+        mergeState: string;
+        watcher: string | null;
+        needsOwner: string | null;
+      }[];
+      merged: {
+        repo: string;
+        number: number;
+        title: string;
+        url: string;
+        mergedAt: string;
+      }[];
+      held: {
+        at: string;
+        time: string;
+        reason: string;
+      }[];
+      next: {
+        class: string;
+        source: string;
+        repo: string;
+        number: number | null;
+        title: string;
+        priority: string;
+        held: string | null;
+      }[];
+    };
+    CedarloomQueueInput: {
+      starts: {
+        class: string;
+        source: string;
+        repo: string;
+        number: number | null;
+        title: string;
+        priority: string;
+        held: string | null;
+      }[];
+      unreached: string[];
+    };
+    CedarloomDoctorInput: {
+      checks: {
+        id: string;
+        status: string;
+        text: string;
+      }[];
+    };
+    CedarloomTodoInput: {
+      steps: {
+        kind: string;
+        target: string;
+        reason: string;
+        command?: string[];
+        page?: string;
+      }[];
+    };
+    QueueMoveInput: {
+      issue: string;
+      position: number;
+    };
     SessionExchangeInput: {
       token: string;
     };
@@ -1048,6 +1414,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -1268,6 +1636,8 @@ export interface components {
             | 'apply.recovered'
             | 'apply.unsettled'
             | 'apply.write-mismatch'
+            | 'cedarloom.failed'
+            | 'cedarloom.missing'
             | 'cli.bad-value'
             | 'cli.flag-conflict'
             | 'cli.internal'
@@ -1328,6 +1698,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -1385,6 +1757,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -1473,6 +1847,8 @@ export interface components {
           | 'apply.recovered'
           | 'apply.unsettled'
           | 'apply.write-mismatch'
+          | 'cedarloom.failed'
+          | 'cedarloom.missing'
           | 'cli.bad-value'
           | 'cli.flag-conflict'
           | 'cli.internal'
@@ -1533,6 +1909,8 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'cedarloom.failed'
+        | 'cedarloom.missing'
         | 'cli.bad-value'
         | 'cli.flag-conflict'
         | 'cli.internal'
@@ -1590,6 +1968,8 @@ export interface components {
         | 'apply.recovered'
         | 'apply.unsettled'
         | 'apply.write-mismatch'
+        | 'cedarloom.failed'
+        | 'cedarloom.missing'
         | 'cli.bad-value'
         | 'cli.flag-conflict'
         | 'cli.internal'
@@ -1635,6 +2015,89 @@ export interface components {
         [key: string]: string | number | boolean | null | string[];
       };
       run?: string;
+    };
+    CedarloomOverview: {
+      since: string;
+      health: {
+        running: boolean;
+        pid: number | null;
+        polled: string | null;
+        ended: string | null;
+        runtime: string;
+        maxWorkers: number | string;
+      };
+      inProgress: {
+        kind: string;
+        repo: string;
+        numbers: number[];
+        titles: string[];
+        runtime: string;
+        started: string;
+        status: string;
+      }[];
+      pullRequests: {
+        repo: string;
+        number: number;
+        title: string;
+        url: string;
+        checks: string;
+        mergeState: string;
+        watcher: string | null;
+        needsOwner: string | null;
+      }[];
+      merged: {
+        repo: string;
+        number: number;
+        title: string;
+        url: string;
+        mergedAt: string;
+      }[];
+      held: {
+        at: string;
+        time: string;
+        reason: string;
+      }[];
+      next: {
+        class: string;
+        source: string;
+        repo: string;
+        number: number | null;
+        title: string;
+        priority: string;
+        held: string | null;
+      }[];
+    };
+    CedarloomQueue: {
+      starts: {
+        class: string;
+        source: string;
+        repo: string;
+        number: number | null;
+        title: string;
+        priority: string;
+        held: string | null;
+      }[];
+      unreached: string[];
+    };
+    CedarloomDoctor: {
+      checks: {
+        id: string;
+        status: string;
+        text: string;
+      }[];
+    };
+    CedarloomTodo: {
+      steps: {
+        kind: string;
+        target: string;
+        reason: string;
+        command?: string[];
+        page?: string;
+      }[];
+    };
+    QueueMove: {
+      issue: string;
+      position: number;
     };
     SessionExchange: {
       token: string;

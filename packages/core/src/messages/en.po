@@ -180,6 +180,14 @@ msgid "api.internal"
 msgstr "Something went wrong in CedarLoom. The details are in the terminal where cedarloom-app runs."
 
 #. js-lingui-explicit-id
+msgid "cedarloom.missing"
+msgstr "The cedarloom command is not installed, or not on the PATH of cedarloom-app. Install it with npm install --global @cedarloom/cli, then reload this page."
+
+#. js-lingui-explicit-id
+msgid "cedarloom.failed"
+msgstr "The command cedarloom {command} gave no answer this app can read. Its last error line: {reason}"
+
+#. js-lingui-explicit-id
 msgid "cli.surplus-argument"
 msgstr "{command} does not take the argument {argument}. Run {command} --help for usage."
 

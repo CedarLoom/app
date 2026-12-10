@@ -31,6 +31,15 @@
       ["run"],
       " wurde angehalten; die Ansicht Läufe von cedarloom-app zeigt, welche Schritte geschrieben wurden."
     ],
+    "cedarloom.failed": [
+      "Der Befehl cedarloom ",
+      ["command"],
+      " gab keine Antwort, die diese App lesen kann. Seine letzte Fehlerzeile: ",
+      ["reason"]
+    ],
+    "cedarloom.missing": [
+      "Der Befehl cedarloom ist nicht installiert oder nicht im PATH von cedarloom-app. Installieren Sie ihn mit npm install --global @cedarloom/cli und laden Sie diese Seite dann neu."
+    ],
     "cli.bad-value": [["value"], " ist kein gültiger Wert für ", ["flag"], "."],
     "cli.flag-conflict": ["Diese Optionen können nicht zusammen verwendet werden: ", ["flags"], "."],
     "cli.internal": [

@@ -18,6 +18,7 @@ import type { MessagePlaceholders } from './messages/catalog.ts';
 import ownGerman from './messages/de.json' with { type: 'json' };
 import own from './messages/en.json' with { type: 'json' };
 import { type Redirect, sweepRedirects, writeRedirect } from './redirect.ts';
+import type { Runner } from './command.ts';
 import { buildServer } from './server.ts';
 import { portOf, Session, type SessionSource, TOKEN_MS } from './session.ts';
 
@@ -34,6 +35,8 @@ export interface AppIo extends SessionSource {
   /** The built UI's folder. */
   uiDir: string;
   clock: StoreClock;
+  /** Runs the cedarloom command. */
+  cedarloom: Runner;
   /** The running Node.js version and the package's engines.node range. */
   node: string;
   required: string;
@@ -244,7 +247,8 @@ export const start = async (io: AppIo): Promise<Started> => {
     }
   };
   const session = new Session(io, removePage);
-  const project = { root, storeDir, clock: io.clock, node: io.node, required: io.required, cwd };
+  const cedarloom = (args: readonly string[]) => io.cedarloom(args, root);
+  const project = { root, storeDir, clock: io.clock, node: io.node, required: io.required, cwd, cedarloom };
   const app = await buildServer({ session, log: io.stderr, project, ui: io.uiDir });
   try {
     await app.listen({ host: '127.0.0.1', port: options.port });

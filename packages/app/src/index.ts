@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { printable } from '@cedarloom/core';
 import { storeDir } from '@cedarloom/use-cases';
+import { runner } from './command.ts';
 import { opener } from './opener.ts';
 import { type AppIo, crashed, type Started, start } from './start.ts';
 
@@ -68,6 +69,8 @@ export const run = (manifest: { version: string; engines: { node: string } }): v
     storeDir: store,
     uiDir: fileURLToPath(new URL('../dist/ui', import.meta.url)),
     clock: { now: () => new Date(), newRunId: randomUUID },
+    // npm installs cedarloom.cmd on Windows, which Node runs only through a shell.
+    cedarloom: runner('cedarloom', [], process.platform === 'win32'),
     node: process.versions.node,
     required: manifest.engines.node,
     version: manifest.version,

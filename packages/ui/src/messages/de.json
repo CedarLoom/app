@@ -1,5 +1,19 @@
 {
   "messages": {
+    "ui.checks": [
+      [
+        "checks",
+        "select",
+        {
+          "success": ["Bestanden"],
+          "failure": ["Fehlgeschlagen"],
+          "pending": ["Ausstehend"],
+          "error": ["Fehler"],
+          "none": ["Keine"],
+          "other": [["checks"]]
+        }
+      ]
+    ],
     "ui.column": [
       [
         "column",
@@ -13,6 +27,22 @@
           "started": ["Gestartet"],
           "operation": ["Operation"],
           "path": ["Pfad"],
+          "kind": ["Art"],
+          "what": ["Was"],
+          "title": ["Titel"],
+          "checks": ["Checks"],
+          "merge": ["Merge-Status"],
+          "note": ["Hinweis"],
+          "merged": ["Gemergt"],
+          "time": ["Zeit"],
+          "reason": ["Grund"],
+          "position": ["Position"],
+          "class": ["Klasse"],
+          "source": ["Quelle"],
+          "priority": ["Priorität"],
+          "detail": ["Detail"],
+          "target": ["Ziel"],
+          "move": ["Verschieben"],
           "other": [["column"]]
         }
       ]
@@ -37,11 +67,37 @@
       [
         "status",
         "select",
-        { "pass": ["Bestanden"], "warn": ["Warnung"], "fail": ["Fehlgeschlagen"], "other": [["status"]] }
+        {
+          "pass": ["Bestanden"],
+          "warn": ["Warnung"],
+          "fail": ["Fehlgeschlagen"],
+          "skipped": ["Übersprungen"],
+          "advice": ["Hinweis"],
+          "other": [["status"]]
+        }
       ]
     ],
+    "ui.empty": ["Keine."],
     "ui.findings": ["Befunde"],
+    "ui.job.status": [
+      ["key", "select", { "running": ["Läuft"], "needs_you": ["Wartet auf Sie"], "other": [["status"]] }]
+    ],
     "ui.loading": ["Wird geladen"],
+    "ui.merge-state": [
+      [
+        "state",
+        "select",
+        {
+          "clean": ["Bereit"],
+          "blocked": ["Blockiert"],
+          "behind": ["Veraltet"],
+          "dirty": ["Konflikt"],
+          "unstable": ["Instabil"],
+          "draft": ["Entwurf"],
+          "other": [["state"]]
+        }
+      ]
+    ],
     "ui.operation.kind": [
       ["kind", "select", { "create": ["Anlegen"], "replace": ["Ersetzen"], "delete": ["Löschen"], "other": [["kind"]] }]
     ],
@@ -59,6 +115,42 @@
         }
       ]
     ],
+    "ui.overview.ended": ["Sein letztes Ende: ", ["ended"]],
+    "ui.overview.health": [
+      [
+        "running",
+        "select",
+        { "yes": ["Der Watcher läuft als Prozess ", ["pid"], "."], "other": ["Der Watcher läuft nicht."] }
+      ],
+      " Letzte Abfrage: ",
+      ["polled", "select", { "none": ["nie"], "other": [["polled"]] }],
+      ". Laufzeit: ",
+      ["runtime"],
+      ". Worker-Obergrenze: ",
+      ["maxWorkers"],
+      "."
+    ],
+    "ui.overview.merged": ["Gemergt seit ", ["since"]],
+    "ui.overview.section": [
+      [
+        "section",
+        "select",
+        {
+          "progress": ["In Arbeit"],
+          "pulls": ["Offene Pull Requests"],
+          "held": ["Zurückgehaltene Starts"],
+          "next": ["Nächste Starts"],
+          "other": [["section"]]
+        }
+      ]
+    ],
+    "ui.priority": [
+      ["priority", "select", { "high": ["Hoch"], "normal": ["Normal"], "low": ["Niedrig"], "other": [["priority"]] }]
+    ],
+    "ui.queue.move": [["direction", "select", { "up": ["Hoch"], "other": ["Runter"] }]],
+    "ui.queue.move-label": [["direction", "select", { "up": ["Hoch"], "other": ["Runter"] }], ": ", ["issue"]],
+    "ui.queue.moved": [["issue"], " steht jetzt an Position ", ["position"], "."],
+    "ui.queue.unreached": ["In der Warteschlange, von der letzten Abfrage nicht erreicht"],
     "ui.run.empty": ["Dieser Lauf hat keine Operationen."],
     "ui.run.status": [
       [
@@ -75,6 +167,10 @@
     ],
     "ui.runs.back": ["Alle Läufe"],
     "ui.runs.empty": ["Noch keine Läufe."],
+    "ui.start.started": ["Gestartet"],
+    "ui.steps.note": [
+      "Die App listet diese Schritte nur auf: Führen Sie jeden Befehl in einem Terminal aus oder öffnen Sie seine Seite."
+    ],
     "ui.title": ["CedarLoom"],
     "ui.undo": ["Rückgängig machen"],
     "ui.undo.apply": ["Diesen Lauf rückgängig machen"],
@@ -90,6 +186,39 @@
     "ui.unreachable": [
       "Die CedarLoom-App antwortet nicht. Starten Sie cedarloom-app neu und öffnen Sie den ausgegebenen Link."
     ],
-    "ui.view": [["view", "select", { "doctor": ["Diagnose"], "runs": ["Läufe"], "other": [["view"]] }]]
+    "ui.view": [
+      [
+        "view",
+        "select",
+        {
+          "doctor": ["Diagnose"],
+          "runs": ["Läufe"],
+          "overview": ["Übersicht"],
+          "queue": ["Warteschlange"],
+          "steps": ["Schritte für Sie"],
+          "setup": ["Einrichtung"],
+          "other": [["view"]]
+        }
+      ]
+    ],
+    "ui.work": [
+      [
+        "key",
+        "select",
+        {
+          "red": ["Fix des roten Branches"],
+          "alert": ["Fix einer Warnung"],
+          "follow_up": ["Nacharbeit"],
+          "ready": ["Bereites Issue"],
+          "scheduled": ["Geplanter Lauf"],
+          "queue": ["Ihre Warteschlange"],
+          "label": ["Bereit-Label"],
+          "coordinator": ["Koordinator"],
+          "worker": ["Worker"],
+          "fix": ["Fix"],
+          "other": [["work"]]
+        }
+      ]
+    ]
   }
 }

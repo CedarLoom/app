@@ -139,17 +139,106 @@ const diff = {
     { path: '.claude/.credentials.json', withheld: 'credentials' },
   ],
 };
+const start = (number: number, title: string, source: string, held: string | null = null) => ({
+  class: source === 'follow-up' ? 'follow-up' : 'ready',
+  source,
+  repo: 'acme/app',
+  number,
+  title,
+  priority: 'normal',
+  held,
+});
+const overview = {
+  since: '2026-11-18T06:00:00Z',
+  health: {
+    running: true,
+    pid: 4242,
+    polled: '2026-11-19T05:58:00.000Z',
+    ended: null,
+    runtime: 'plain',
+    maxWorkers: 'auto',
+  },
+  inProgress: [
+    {
+      kind: 'coordinator',
+      repo: 'acme/app',
+      numbers: [12, 13],
+      titles: ['Add the export', 'Fix the import'],
+      runtime: 'plain',
+      started: '2026-11-19T05:40:00.000Z',
+      status: 'running',
+    },
+  ],
+  pullRequests: [
+    {
+      repo: 'acme/app',
+      number: 20,
+      title: 'Add the export',
+      url: 'https://github.com/acme/app/pull/20',
+      checks: 'pending',
+      mergeState: 'blocked',
+      watcher: 'skip: its follow-up worker runs',
+      needsOwner: null,
+    },
+  ],
+  merged: [
+    {
+      repo: 'acme/site',
+      number: 7,
+      title: 'Fix the footer',
+      url: 'https://github.com/acme/site/pull/7',
+      mergedAt: '2026-11-19T04:00:00Z',
+    },
+  ],
+  held: [{ at: 'acme/app#14', time: '2026-11-19T05:50:00.000Z', reason: 'not picked: blocked by acme/app#12' }],
+  next: [start(20, 'Add the export', 'follow-up')],
+};
+const queue = {
+  starts: [
+    start(20, 'Add the export', 'follow-up'),
+    start(14, 'Sort the list', 'queue'),
+    start(15, 'Name the files', 'queue', 'not picked: it waits for room under the worker cap, behind acme/app#14'),
+  ],
+  unreached: ['acme/site#3'],
+};
+const doctor = {
+  checks: [
+    { id: 'gh', status: 'pass', text: 'gh: logged in' },
+    { id: 'disk', status: 'fail', text: 'free disk 12 GiB, at or below the floor of 20 GiB' },
+    { id: 'cswap', status: 'skipped', text: 'cswap: not on the PATH' },
+  ],
+};
+const todo = {
+  steps: [
+    {
+      kind: 'merge',
+      target: 'acme/app#20',
+      reason: 'green and clean, labelled needs-owner',
+      command: ['gh', 'pr', 'merge', '20', '--repo', 'acme/app'],
+    },
+    {
+      kind: 'needs-owner',
+      target: 'acme/site#8',
+      reason: 'a conflict',
+      page: 'https://github.com/acme/site/pull/8',
+    },
+  ],
+};
 type Answers = Record<string, (() => [number, unknown]) | undefined>;
 
-// The view at `path`, by default Runs, with the API answered by `answers`, by method and path: no recorded run is
-// needed. An unlisted request fails as one the server never answered.
-const runsWith = async (page: Page, answers: Answers, path = '/runs'): Promise<void> => {
+// The view at `path`, by default Runs, with the API answered by `answers`, by method and path: no recorded run and no
+// cedarloom command is needed. An unlisted request fails as one the server never answered.
+const viewWith = async (page: Page, answers: Answers, path = '/runs'): Promise<void> => {
   const all: Answers = {
     'GET /api/session': () => [200, { csrf: 'csrf' }],
     'GET /api/runs': () => [200, { runs: [r1] }],
     'GET /api/runs/r1': () => [200, { ...r1, planHash: HASH, operations: steps, generatedFrom: [] }],
     'GET /api/runs/r1/undo': () => [200, preview],
     'GET /api/runs/r1/diff': () => [200, diff],
+    'GET /api/cedarloom/overview': () => [200, overview],
+    'GET /api/cedarloom/queue': () => [200, queue],
+    'GET /api/cedarloom/doctor': () => [200, doctor],
+    'GET /api/cedarloom/todo': () => [200, todo],
     ...answers,
   };
   await page.route('**/api/**', async (route) => {
@@ -166,7 +255,7 @@ test('the Runs view previews the undo of a run, applies it and shows its finding
   const recovered = { code: 'apply.recovered', severity: 'info', params: { run: 'x', path: '.claude/other.md' } };
   const undone = { ...r1, id: 'u1', kind: 'undo', action: 'undo', subject: 'r1', undoes: 'r1' };
   let sent: unknown;
-  await runsWith(page, {
+  await viewWith(page, {
     'POST /api/runs/r1/undo': () => [200, { run: undone, findings: [recovered] }],
   });
   page.on('request', (request) => {
@@ -183,7 +272,7 @@ test('the Runs view previews the undo of a run, applies it and shows its finding
 });
 
 test('the Runs view shows the diff of each step and withholds a credentials file', async ({ page }) => {
-  await runsWith(page, {});
+  await viewWith(page, {});
   await page.getByRole('link', { name: 'r1' }).click();
   await expect(page.getByRole('heading', { name: '0 .claude/notes.md' })).toBeVisible();
   await expect(page.getByText('+notes', { exact: false })).toBeVisible();
@@ -192,7 +281,7 @@ test('the Runs view shows the diff of each step and withholds a credentials file
 });
 
 test("a failed step's 500 shows the run it recorded in an alert that takes the focus", async ({ page }) => {
-  await runsWith(page, { 'POST /api/runs/r1/undo': () => [500, { code: 'api.internal', params: {}, run: 'u1' }] });
+  await viewWith(page, { 'POST /api/runs/r1/undo': () => [500, { code: 'api.internal', params: {}, run: 'u1' }] });
   await page.getByRole('link', { name: 'r1' }).click();
   await page.getByRole('button', { name: 'Undo this run' }).click();
   await expect(page.getByRole('alert')).toBeFocused();
@@ -200,14 +289,14 @@ test("a failed step's 500 shows the run it recorded in an alert that takes the f
 });
 
 test('a run that is gone shows an alert that takes the focus', async ({ page }) => {
-  await runsWith(page, { 'GET /api/runs/r1': () => [404, { code: 'run.not-found', params: { run: 'r1' } }] });
+  await viewWith(page, { 'GET /api/runs/r1': () => [404, { code: 'run.not-found', params: { run: 'r1' } }] });
   await page.getByRole('link', { name: 'r1' }).click();
   await expect(page.getByRole('alert')).toBeFocused();
 });
 
 test('All runs that fails shows an alert that takes the focus', async ({ page }) => {
   let listed = 0;
-  await runsWith(page, {
+  await viewWith(page, {
     'GET /api/runs': () =>
       listed++ === 0 ? [200, { runs: [r1] }] : [500, { code: 'store.unreadable', params: { path: 'runs.sqlite' } }],
   });
@@ -217,7 +306,7 @@ test('All runs that fails shows an alert that takes the focus', async ({ page })
 });
 
 test('a run opened by URL stays on reload, and its list link focuses the run it left', async ({ page }) => {
-  await runsWith(page, {}, '/runs/r1');
+  await viewWith(page, {}, '/runs/r1');
   await expect(page.getByRole('tab', { name: 'Runs', selected: true })).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(2);
   await accessible(page);
@@ -231,9 +320,86 @@ test('a run opened by URL stays on reload, and its list link focuses the run it 
 });
 
 test('browser Back from a run focuses the link of the run it left', async ({ page }) => {
-  await runsWith(page, {});
+  await viewWith(page, {});
   await page.getByRole('link', { name: 'r1' }).click();
   await expect(page.getByRole('table')).toHaveCount(2);
   await page.goBack();
   await expect(page.getByRole('link', { name: 'r1' })).toBeFocused();
+});
+
+// The page in a color scheme passes axe and matches its screenshot (compared in CI only).
+const inScheme = async (page: Page, name: string, colorScheme: 'light' | 'dark'): Promise<void> => {
+  await page.emulateMedia({ colorScheme });
+  await accessible(page);
+  await expect(page).toHaveScreenshot(`${name}-${colorScheme}.png`, { fullPage: true });
+};
+const inBothSchemes = async (page: Page, name: string): Promise<void> => {
+  await inScheme(page, name, 'light');
+  await inScheme(page, name, 'dark');
+};
+
+test('the Overview view shows the watcher and asks again every minute', async ({ page }) => {
+  await page.clock.install();
+  let asked = 0;
+  const stopped = { ...overview, health: { ...overview.health, running: false, pid: null } };
+  await viewWith(page, { 'GET /api/cedarloom/overview': () => [200, asked++ === 0 ? overview : stopped] }, '/overview');
+  const panel = page.getByRole('tabpanel', { name: 'Overview' });
+  await expect(panel).toContainText('The watcher runs as process 4242.');
+  await expect(panel.getByRole('link', { name: 'acme/app#20' })).toHaveAttribute(
+    'href',
+    'https://github.com/acme/app/pull/20',
+  );
+  await expect(panel).toContainText('not picked: blocked by acme/app#12');
+  await inBothSchemes(page, 'overview');
+  await page.clock.runFor(60_000);
+  await expect(panel).toContainText('The watcher does not run.');
+});
+
+test('the Queue view moves a local entry with the queue command and shows the new order', async ({ page }) => {
+  let sent: unknown;
+  const reordered = { ...queue, starts: [queue.starts[0], queue.starts[1]], unreached: ['acme/site#3', 'acme/app#15'] };
+  await viewWith(
+    page,
+    {
+      'POST /api/cedarloom/queue/move': () => [200, reordered],
+    },
+    '/queue',
+  );
+  page.on('request', (request) => {
+    if (request.method() === 'POST') sent = request.postDataJSON();
+  });
+  const panel = page.getByRole('tabpanel', { name: 'Queue' });
+  await expect(panel.getByRole('table')).toHaveCount(2);
+  await expect(panel.getByRole('button', { name: 'Up: acme/app#14' })).toBeDisabled();
+  await inBothSchemes(page, 'queue');
+  await panel.getByRole('button', { name: 'Up: acme/site#3' }).click();
+  await expect(page.locator(':focus')).toHaveText('acme/site#3 moved to position 2.');
+  expect(sent).toEqual({ issue: 'acme/site#3', position: 2 });
+  await expect(panel.getByRole('button', { name: 'Down: acme/app#15' })).toBeDisabled();
+});
+
+test('the Owner steps view lists each command and page without running them', async ({ page }) => {
+  await viewWith(page, {}, '/steps');
+  const panel = page.getByRole('tabpanel', { name: 'Owner steps' });
+  await expect(panel).toContainText('gh pr merge 20 --repo acme/app');
+  await expect(panel.getByRole('link', { name: 'https://github.com/acme/site/pull/8' })).toBeVisible();
+  await expect(panel.getByRole('button')).toHaveCount(0);
+  await inBothSchemes(page, 'steps');
+});
+
+test('the Setup view shows the checks of cedarloom doctor', async ({ page }) => {
+  await viewWith(page, {}, '/setup');
+  const panel = page.getByRole('tabpanel', { name: 'Setup' });
+  await expect(panel.getByRole('row', { name: /disk Failed/ })).toBeVisible();
+  await expect(panel).toContainText('cswap: not on the PATH');
+  await inBothSchemes(page, 'setup');
+});
+
+test('a missing cedarloom command shows how to install it', async ({ page }) => {
+  await viewWith(
+    page,
+    { 'GET /api/cedarloom/doctor': () => [503, { code: 'cedarloom.missing', params: {} }] },
+    '/setup',
+  );
+  await expect(page.getByRole('alert')).toContainText('npm install --global @cedarloom/cli');
 });

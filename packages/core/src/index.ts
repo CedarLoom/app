@@ -8,6 +8,7 @@ export {
   UndoApply,
   UndoPreview,
 } from './api.ts';
+export { CedarloomDoctor, CedarloomOverview, CedarloomQueue, CedarloomTodo, QueueMove } from './cedarloom.ts';
 export { canonicalHash, canonicalJson, type Hasher, JsonValue } from './canonical-json.ts';
 export { Code, Finding, Params, Refusal } from './finding.ts';
 export { type Language, languageOf, localeLanguage } from './language.js';
