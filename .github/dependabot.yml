@@ -23,9 +23,11 @@ updates:
     schedule: { interval: weekly }
     cooldown: { default-days: 3 }
     commit-message: { prefix: chore, include: scope }
-  # The pnpm that CI and the dev container install.
+  # The pnpm that CI and the dev container install. Dependabot also reads the root pnpm-workspace.yaml from a parent
+  # directory and would update its catalog from here, which pnpm refuses; the entry for / updates the catalog.
   - package-ecosystem: npm
     directory: /.github/pnpm
+    allow: [{ dependency-name: pnpm }]
     schedule: { interval: weekly }
     cooldown: { default-days: 3 }
     commit-message: { prefix: chore, include: scope }
