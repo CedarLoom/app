@@ -877,6 +877,7 @@ function render() {
   const main = $('#main');
   main.innerHTML = `<div class="view">${VIEWS[view]()}</div>`;
   main.querySelectorAll('.plot').forEach(drawLine);
+  main.querySelectorAll('.filters').forEach(fadeStrip);
 }
 // Fade a sideways-scrolling strip only on a side where more items hide.
 const fadeStrip = el => { el.classList.toggle('fade-l', el.scrollLeft > 4); el.classList.toggle('fade-r', el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
