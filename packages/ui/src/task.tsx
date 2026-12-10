@@ -46,7 +46,7 @@ const Timeline = ({ task, phase, now }: { task: Task; phase: Phase; now: number 
           pos="absolute"
           top={0}
           h={12}
-          bg="var(--mantine-primary-color-filled)"
+          bg="var(--cl-chart-1)"
           style={{
             left: `${String(at(span.start) * 100)}%`,
             width: `max(2px, ${String((at(span.end) - at(span.start)) * 100)}%)`,
