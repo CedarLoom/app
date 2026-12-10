@@ -762,7 +762,7 @@ document.addEventListener('click', e => {
   const c = e.target.closest?.('.chip[data-repo]');
   if (!c) return;
   repoFilter = c.dataset.repo || null;
-  render(true);
+  render();
   $(`.chip[data-repo="${CSS.escape(c.dataset.repo)}"]`)?.focus();
 });
 
@@ -871,9 +871,11 @@ const VIEWS = {
   shortcuts: viewShortcuts,
 };
 
+// The current view, always a key of VIEWS: route() takes it from that list, never from the URL text.
+let view = null;
 function render() {
   const main = $('#main');
-  main.innerHTML = `<div class="view">${VIEWS[main.dataset.view]()}</div>`;
+  main.innerHTML = `<div class="view">${VIEWS[view]()}</div>`;
   main.querySelectorAll('.plot').forEach(drawLine);
 }
 // Fade a sideways-scrolling strip only on a side where more items hide.
@@ -881,10 +883,10 @@ const fadeStrip = el => { el.classList.toggle('fade-l', el.scrollLeft > 4); el.c
 addEventListener('scroll', e => { if (e.target.matches?.('#nav, .filters')) fadeStrip(e.target); }, true);
 function route() {
   const id = (location.hash.slice(1).split('-')[0]) || 'overview';
-  const v = VIEWS[id] ? id : 'overview';
+  const v = Object.keys(VIEWS).find(k => k === id) ?? 'overview';
   document.querySelectorAll('#nav a').forEach(a => a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const main = $('#main');
-  if (main.dataset.view !== v) { main.dataset.view = v; render(); document.title = `${NAV.flatMap(g => g[1]).find(n => n[0] === v)[1]} · CedarLoom`; }
+  if (view !== v) { view = v; main.dataset.view = v; render(); document.title = `${NAV.flatMap(g => g[1]).find(n => n[0] === v)[1]} · CedarLoom`; }
   const cur = $('#nav a[aria-current]'), nav = $('#nav');
   if (nav.scrollWidth > nav.clientWidth) nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - 60;
   document.querySelectorAll('#nav, .filters').forEach(fadeStrip);
