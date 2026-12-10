@@ -19,7 +19,7 @@
     {
       "kind": "needs-owner",
       "target": "acme/docs#7",
-      "reason": "labelled needs-owner: blocked: unresolved review threads, a missing review or a failed required check",
+      "reason": "labeled needs-owner: blocked: unresolved review threads, a missing review or a failed required check",
       "page": "https://github.com/acme/docs/pull/7"
     }
   ]

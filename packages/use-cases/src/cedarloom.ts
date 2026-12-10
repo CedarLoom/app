@@ -73,7 +73,7 @@ const SearchedPulls = z.array(
   }),
 );
 
-/** The watcher's status, its last 20 log lines, `cedarloom list`, and the owner's open pull requests labelled needs-owner. */
+/** The watcher's status, its last 20 log lines, `cedarloom list`, and the owner's open pull requests labeled needs-owner. */
 export const watcherShortcuts = async (exec: Exec): Promise<Opened<WatcherShortcuts>> => {
   const [status, logs, list, pulls] = await Promise.all([
     printed(exec, 'cedarloom', ['status']),

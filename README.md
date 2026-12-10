@@ -35,7 +35,7 @@ Where the [`cedarloom` command](https://github.com/CedarLoom/cedarloom/tree/main
 
 - Config: each host's config against CedarLoom's suggestions (`cedarloom config compare`), each fix ready to copy. The app writes no config file.
 - Owner steps: the steps only you can take (`cedarloom todo --json`), each with its command or page, and `cedarloom todo --script <file>` ready to copy.
-- Shortcuts: the usage report, the watcher's status, its last log lines, `cedarloom list` and your open pull requests labelled `needs-owner`. Its buttons run `cedarloom poll`, `cedarloom pause` and `cedarloom resume`, which change only the watcher on this machine.
+- Shortcuts: the usage report, the watcher's status, its last log lines, `cedarloom list` and your open pull requests labeled `needs-owner`. Its buttons run `cedarloom poll`, `cedarloom pause` and `cedarloom resume`, which change only the watcher on this machine.
 
 The app reads only the output of these commands and imports no plugin code.
 
