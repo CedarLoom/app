@@ -2,7 +2,9 @@ import {
   type Code,
   CommandOutput,
   ConfigCompare,
-  OwnerSteps,
+  NeedsOwner,
+  Owner,
+  OwnerStepsResult,
   type Refusal,
   RepoName,
   WatchedRepos,
@@ -10,6 +12,7 @@ import {
 } from '@cedarloom/core';
 import {
   configCompare,
+  needsOwner,
   type Exec,
   type Opened,
   ownerSteps,
@@ -34,7 +37,8 @@ export interface Machine {
 
 const BODIES = {
   config: ConfigCompare.meta({ id: 'ConfigCompare' }),
-  steps: OwnerSteps.meta({ id: 'OwnerSteps' }),
+  steps: OwnerStepsResult.meta({ id: 'OwnerSteps' }),
+  needsOwner: NeedsOwner.meta({ id: 'NeedsOwner' }),
   shortcuts: WatcherShortcuts.meta({ id: 'WatcherShortcuts' }),
   repos: WatchedRepos.meta({ id: 'WatchedRepos' }),
   output: CommandOutput.meta({ id: 'CommandOutput' }),
@@ -56,7 +60,7 @@ const output = (reply: FastifyReply, done: Opened<string>) =>
 const read = <T extends z.ZodType>(body: T) => ({ schema: { response: { 200: body, ...ERRORS } } });
 
 /**
- * GET /api/config, /api/todo, /api/watcher and /api/watcher/repos: the reads of the cedarloom command and gh. POST
+ * GET /api/config, /api/todo, /api/watcher, /api/watcher/repos and /api/needs-owner: the reads of the cedarloom command and gh. POST
  * /api/watcher/poll, /api/watcher/pause and /api/watcher/resume: the commands that change only the local watcher. POST
  * /api/report: opens the usage report.
  */
@@ -69,6 +73,12 @@ export const watcherRoutes = (app: FastifyInstance, machine: Machine): void => {
     answer(reply, await watcherShortcuts(exec)),
   );
   routes.get('/api/watcher/repos', read(BODIES.repos), async (_req, reply) => answer(reply, await watchedRepos(exec)));
+  // One owner or several, as ?owner=a&owner=b; at most 10, since gh's search query has a length limit.
+  const owners = z.strictObject({ owner: z.union([Owner, z.array(Owner).min(1).max(10)]) });
+  const pulls = { schema: { querystring: owners, response: { 200: BODIES.needsOwner, ...ERRORS } } };
+  routes.get('/api/needs-owner', pulls, async ({ query: { owner } }, reply) =>
+    answer(reply, await needsOwner(exec, typeof owner === 'string' ? [owner] : owner)),
+  );
   routes.post('/api/watcher/poll', read(BODIES.output), async (_req, reply) =>
     output(reply, await watcherCommand(exec, ['poll'])),
   );

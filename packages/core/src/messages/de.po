@@ -213,7 +213,11 @@ msgstr "{command} wurde mit dem Exit-Code {exitCode} beendet. Führen Sie den Be
 
 #. js-lingui-explicit-id
 msgid "command.unreadable"
-msgstr "{command} hat keine Ausgabe geschrieben, die diese App lesen kann. Aktualisieren Sie den Befehl cedarloom mit cedarloom update."
+msgstr "{command} hat eine Ausgabe geschrieben, die diese App nicht lesen kann. Aktualisieren Sie diesen Befehl und laden Sie diese Seite dann neu."
+
+#. js-lingui-explicit-id
+msgid "command.partial"
+msgstr "{command} wurde nach einer Warnung mit dem Exit-Code {exitCode} beendet, daher können Schritte fehlen. Führen Sie den Befehl in einem Terminal aus, um die Warnung zu sehen."
 
 #. js-lingui-explicit-id
 msgid "report.missing"

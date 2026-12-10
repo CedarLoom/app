@@ -48,9 +48,15 @@
       ["command"],
       " command is not installed or not on the PATH of cedarloom-app. Install it, then load this page again."
     ],
+    "command.partial": [
+      ["command"],
+      " stopped with exit code ",
+      ["exitCode"],
+      " after a warning, so some steps may be missing. Run it in a terminal to see the warning."
+    ],
     "command.unreadable": [
       ["command"],
-      " printed no output this app can read. Update the cedarloom command with cedarloom update."
+      " printed output this app cannot read. Update that command, then load this page again."
     ],
     "node.version-unsupported": ["Node.js ", ["found"], " is running; CedarLoom needs Node.js ", ["required"], "."],
     "plan.file-changed": [

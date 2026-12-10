@@ -65,6 +65,13 @@ describe('the watcher routes', () => {
     expect(ran).toEqual(['cedarloom pause acme/site']);
   });
 
+  it('searches the needs-owner pull requests of each owner the query names', async () => {
+    const search =
+      'gh search prs --label needs-owner --state open --owner acme --json repository,number,title,url --limit 100';
+    const { send } = await served({ [search]: '[]' });
+    expect(await send('GET', '/api/needs-owner?owner=acme')).toEqual([200, { pullRequests: [] }]);
+  });
+
   it('runs nothing for a repository name a command could take for a flag', async () => {
     const { send, ran } = await served({});
     expect(await send('POST', '/api/watcher/resume', { repo: '--help/x' })).toEqual([

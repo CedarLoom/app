@@ -43,6 +43,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -443,6 +444,7 @@
                             "cli.unknown-flag",
                             "command.failed",
                             "command.missing",
+                            "command.partial",
                             "command.unreadable",
                             "node.version-unsupported",
                             "plan.file-changed",
@@ -533,6 +535,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -615,6 +618,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -757,6 +761,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -842,6 +847,7 @@
               "cli.unknown-flag",
               "command.failed",
               "command.missing",
+              "command.partial",
               "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
@@ -921,6 +927,7 @@
               "cli.unknown-flag",
               "command.failed",
               "command.missing",
+              "command.partial",
               "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
@@ -1005,32 +1012,126 @@
           "steps": {
             "type": "array",
             "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string" },
+                    "target": { "type": "string" },
+                    "reason": { "type": "string" },
+                    "command": { "minItems": 1, "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["kind", "target", "reason", "command"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string" },
+                    "target": { "type": "string" },
+                    "reason": { "type": "string" },
+                    "page": { "type": "string", "format": "uri" }
+                  },
+                  "required": ["kind", "target", "reason", "page"]
+                }
+              ]
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
               "type": "object",
               "properties": {
-                "kind": { "type": "string" },
-                "target": { "type": "string" },
-                "reason": { "type": "string" },
-                "command": { "type": "array", "items": { "type": "string" } },
-                "page": { "type": "string", "format": "uri" }
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "api.bad-fields",
+                    "api.bad-request",
+                    "api.internal",
+                    "api.not-found",
+                    "apply.backup-failed",
+                    "apply.no-hard-links",
+                    "apply.recovered",
+                    "apply.unsettled",
+                    "apply.write-mismatch",
+                    "cli.bad-value",
+                    "cli.flag-conflict",
+                    "cli.internal",
+                    "cli.missing-argument",
+                    "cli.surplus-argument",
+                    "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.partial",
+                    "command.unreadable",
+                    "node.version-unsupported",
+                    "plan.file-changed",
+                    "plan.folder-denied",
+                    "plan.name-not-portable",
+                    "plan.name-too-long",
+                    "plan.not-text",
+                    "plan.path-nested",
+                    "plan.path-outside-roots",
+                    "plan.path-through-file",
+                    "plan.spelling-clash",
+                    "plan.stale",
+                    "plan.symlink",
+                    "plan.text-mismatch",
+                    "project.git-unreadable",
+                    "project.not-found",
+                    "project.path-unresolvable",
+                    "recovery.skipped",
+                    "report.missing",
+                    "run.already-undone",
+                    "run.not-found",
+                    "server.listen-failed",
+                    "server.port-in-use",
+                    "session.cookie",
+                    "session.csrf",
+                    "session.host",
+                    "session.origin",
+                    "session.token",
+                    "store.locked",
+                    "store.unreadable",
+                    "store.version-unsupported",
+                    "undo.backup-changed",
+                    "undo.backup-missing",
+                    "undo.file-changed",
+                    "undo.replaced",
+                    "undo.result-kept",
+                    "undo.unsettled"
+                  ]
+                },
+                "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+                "params": {
+                  "type": "object",
+                  "propertyNames": { "type": "string" },
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "number" },
+                      { "type": "boolean" },
+                      { "type": "null" },
+                      { "type": "array", "items": { "type": "string" } }
+                    ]
+                  }
+                }
               },
-              "required": ["kind", "target", "reason"]
+              "required": ["code", "severity", "params"],
+              "additionalProperties": false
             }
           }
         },
-        "required": ["steps"]
+        "required": ["steps", "findings"]
       },
-      "WatcherShortcutsInput": {
+      "NeedsOwnerInput": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "logs": { "type": "string" },
-          "list": { "type": "string" },
           "pullRequests": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" },
+                "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}$" },
                 "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
                 "title": { "type": "string" },
                 "url": { "type": "string", "format": "uri" }
@@ -1040,7 +1141,13 @@
             }
           }
         },
-        "required": ["status", "logs", "list", "pullRequests"],
+        "required": ["pullRequests"],
+        "additionalProperties": false
+      },
+      "WatcherShortcutsInput": {
+        "type": "object",
+        "properties": { "status": { "type": "string" }, "logs": { "type": "string" }, "list": { "type": "string" } },
+        "required": ["status", "logs", "list"],
         "additionalProperties": false
       },
       "WatchedReposInput": {
@@ -1048,7 +1155,7 @@
         "properties": {
           "repos": {
             "type": "array",
-            "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" }
+            "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}$" }
           }
         },
         "required": ["repos"],
@@ -1062,7 +1169,9 @@
       },
       "WatchedRepoInput": {
         "type": "object",
-        "properties": { "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" } },
+        "properties": {
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}$" }
+        },
         "required": ["repo"],
         "additionalProperties": false
       },
@@ -1124,6 +1233,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -1524,6 +1634,7 @@
                             "cli.unknown-flag",
                             "command.failed",
                             "command.missing",
+                            "command.partial",
                             "command.unreadable",
                             "node.version-unsupported",
                             "plan.file-changed",
@@ -1614,6 +1725,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -1696,6 +1808,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -1838,6 +1951,7 @@
                     "cli.unknown-flag",
                     "command.failed",
                     "command.missing",
+                    "command.partial",
                     "command.unreadable",
                     "node.version-unsupported",
                     "plan.file-changed",
@@ -1923,6 +2037,7 @@
               "cli.unknown-flag",
               "command.failed",
               "command.missing",
+              "command.partial",
               "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
@@ -2002,6 +2117,7 @@
               "cli.unknown-flag",
               "command.failed",
               "command.missing",
+              "command.partial",
               "command.unreadable",
               "node.version-unsupported",
               "plan.file-changed",
@@ -2088,34 +2204,129 @@
           "steps": {
             "type": "array",
             "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string" },
+                    "target": { "type": "string" },
+                    "reason": { "type": "string" },
+                    "command": { "minItems": 1, "type": "array", "items": { "type": "string" } }
+                  },
+                  "required": ["kind", "target", "reason", "command"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string" },
+                    "target": { "type": "string" },
+                    "reason": { "type": "string" },
+                    "page": { "type": "string", "format": "uri" }
+                  },
+                  "required": ["kind", "target", "reason", "page"],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "findings": {
+            "type": "array",
+            "items": {
               "type": "object",
               "properties": {
-                "kind": { "type": "string" },
-                "target": { "type": "string" },
-                "reason": { "type": "string" },
-                "command": { "type": "array", "items": { "type": "string" } },
-                "page": { "type": "string", "format": "uri" }
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "api.bad-fields",
+                    "api.bad-request",
+                    "api.internal",
+                    "api.not-found",
+                    "apply.backup-failed",
+                    "apply.no-hard-links",
+                    "apply.recovered",
+                    "apply.unsettled",
+                    "apply.write-mismatch",
+                    "cli.bad-value",
+                    "cli.flag-conflict",
+                    "cli.internal",
+                    "cli.missing-argument",
+                    "cli.surplus-argument",
+                    "cli.unknown-flag",
+                    "command.failed",
+                    "command.missing",
+                    "command.partial",
+                    "command.unreadable",
+                    "node.version-unsupported",
+                    "plan.file-changed",
+                    "plan.folder-denied",
+                    "plan.name-not-portable",
+                    "plan.name-too-long",
+                    "plan.not-text",
+                    "plan.path-nested",
+                    "plan.path-outside-roots",
+                    "plan.path-through-file",
+                    "plan.spelling-clash",
+                    "plan.stale",
+                    "plan.symlink",
+                    "plan.text-mismatch",
+                    "project.git-unreadable",
+                    "project.not-found",
+                    "project.path-unresolvable",
+                    "recovery.skipped",
+                    "report.missing",
+                    "run.already-undone",
+                    "run.not-found",
+                    "server.listen-failed",
+                    "server.port-in-use",
+                    "session.cookie",
+                    "session.csrf",
+                    "session.host",
+                    "session.origin",
+                    "session.token",
+                    "store.locked",
+                    "store.unreadable",
+                    "store.version-unsupported",
+                    "undo.backup-changed",
+                    "undo.backup-missing",
+                    "undo.file-changed",
+                    "undo.replaced",
+                    "undo.result-kept",
+                    "undo.unsettled"
+                  ]
+                },
+                "severity": { "type": "string", "enum": ["error", "warning", "info"] },
+                "params": {
+                  "type": "object",
+                  "propertyNames": { "type": "string" },
+                  "additionalProperties": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "number" },
+                      { "type": "boolean" },
+                      { "type": "null" },
+                      { "type": "array", "items": { "type": "string" } }
+                    ]
+                  }
+                }
               },
-              "required": ["kind", "target", "reason"],
+              "required": ["code", "severity", "params"],
               "additionalProperties": false
             }
           }
         },
-        "required": ["steps"],
+        "required": ["steps", "findings"],
         "additionalProperties": false
       },
-      "WatcherShortcuts": {
+      "NeedsOwner": {
         "type": "object",
         "properties": {
-          "status": { "type": "string" },
-          "logs": { "type": "string" },
-          "list": { "type": "string" },
           "pullRequests": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" },
+                "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}$" },
                 "number": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
                 "title": { "type": "string" },
                 "url": { "type": "string", "format": "uri" }
@@ -2125,7 +2336,13 @@
             }
           }
         },
-        "required": ["status", "logs", "list", "pullRequests"],
+        "required": ["pullRequests"],
+        "additionalProperties": false
+      },
+      "WatcherShortcuts": {
+        "type": "object",
+        "properties": { "status": { "type": "string" }, "logs": { "type": "string" }, "list": { "type": "string" } },
+        "required": ["status", "logs", "list"],
         "additionalProperties": false
       },
       "WatchedRepos": {
@@ -2133,7 +2350,7 @@
         "properties": {
           "repos": {
             "type": "array",
-            "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" }
+            "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}$" }
           }
         },
         "required": ["repos"],
@@ -2147,7 +2364,9 @@
       },
       "WatchedRepo": {
         "type": "object",
-        "properties": { "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$" } },
+        "properties": {
+          "repo": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}\\/[A-Za-z0-9._-]{1,100}$" }
+        },
         "required": ["repo"],
         "additionalProperties": false
       },
@@ -2430,6 +2649,42 @@
           "200": {
             "description": "Default Response",
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/WatchedRepos" } } }
+          },
+          "4XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Refusal" } } }
+          },
+          "5XX": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApplyRefusal" } } }
+          }
+        }
+      }
+    },
+    "/api/needs-owner": {
+      "get": {
+        "parameters": [
+          {
+            "schema": {
+              "anyOf": [
+                { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$" },
+                {
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "type": "array",
+                  "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$" }
+                }
+              ]
+            },
+            "in": "query",
+            "name": "owner",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/NeedsOwner" } } }
           },
           "4XX": {
             "description": "Default Response",

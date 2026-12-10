@@ -11,7 +11,10 @@ export {
 export {
   CommandOutput,
   ConfigCompare,
+  NeedsOwner,
+  Owner,
   OwnerSteps,
+  OwnerStepsResult,
   RepoName,
   WatchedRepos,
   WatcherShortcuts,

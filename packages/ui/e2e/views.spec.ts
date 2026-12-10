@@ -266,11 +266,14 @@ const shortcuts = {
   status: 'watcher: running, process 4\n',
   logs: 'polled acme/site\n',
   list: 'no workers\n',
-  pullRequests: [{ repo: 'acme/docs', number: 7, title: 'feat: search', url: 'https://github.com/acme/docs/pull/7' }],
 };
+const pullRequests = [
+  { repo: 'acme/docs', number: 7, title: 'feat: search', url: 'https://github.com/acme/docs/pull/7' },
+];
 const machine: Answers = {
   'GET /api/config': () => [200, compared],
-  'GET /api/todo': () => [200, ownerSteps],
+  'GET /api/todo': () => [200, { ...ownerSteps, findings: [] }],
+  'GET /api/needs-owner': () => [200, { pullRequests }],
   'GET /api/watcher': () => [200, shortcuts],
   'GET /api/watcher/repos': () => [200, { repos: ['acme/site'] }],
 };
@@ -278,7 +281,7 @@ const machine: Answers = {
 test('the Config and Owner steps views show what cedarloom prints, ready to copy', async ({ page }) => {
   await runsWith(page, machine, '/config');
   const monitor = page.getByRole('row', { name: /features\.monitor/ });
-  await expect(monitor).toContainText('Differs');
+  await expect(monitor.getByText('cedarloom config set features.monitor false')).toBeVisible();
   await expect(monitor.getByRole('button', { name: 'Copy' })).toBeVisible();
   await accessible(page);
   await opened(page, '/steps', 'Owner steps');
@@ -309,7 +312,7 @@ test('the Shortcuts view pauses a repository and notes a missing usage report', 
   await expect(page.getByText('paused acme/site')).toBeVisible();
   expect(sent).toEqual({ repo: 'acme/site' });
   await page.getByRole('button', { name: 'Open the usage report' }).click();
-  await expect(page.getByRole('alert')).toContainText('There is no usage report yet');
+  await expect(page.getByRole('alert')).toContainText('/state/cedarloom/report.html');
   await accessible(page);
 });
 

@@ -213,7 +213,11 @@ msgstr "{command} stopped with exit code {exitCode}. Run it in a terminal to see
 
 #. js-lingui-explicit-id
 msgid "command.unreadable"
-msgstr "{command} printed no output this app can read. Update the cedarloom command with cedarloom update."
+msgstr "{command} printed output this app cannot read. Update that command, then load this page again."
+
+#. js-lingui-explicit-id
+msgid "command.partial"
+msgstr "{command} stopped with exit code {exitCode} after a warning, so some steps may be missing. Run it in a terminal to see the warning."
 
 #. js-lingui-explicit-id
 msgid "report.missing"

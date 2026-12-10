@@ -22,6 +22,7 @@ export const MESSAGE_IDS = [
   'cli.unknown-flag',
   'command.failed',
   'command.missing',
+  'command.partial',
   'command.unreadable',
   'node.version-unsupported',
   'plan.file-changed',
@@ -80,6 +81,7 @@ export interface MessagePlaceholders {
   'cli.unknown-flag': 'command' | 'flag';
   'command.failed': 'command' | 'exitCode';
   'command.missing': 'command';
+  'command.partial': 'command' | 'exitCode';
   'command.unreadable': 'command';
   'node.version-unsupported': 'found' | 'required';
   'plan.file-changed': 'path';

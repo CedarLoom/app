@@ -624,6 +624,61 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/needs-owner': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query: {
+          owner: string | string[];
+        };
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['NeedsOwner'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/watcher/poll': {
     parameters: {
       query?: never;
@@ -875,6 +930,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -1099,6 +1155,7 @@ export interface components {
             | 'cli.unknown-flag'
             | 'command.failed'
             | 'command.missing'
+            | 'command.partial'
             | 'command.unreadable'
             | 'node.version-unsupported'
             | 'plan.file-changed'
@@ -1163,6 +1220,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -1224,6 +1282,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -1316,6 +1375,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -1380,6 +1440,7 @@ export interface components {
         | 'cli.unknown-flag'
         | 'command.failed'
         | 'command.missing'
+        | 'command.partial'
         | 'command.unreadable'
         | 'node.version-unsupported'
         | 'plan.file-changed'
@@ -1441,6 +1502,7 @@ export interface components {
         | 'cli.unknown-flag'
         | 'command.failed'
         | 'command.missing'
+        | 'command.partial'
         | 'command.unreadable'
         | 'node.version-unsupported'
         | 'plan.file-changed'
@@ -1495,19 +1557,87 @@ export interface components {
       }[];
     };
     OwnerStepsInput: {
-      steps: {
-        kind: string;
-        target: string;
-        reason: string;
-        command?: string[];
-        /** Format: uri */
-        page?: string;
+      steps: (
+        | {
+            kind: string;
+            target: string;
+            reason: string;
+            command: string[];
+          }
+        | {
+            kind: string;
+            target: string;
+            reason: string;
+            /** Format: uri */
+            page: string;
+          }
+      )[];
+      findings: {
+        /** @enum {string} */
+        code:
+          | 'api.bad-fields'
+          | 'api.bad-request'
+          | 'api.internal'
+          | 'api.not-found'
+          | 'apply.backup-failed'
+          | 'apply.no-hard-links'
+          | 'apply.recovered'
+          | 'apply.unsettled'
+          | 'apply.write-mismatch'
+          | 'cli.bad-value'
+          | 'cli.flag-conflict'
+          | 'cli.internal'
+          | 'cli.missing-argument'
+          | 'cli.surplus-argument'
+          | 'cli.unknown-flag'
+          | 'command.failed'
+          | 'command.missing'
+          | 'command.partial'
+          | 'command.unreadable'
+          | 'node.version-unsupported'
+          | 'plan.file-changed'
+          | 'plan.folder-denied'
+          | 'plan.name-not-portable'
+          | 'plan.name-too-long'
+          | 'plan.not-text'
+          | 'plan.path-nested'
+          | 'plan.path-outside-roots'
+          | 'plan.path-through-file'
+          | 'plan.spelling-clash'
+          | 'plan.stale'
+          | 'plan.symlink'
+          | 'plan.text-mismatch'
+          | 'project.git-unreadable'
+          | 'project.not-found'
+          | 'project.path-unresolvable'
+          | 'recovery.skipped'
+          | 'report.missing'
+          | 'run.already-undone'
+          | 'run.not-found'
+          | 'server.listen-failed'
+          | 'server.port-in-use'
+          | 'session.cookie'
+          | 'session.csrf'
+          | 'session.host'
+          | 'session.origin'
+          | 'session.token'
+          | 'store.locked'
+          | 'store.unreadable'
+          | 'store.version-unsupported'
+          | 'undo.backup-changed'
+          | 'undo.backup-missing'
+          | 'undo.file-changed'
+          | 'undo.replaced'
+          | 'undo.result-kept'
+          | 'undo.unsettled';
+        /** @enum {string} */
+        severity: 'error' | 'warning' | 'info';
+        params: {
+          [key: string]: string | number | boolean | null | string[];
+        };
       }[];
     };
-    WatcherShortcutsInput: {
-      status: string;
-      logs: string;
-      list: string;
+    NeedsOwnerInput: {
       pullRequests: {
         repo: string;
         number: number;
@@ -1515,6 +1645,11 @@ export interface components {
         /** Format: uri */
         url: string;
       }[];
+    };
+    WatcherShortcutsInput: {
+      status: string;
+      logs: string;
+      list: string;
     };
     WatchedReposInput: {
       repos: string[];
@@ -1561,6 +1696,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -1785,6 +1921,7 @@ export interface components {
             | 'cli.unknown-flag'
             | 'command.failed'
             | 'command.missing'
+            | 'command.partial'
             | 'command.unreadable'
             | 'node.version-unsupported'
             | 'plan.file-changed'
@@ -1849,6 +1986,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -1910,6 +2048,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -2002,6 +2141,7 @@ export interface components {
           | 'cli.unknown-flag'
           | 'command.failed'
           | 'command.missing'
+          | 'command.partial'
           | 'command.unreadable'
           | 'node.version-unsupported'
           | 'plan.file-changed'
@@ -2066,6 +2206,7 @@ export interface components {
         | 'cli.unknown-flag'
         | 'command.failed'
         | 'command.missing'
+        | 'command.partial'
         | 'command.unreadable'
         | 'node.version-unsupported'
         | 'plan.file-changed'
@@ -2127,6 +2268,7 @@ export interface components {
         | 'cli.unknown-flag'
         | 'command.failed'
         | 'command.missing'
+        | 'command.partial'
         | 'command.unreadable'
         | 'node.version-unsupported'
         | 'plan.file-changed'
@@ -2181,19 +2323,87 @@ export interface components {
       }[];
     };
     OwnerSteps: {
-      steps: {
-        kind: string;
-        target: string;
-        reason: string;
-        command?: string[];
-        /** Format: uri */
-        page?: string;
+      steps: (
+        | {
+            kind: string;
+            target: string;
+            reason: string;
+            command: string[];
+          }
+        | {
+            kind: string;
+            target: string;
+            reason: string;
+            /** Format: uri */
+            page: string;
+          }
+      )[];
+      findings: {
+        /** @enum {string} */
+        code:
+          | 'api.bad-fields'
+          | 'api.bad-request'
+          | 'api.internal'
+          | 'api.not-found'
+          | 'apply.backup-failed'
+          | 'apply.no-hard-links'
+          | 'apply.recovered'
+          | 'apply.unsettled'
+          | 'apply.write-mismatch'
+          | 'cli.bad-value'
+          | 'cli.flag-conflict'
+          | 'cli.internal'
+          | 'cli.missing-argument'
+          | 'cli.surplus-argument'
+          | 'cli.unknown-flag'
+          | 'command.failed'
+          | 'command.missing'
+          | 'command.partial'
+          | 'command.unreadable'
+          | 'node.version-unsupported'
+          | 'plan.file-changed'
+          | 'plan.folder-denied'
+          | 'plan.name-not-portable'
+          | 'plan.name-too-long'
+          | 'plan.not-text'
+          | 'plan.path-nested'
+          | 'plan.path-outside-roots'
+          | 'plan.path-through-file'
+          | 'plan.spelling-clash'
+          | 'plan.stale'
+          | 'plan.symlink'
+          | 'plan.text-mismatch'
+          | 'project.git-unreadable'
+          | 'project.not-found'
+          | 'project.path-unresolvable'
+          | 'recovery.skipped'
+          | 'report.missing'
+          | 'run.already-undone'
+          | 'run.not-found'
+          | 'server.listen-failed'
+          | 'server.port-in-use'
+          | 'session.cookie'
+          | 'session.csrf'
+          | 'session.host'
+          | 'session.origin'
+          | 'session.token'
+          | 'store.locked'
+          | 'store.unreadable'
+          | 'store.version-unsupported'
+          | 'undo.backup-changed'
+          | 'undo.backup-missing'
+          | 'undo.file-changed'
+          | 'undo.replaced'
+          | 'undo.result-kept'
+          | 'undo.unsettled';
+        /** @enum {string} */
+        severity: 'error' | 'warning' | 'info';
+        params: {
+          [key: string]: string | number | boolean | null | string[];
+        };
       }[];
     };
-    WatcherShortcuts: {
-      status: string;
-      logs: string;
-      list: string;
+    NeedsOwner: {
       pullRequests: {
         repo: string;
         number: number;
@@ -2201,6 +2411,11 @@ export interface components {
         /** Format: uri */
         url: string;
       }[];
+    };
+    WatcherShortcuts: {
+      status: string;
+      logs: string;
+      list: string;
     };
     WatchedRepos: {
       repos: string[];

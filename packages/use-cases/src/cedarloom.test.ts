@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { configCompare, ownerSteps, watchedRepos, watcherCommand, watcherShortcuts } from './cedarloom.ts';
+import { configCompare, needsOwner, ownerSteps, watchedRepos, watcherCommand, watcherShortcuts } from './cedarloom.ts';
 import type { Exec, Executed } from './command-runner.ts';
 
 const recorded = (name: string): string => readFileSync(new URL(`fixtures/${name}`, import.meta.url), 'utf8');
@@ -20,7 +20,7 @@ const fake = (answers: Record<string, Executed | null>) => {
 };
 
 const NEEDS_OWNER =
-  'gh search prs --label needs-owner --state open --author @me --json repository,number,title,url --limit 100';
+  'gh search prs --label needs-owner --state open --owner acme --owner beta --json repository,number,title,url --limit 100';
 
 describe('the cedarloom reads', () => {
   it('gives the rows of cedarloom config compare', async () => {
@@ -33,12 +33,17 @@ describe('the cedarloom reads', () => {
     ]);
   });
 
-  it('gives the steps of a todo that exits 1 after a warning', async () => {
+  it('gives the steps of a todo that exits 1 after a warning, with a warning', async () => {
     const { exec } = fake({ 'cedarloom todo --json': printed(recorded('todo.json'), 1) });
     const steps = await ownerSteps(exec);
-    expect(steps.ok && steps.value.steps.map(({ target, command, page }) => [target, command?.[0], page])).toEqual([
-      ['acme/site#12', 'gh', undefined],
-      ['acme/docs#7', undefined, 'https://github.com/acme/docs/pull/7'],
+    expect(
+      steps.ok && steps.value.steps.map((step) => [step.target, 'page' in step ? step.page : step.command[0]]),
+    ).toEqual([
+      ['acme/site#12', 'gh'],
+      ['acme/docs#7', 'https://github.com/acme/docs/pull/7'],
+    ]);
+    expect(steps.ok && steps.value.findings).toEqual([
+      { code: 'command.partial', severity: 'warning', params: { command: 'cedarloom todo --json', exitCode: 1 } },
     ]);
   });
 
@@ -47,12 +52,11 @@ describe('the cedarloom reads', () => {
     expect(await watchedRepos(exec)).toEqual({ ok: true, value: { repos: ['acme/site', 'acme/docs'] } });
   });
 
-  it('gives the watcher texts and the needs-owner pull requests', async () => {
+  it('gives the watcher texts', async () => {
     const { exec } = fake({
       'cedarloom status': printed('watcher: running, process 4\n'),
       'cedarloom logs -n 20': printed('no watcher log yet: /state/watcher.log\n'),
       'cedarloom list': printed('no workers\n'),
-      [NEEDS_OWNER]: printed(recorded('gh-needs-owner.json')),
     });
     expect(await watcherShortcuts(exec)).toEqual({
       ok: true,
@@ -60,6 +64,15 @@ describe('the cedarloom reads', () => {
         status: 'watcher: running, process 4\n',
         logs: 'no watcher log yet: /state/watcher.log\n',
         list: 'no workers\n',
+      },
+    });
+  });
+
+  it("gives the needs-owner pull requests of the owners' repositories", async () => {
+    const { exec } = fake({ [NEEDS_OWNER]: printed(recorded('gh-needs-owner.json')) });
+    expect(await needsOwner(exec, ['acme', 'beta'])).toEqual({
+      ok: true,
+      value: {
         pullRequests: [
           {
             repo: 'acme/docs',
@@ -98,16 +111,19 @@ describe('the refusals', () => {
     });
   });
 
-  it('refuses the shortcuts when gh is not installed', async () => {
-    const { exec } = fake({
-      'cedarloom status': printed(''),
-      'cedarloom logs -n 20': printed(''),
-      'cedarloom list': printed(''),
-      [NEEDS_OWNER]: null,
-    });
-    expect(await watcherShortcuts(exec)).toEqual({
+  it('refuses the needs-owner pull requests when gh is not installed', async () => {
+    const { exec } = fake({ [NEEDS_OWNER]: null });
+    expect(await needsOwner(exec, ['acme', 'beta'])).toEqual({
       ok: false,
       refusal: { code: 'command.missing', params: { command: 'gh' } },
+    });
+  });
+
+  it('refuses a config compare that exits 1, also with a document', async () => {
+    const { exec } = fake({ 'cedarloom config compare': printed(recorded('config-compare.json'), 1) });
+    expect(await configCompare(exec)).toEqual({
+      ok: false,
+      refusal: { code: 'command.failed', params: { command: 'cedarloom config compare', exitCode: 1 } },
     });
   });
 });
