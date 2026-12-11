@@ -30,6 +30,7 @@ export const Clock = ({ now, children }: { now: () => number; children: ReactNod
 
 /** A time as how long ago it was, with the time itself on hover and for screen readers; one that does not parse shows as itself. */
 export const When = ({ time }: { time: string }): ReactNode => {
+  // The clock reads up to a minute late, so a time after its last reading shows as now.
   const now = use(Now);
   if (now === null) throw new Error('A time shows only inside a Clock.');
   const at = Date.parse(time);
@@ -37,7 +38,7 @@ export const When = ({ time }: { time: string }): ReactNode => {
   const absolute = timeText(time);
   return (
     <time dateTime={time} title={absolute}>
-      {relativeText(at, now)}
+      {relativeText(Math.min(at, now), now)}
       <VisuallyHidden>{` (${absolute})`}</VisuallyHidden>
     </time>
   );
