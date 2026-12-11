@@ -32,7 +32,8 @@ const percent = (fraction: number): string => `${String(fraction * 100)}%`;
 const Track = ({ bars, label }: { bars: readonly Bar[]; label?: (bar: Bar) => string }): ReactNode => (
   <Box
     pos="relative"
-    h={label === undefined ? 12 : 20}
+    // Each labeled bar gets its own row, so the labels of close gaps never overlap.
+    h={label === undefined ? 12 : 20 * bars.length}
     miw={240}
     // A label may run past its bar, so a short gap still shows its length.
     style={{ overflow: label === undefined ? 'hidden' : 'visible' }}
@@ -44,8 +45,8 @@ const Track = ({ bars, label }: { bars: readonly Bar[]; label?: (bar: Bar) => st
         // Two reviews after one CI round share their start.
         key={index}
         pos="absolute"
-        top={0}
-        h="100%"
+        top={label === undefined ? 0 : 20 * index}
+        h={label === undefined ? '100%' : 20}
         bg={label === undefined ? 'var(--cl-chart-1)' : 'transparent'}
         style={{
           left: percent(bar.from),
