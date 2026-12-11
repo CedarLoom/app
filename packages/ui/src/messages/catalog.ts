@@ -145,7 +145,7 @@ export interface MessagePlaceholders {
   'ui.tasks.phase': 'phase';
   'ui.tasks.section': 'section';
   'ui.tasks.sort': 'sort';
-  'ui.tasks.summary': 'outcome' | 'rounds' | 'score' | 'toMerge' | 'tokens';
+  'ui.tasks.summary': 'rounds' | 'score' | 'toMerge' | 'tokens';
   'ui.tasks.trend': 'trend';
   'ui.theme': never;
   'ui.title': never;

@@ -33,6 +33,7 @@ import { Setup } from './setup.tsx';
 import { Shortcuts } from './shortcuts.tsx';
 import { Tasks } from './tasks.tsx';
 import { ThemeSwitch } from './theme-switch.tsx';
+import { Clock } from './when.tsx';
 
 // Each view's path, in its group of the navigation; a run's path falls under its view.
 const VIEWS = [
@@ -89,8 +90,7 @@ const Opened = ({ csrf }: { csrf: string }): ReactNode => {
   );
 };
 
-// The brand, the navigation and the theme switch beside the view's heading and the view the URL names once the session
-// opens, or why it did not; after a view change, the focus moves to the main content.
+// After a view change, the focus moves to the main content, where the next Tab starts.
 const Shell = (): ReactNode => {
   const session: Session = root.useRouteContext({ select: (context) => context.session });
   const top = useLocation({ select: ({ pathname }) => `/${pathname.split('/')[1] ?? ''}` });
@@ -125,7 +125,9 @@ const Shell = (): ReactNode => {
             {text('ui.view', { view: active.view })}
           </Title>
         )}
-        <Load request={session}>{({ csrf }) => <Opened csrf={csrf} />}</Load>
+        <Clock now={Date.now}>
+          <Load request={session}>{({ csrf }) => <Opened csrf={csrf} />}</Load>
+        </Clock>
       </main>
     </div>
   );

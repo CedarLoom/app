@@ -265,7 +265,7 @@ msgstr "{kind, select, issue {Issue {item}} other {Pull request {item}}}"
 
 #. js-lingui-explicit-id
 msgid "ui.tasks.summary"
-msgstr "{outcome}. Score: {score}. Time to merge: {toMerge}. Rounds: {rounds}. Tokens: {tokens}."
+msgstr "Score: {score}. Time to merge: {toMerge}. Rounds: {rounds}. Tokens: {tokens}."
 
 #. js-lingui-explicit-id
 msgid "ui.tasks.back"

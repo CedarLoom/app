@@ -75,8 +75,7 @@ const Point = ({
   </g>
 );
 
-// A line of one trend over the weeks with a point per week that has a value; the table beside it holds every value, so
-// the chart is named only.
+// The table beside the chart holds every value, so the chart is named only.
 const Chart = ({ trend, weeks }: { trend: Trend; weeks: Week[] }): ReactNode => {
   const { format, top, color } = TRENDS[trend];
   const max = top(weeks);

@@ -304,8 +304,7 @@
       ]
     ],
     "ui.tasks.summary": [
-      ["outcome"],
-      ". Score: ",
+      "Score: ",
       ["score"],
       ". Time to merge: ",
       ["toMerge"],

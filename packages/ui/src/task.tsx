@@ -1,5 +1,6 @@
 import { Anchor, Box, Button, Group, Stack, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
+import { StatusBadge } from './badge.tsx';
 import { Listing } from './listing.tsx';
 import { focused } from './load.tsx';
 import { text } from './message.ts';
@@ -107,9 +108,11 @@ export const TaskDetail = ({ task, now, back }: { task: Task; now: number; back:
           </Anchor>
         )}
       </Group>
+      <StatusBadge kind="outcome" status={task.outcome ?? 'running'}>
+        {outcomeText(task.outcome)}
+      </StatusBadge>
       <Text>
         {text('ui.tasks.summary', {
-          outcome: outcomeText(task.outcome),
           score: numberText(task.score),
           toMerge: durationText(hours === null ? null : hours * 3_600_000),
           rounds: String(roundsOf(task)),

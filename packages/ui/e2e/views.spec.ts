@@ -365,8 +365,9 @@ const dashboards: Answers = {
 // The page in a color scheme passes axe and matches its screenshot (compared in CI only).
 const inScheme = async (page: Page, name: string, colorScheme: 'light' | 'dark'): Promise<void> => {
   await page.emulateMedia({ colorScheme });
-  // The brand tokens follow the media query at once, Mantine's own colors once its listener sets the scheme.
+  // Mantine's colors follow its attribute once its listener sets the scheme, the brand tokens data-theme after it.
   await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', colorScheme);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
   await accessible(page);
   // Soft: one run renders every missing or changed screenshot, light and dark.
   await expect.soft(page).toHaveScreenshot(`${name}-${colorScheme}.png`, { fullPage: true });
@@ -522,6 +523,10 @@ test('the new views read in the dark scheme at phone width', async ({ page }) =>
   await opened(page, '/shortcuts', 'Shortcuts');
   await expect(page.getByRole('button', { name: 'Pause acme/site' })).toBeVisible();
   await accessible(page);
+  // A link in a table is a control too: at least 44 px tall on a phone.
+  await opened(page, '/steps', 'Owner steps');
+  const box = await page.getByRole('link', { name: 'https://github.com/acme/docs/pull/7' }).boundingBox();
+  expect(box?.height).toBeGreaterThanOrEqual(44);
 });
 
 test('the views group into Work and Setup, the main content takes the focus, and t switches the theme', async ({

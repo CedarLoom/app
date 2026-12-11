@@ -1,5 +1,5 @@
 import { VisuallyHidden } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { createContext, type ReactNode, use, useEffect, useState } from 'react';
 import { language } from './message.ts';
 import { timeText } from './task-format.ts';
 
@@ -16,14 +16,28 @@ const relativeText = (at: number, now: number): string => {
   return relative.format(Math.round(hours / 24), 'day');
 };
 
+const Now = createContext<number | null>(null);
+
+/** The time `now` reads, again every minute, for each `When` inside it. */
+export const Clock = ({ now, children }: { now: () => number; children: ReactNode }): ReactNode => {
+  const [time, setTime] = useState(now);
+  useEffect(() => {
+    const timer = setInterval(() => setTime(now()), 60_000);
+    return () => clearInterval(timer);
+  }, [now]);
+  return <Now value={time}>{children}</Now>;
+};
+
 /** A time as how long ago it was, with the time itself on hover and for screen readers; one that does not parse shows as itself. */
 export const When = ({ time }: { time: string }): ReactNode => {
+  const now = use(Now);
+  if (now === null) throw new Error('A time shows only inside a Clock.');
   const at = Date.parse(time);
   if (Number.isNaN(at)) return time;
   const absolute = timeText(time);
   return (
     <time dateTime={time} title={absolute}>
-      {relativeText(at, Date.now())}
+      {relativeText(at, now)}
       <VisuallyHidden>{` (${absolute})`}</VisuallyHidden>
     </time>
   );

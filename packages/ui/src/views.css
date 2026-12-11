@@ -136,7 +136,8 @@ main:focus {
     flex-direction: row;
     overflow-x: auto;
     gap: var(--cl-space-md);
-    padding-bottom: var(--cl-space-xs);
+    /* Room for the focus ring, which the scrolling navigation would clip. */
+    padding: var(--cl-space-2xs) var(--cl-space-2xs) var(--cl-space-xs);
   }
 
   .nav-group {
@@ -153,6 +154,14 @@ main:focus {
   }
 
   /* On a phone, every control is at least 44 px tall. */
+  .skip,
+  .shell td .mantine-Anchor-root {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .skip,
+  .shell td .mantine-Anchor-root,
   .nav a,
   .shell .mantine-Button-root,
   .shell .mantine-NativeSelect-input {
