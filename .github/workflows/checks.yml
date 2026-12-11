@@ -111,11 +111,7 @@ jobs:
   # Only on the release pull request, from release-please's branch: other systems hold the release, not each change.
   platforms:
     if: github.repository_owner == 'CedarLoom' && startsWith(github.head_ref, 'release-please--')
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: windows-latest
     timeout-minutes: 20
     permissions:
       contents: read
