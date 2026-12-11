@@ -2,6 +2,7 @@
   "files": {
     "default": "/plugin/skills/workflow/models.json",
     "machine": "/home/owner/.config/cedarloom/cedarloom.json",
+    "local": "/home/owner/.config/cedarloom/cedarloom.json",
     "committed": "/work/acme/app/cedarloom.json"
   },
   "ignored": [],
@@ -16,7 +17,7 @@
       "layer": "machine"
     },
     "light": {
-      "grade": "light",
+      "grade": "fast",
       "candidates": [{ "host": "claude", "model": "sonnet", "effort": "medium" }],
       "layer": "default"
     },

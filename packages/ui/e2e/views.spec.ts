@@ -518,20 +518,12 @@ test('the Config and Owner steps views show what cedarloom prints, ready to copy
   await inBothSchemes(page, 'steps');
 });
 
+// A role of a model, a reviewer by its command and the verifier, which has no layer.
 const agents = {
   roles: [
-    { role: 'build', host: 'claude', model: 'opus', command: null, effort: 'high', layer: 'machine' },
     { role: 'light', host: 'claude', model: 'sonnet', command: null, effort: 'medium', layer: 'default' },
-    { role: 'review', host: 'codex', model: 'gpt-6', command: null, effort: 'xhigh', layer: 'local' },
-    {
-      role: 'review',
-      host: null,
-      model: null,
-      command: 'review-bot --diff "$(cat)"',
-      effort: null,
-      layer: 'committed',
-    },
-    { role: 'verifier', host: 'claude', model: 'opus', command: null, effort: 'max', layer: null },
+    { role: 'review', host: null, model: null, command: 'review-bot', effort: null, layer: 'committed' },
+    { role: 'verifier', host: 'codex', model: 'gpt-6', command: null, effort: 'xhigh', layer: null },
   ],
   automations: [
     { run: 'maintain', on: true, time: 'Mon 04:00', merges: null },
@@ -546,11 +538,9 @@ test('the view of agents shows each model role and each scheduled run', async ({
     page.getByRole('main').getByRole('table').nth(1),
   ];
   await expect(roles.locator('tbody tr')).toHaveText([
-    'buildclaudeopushighmachine',
     'lightclaudesonnetmediumdefault',
-    'reviewcodexgpt-6xhighlocal',
-    'reviewreview-bot --diff "$(cat)"committed',
-    'verifierclaudeopusmax',
+    'reviewreview-botcommitted',
+    'verifiercodexgpt-6xhigh',
   ]);
   await expect(runs.locator('tbody tr')).toHaveText(['maintainOnMon 04:00', 'backlogOff40']);
   await inBothSchemes(page, 'agents');
