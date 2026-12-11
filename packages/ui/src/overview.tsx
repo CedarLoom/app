@@ -1,5 +1,5 @@
 import { Anchor, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import type { Api } from './api.ts';
 import { StatusBadge } from './badge.tsx';
 import { WithFindings } from './findings.tsx';
@@ -21,29 +21,35 @@ const REFRESH_MS = 60_000;
 const TILES = ['progress', 'pulls', 'merged', 'held'] as const;
 type Tile = (typeof TILES)[number];
 
-const Tiles = ({ counts }: { counts: Record<Tile, number> }): ReactNode => (
-  <SimpleGrid cols={{ base: 2, sm: 4 }}>
-    {TILES.map((tile) => (
-      <Paper
-        key={tile}
-        component="a"
-        href={`#overview-${tile}`}
-        withBorder
-        radius="lg"
-        p="md"
-        c="inherit"
-        style={{ textDecoration: 'none' }}
-      >
-        <Text size="sm" c="dimmed" fw={500}>
-          {text('ui.overview.section', { section: tile })}
-        </Text>
-        <Text fz={32} fw={500} lh={1.2}>
-          {String(counts[tile])}
-        </Text>
-      </Paper>
-    ))}
-  </SimpleGrid>
-);
+const Tiles = ({ counts }: { counts: Record<Tile, number> }): ReactNode => {
+  // The sections show only after the data loads, so a link to one scrolls there once, when they first show.
+  useEffect(() => {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }, []);
+  return (
+    <SimpleGrid cols={{ base: 2, sm: 4 }}>
+      {TILES.map((tile) => (
+        <Paper
+          key={tile}
+          component="a"
+          href={`#overview-${tile}`}
+          withBorder
+          radius="lg"
+          p="md"
+          c="inherit"
+          style={{ textDecoration: 'none' }}
+        >
+          <Text size="sm" c="dimmed" fw={500}>
+            {text('ui.overview.section', { section: tile })}
+          </Text>
+          <Text fz={32} fw={500} lh={1.2}>
+            {String(counts[tile])}
+          </Text>
+        </Paper>
+      ))}
+    </SimpleGrid>
+  );
+};
 
 const Item = ({ item, children }: { item: string; children: ReactNode }): ReactNode => (
   <Stack gap={2}>
