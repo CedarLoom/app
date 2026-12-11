@@ -18,31 +18,27 @@ const IDLE_MS = 3_600_000;
 
 /**
  * Each lane's bars on a task's time from its start to its end, or to `now` while it runs, and each gap of more than an hour
- * in which no lane ran. A span without an end lasts to the task's end; one past its start or end shows up to it.
+ * in which it was in no phase. A span without an end lasts to the task's end; one past its start or end shows up to it.
  */
 export const timelineOf = (task: Task, now: number): Timeline => {
   const start = Date.parse(task.start);
   const end = task.end === null ? now : Date.parse(task.end);
   const whole = Math.max(end - start, 1);
   const at = (time: number): number => Math.min(end, Math.max(start, time));
-  const bar = (from: number, to: number): Bar => ({
+  const times = (spans: readonly Span[]): [number, number][] =>
+    spans.map((span) => [at(Date.parse(span.start)), at(span.end === null ? end : Date.parse(span.end))]);
+  const bar = ([from, to]: [number, number]): Bar => ({
     from: (from - start) / whole,
     to: (to - start) / whole,
     ms: to - from,
   });
-  const lanes = LANES.map((lane) => ({
-    lane,
-    spans: spansOf(task, lane).map((span): [number, number] => [
-      at(Date.parse(span.start)),
-      at(span.end === null ? end : Date.parse(span.end)),
-    ]),
-  }));
   const idle: Bar[] = [];
   let busy = start;
-  for (const [from, to] of lanes.flatMap(({ spans }) => spans).toSorted(([a], [b]) => a - b)) {
-    if (from - busy > IDLE_MS) idle.push(bar(busy, from));
+  const all = ([] as (Span | null)[]).concat(...Object.values(task.phases)).filter((span) => span !== null);
+  for (const [from, to] of times(all).toSorted(([a], [b]) => a - b)) {
+    if (from - busy > IDLE_MS) idle.push(bar([busy, from]));
     busy = Math.max(busy, to);
   }
-  if (end - busy > IDLE_MS) idle.push(bar(busy, end));
-  return { lanes: lanes.map(({ lane, spans }) => ({ lane, bars: spans.map(([from, to]) => bar(from, to)) })), idle };
+  if (end - busy > IDLE_MS) idle.push(bar([busy, end]));
+  return { lanes: LANES.map((lane) => ({ lane, bars: times(spansOf(task, lane)).map(bar) })), idle };
 };

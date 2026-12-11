@@ -473,14 +473,14 @@ test('a task opens on its timeline, with tabs of its scores, artifacts and metad
   const panel = await tasksView(page);
   await panel.getByRole('button', { name: 'acme/site#7' }).click();
   await expect(panel.getByRole('tabpanel').getByRole('row')).toHaveText([
-    'PhaseTimeline',
-    'Build',
-    'Review',
-    'Follow-up and conflict fixes',
-    'CI',
-    'Waiting for you',
-    'Merge',
-    'WaitingIdle for 20 h',
+    'PhaseTimeTimeline',
+    'Build1.5 h',
+    'Review1.1 h',
+    'Follow-up and conflict fixes1.5 h',
+    'CI45 min',
+    'Waiting for you5 h',
+    'Merge6.8 h',
+    'Waiting20 hIdle for 20 h',
   ]);
   await inBothSchemes(page, 'task');
   await panel.getByRole('tab', { name: 'Artifacts' }).click();

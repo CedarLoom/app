@@ -52,7 +52,8 @@ export const STATUS_NAMES = ['running', 'owner', 'merged', 'failed', 'stopped'] 
 export type Status = (typeof STATUS_NAMES)[number];
 
 /** A task's outcome; while it has none, owner when its last needs-owner wait is open, else running. */
-const statusOf = (task: Task): string => task.outcome ?? (task.phases.owner.at(-1)?.end === null ? 'owner' : 'running');
+export const statusOf = (task: Task): string =>
+  task.outcome ?? (task.phases.owner.at(-1)?.end === null ? 'owner' : 'running');
 
 /** The tasks of a repository, a model and a status ('' for all) that ended within the period before `now`, or still run. */
 export const filtered = (

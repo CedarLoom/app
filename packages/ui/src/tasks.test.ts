@@ -17,7 +17,7 @@ const task: Task = {
     queued: null,
     claimed: null,
     build: span(0, 2),
-    push: null,
+    push: span(3, 3.5),
     ci: [
       { ...span(2, 2.5), result: 'red' },
       { ...span(7, 7.5), result: 'green' },
@@ -34,7 +34,7 @@ const task: Task = {
 };
 
 describe('task timeline', () => {
-  it('draws a bar per phase in its role lane, and the gap of three hours without one as idle', () => {
+  it('draws a bar per phase in its role lane, and the gap of two and a half hours in no phase as idle', () => {
     expect(timelineOf(task, 0)).toEqual({
       lanes: [
         { lane: 'build', bars: [{ from: 0, to: 0.2, ms: 7_200_000 }] },
@@ -50,7 +50,7 @@ describe('task timeline', () => {
         { lane: 'owner', bars: [{ from: 0.75, to: 0.9, ms: 5_400_000 }] },
         { lane: 'merge', bars: [{ from: 0.75, to: 1, ms: 9_000_000 }] },
       ],
-      idle: [{ from: 0.3, to: 0.6, ms: 10_800_000 }],
+      idle: [{ from: 0.35, to: 0.6, ms: 9_000_000 }],
     });
   });
 });

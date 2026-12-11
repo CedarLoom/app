@@ -5,7 +5,7 @@ import { Listing } from './listing.tsx';
 import { focused, Load } from './load.tsx';
 import { text } from './message.ts';
 import { itemOf } from './starts.tsx';
-import { outcomeText, TaskDetail } from './task.tsx';
+import { statusText, TaskDetail } from './task.tsx';
 import { durationText, numberText, tokensText } from './task-format.ts';
 import { StatusBadge } from './badge.tsx';
 import { When } from './when.tsx';
@@ -20,6 +20,7 @@ import {
   roundsOf,
   STATUS_NAMES,
   type Status,
+  statusOf,
   sorted,
   type Task,
   tokensOf,
@@ -88,7 +89,7 @@ const Filters = ({
       filter="status"
       value={shown.status}
       values={['', ...STATUS_NAMES]}
-      label={(status) => (status ? outcomeText(status) : text('ui.tasks.all', { filter: 'status' }))}
+      label={(status) => (status ? statusText(status) : text('ui.tasks.all', { filter: 'status' }))}
       choose={(status) => show({ status })}
     />
     <Choice
@@ -117,8 +118,8 @@ const taskRow = (task: Task, open: (key: string) => void, left: string | null): 
     <Anchor component="button" type="button" onClick={() => open(key)} ref={key === left ? focused : undefined}>
       {itemOf({ repo: task.repo, number: task.issue ?? task.pr })}
     </Anchor>,
-    <StatusBadge kind="outcome" status={task.outcome ?? 'running'}>
-      {outcomeText(task.outcome)}
+    <StatusBadge kind="outcome" status={statusOf(task)}>
+      {statusText(statusOf(task))}
     </StatusBadge>,
     numberText(task.score),
     durationText(hours === null ? null : hours * 3_600_000),

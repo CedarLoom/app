@@ -7,12 +7,21 @@ import { text } from './message.ts';
 import { Section } from './section.tsx';
 import { itemOf } from './starts.tsx';
 import { durationText, numberText, percentText, tokensText } from './task-format.ts';
-import { durationOf, hoursToMerge, jobTokens, phaseTokens, roundsOf, type Task, tokensOf } from './task-measures.ts';
+import {
+  durationOf,
+  hoursToMerge,
+  jobTokens,
+  phaseTokens,
+  roundsOf,
+  statusOf,
+  type Task,
+  tokensOf,
+} from './task-measures.ts';
 import { type Bar, spansOf, timelineOf } from './task-timeline.ts';
 
-/** A task's outcome, or Running while it has none. */
-export const outcomeText = (outcome: string | null): string =>
-  text('ui.tasks.outcome', { key: (outcome ?? 'running').replaceAll(' ', '_'), outcome: outcome ?? '' });
+/** A task's status: its outcome, or Running or Waiting for you while it has none. */
+export const statusText = (status: string): string =>
+  text('ui.tasks.outcome', { key: status.replaceAll(' ', '_'), outcome: status });
 
 // The phases in cedarloom's order of their share, then the time in none of them.
 const PHASES = ['queued', 'claimed', 'build', 'push', 'ci', 'review', 'fix', 'owner', 'merge', 'wait'] as const;
@@ -25,7 +34,8 @@ const Track = ({ bars, label }: { bars: readonly Bar[]; label?: (bar: Bar) => st
     pos="relative"
     h={label === undefined ? 12 : 20}
     miw={240}
-    style={{ overflow: 'hidden' }}
+    // A label may run past its bar, so a short gap still shows its length.
+    style={{ overflow: label === undefined ? 'hidden' : 'visible' }}
     bg={label === undefined ? 'var(--mantine-color-default-border)' : 'transparent'}
     aria-hidden={label === undefined}
   >
@@ -44,7 +54,7 @@ const Track = ({ bars, label }: { bars: readonly Bar[]; label?: (bar: Bar) => st
         }}
       >
         {label !== undefined && (
-          <Text size="xs" px={4} truncate>
+          <Text size="xs" px={4} style={{ whiteSpace: 'nowrap' }}>
             {label(bar)}
           </Text>
         )}
@@ -55,21 +65,31 @@ const Track = ({ bars, label }: { bars: readonly Bar[]; label?: (bar: Bar) => st
 
 const idleText = (bar: Bar): string => text('ui.tasks.idle', { time: durationText(bar.ms) });
 
-// A lane per role with its phases' bars, then the gaps in which the task sat idle.
+const timeOf = (bars: readonly Bar[]): string => durationText(bars.reduce((sum, { ms }) => sum + ms, 0));
+
+// A lane per role with its time and its phases' bars, then the gaps in which the task sat idle.
 const Lanes = ({ task, now }: { task: Task; now: number }): ReactNode => {
   const { lanes, idle } = timelineOf(task, now);
   return (
     <Listing
-      columns={['phase', 'timeline']}
+      columns={['phase', 'time', 'timeline']}
       rows={[
         ...lanes.map(({ lane, bars }): [string, ...ReactNode[]] => [
           lane,
           text('ui.tasks.phase', { phase: lane }),
+          timeOf(bars),
           <Track bars={bars} />,
         ]),
         ...(idle.length === 0
           ? []
-          : [['wait', text('ui.tasks.phase', { phase: 'wait' }), <Track bars={idle} label={idleText} />] as const]),
+          : [
+              [
+                'wait',
+                text('ui.tasks.phase', { phase: 'wait' }),
+                timeOf(idle),
+                <Track bars={idle} label={idleText} />,
+              ] as const,
+            ]),
       ]}
     />
   );
@@ -148,8 +168,8 @@ export const TaskDetail = ({ task, now, back }: { task: Task; now: number; back:
         {text('ui.tasks.back')}
       </Button>
       <Title order={2}>{itemOf({ repo: task.repo, number: task.issue ?? task.pr })}</Title>
-      <StatusBadge kind="outcome" status={task.outcome ?? 'running'}>
-        {outcomeText(task.outcome)}
+      <StatusBadge kind="outcome" status={statusOf(task)}>
+        {statusText(statusOf(task))}
       </StatusBadge>
       <Tabs defaultValue="timeline" w="100%">
         <Tabs.List>
