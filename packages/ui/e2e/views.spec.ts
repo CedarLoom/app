@@ -518,6 +518,44 @@ test('the Config and Owner steps views show what cedarloom prints, ready to copy
   await inBothSchemes(page, 'steps');
 });
 
+const agents = {
+  roles: [
+    { role: 'build', host: 'claude', model: 'opus', command: null, effort: 'high', layer: 'machine' },
+    { role: 'light', host: 'claude', model: 'sonnet', command: null, effort: 'medium', layer: 'default' },
+    { role: 'review', host: 'codex', model: 'gpt-6', command: null, effort: 'xhigh', layer: 'local' },
+    {
+      role: 'review',
+      host: null,
+      model: null,
+      command: 'review-bot --diff "$(cat)"',
+      effort: null,
+      layer: 'committed',
+    },
+    { role: 'verifier', host: 'claude', model: 'opus', command: null, effort: 'max', layer: null },
+  ],
+  automations: [
+    { run: 'maintain', on: true, time: 'Mon 04:00', merges: null },
+    { run: 'backlog', on: false, time: null, merges: 40 },
+  ],
+};
+
+test('the view of agents shows each model role and each scheduled run', async ({ page }) => {
+  await runsWith(page, { 'GET /api/agents': () => [200, agents] }, '/agents');
+  const [roles, runs] = [
+    page.getByRole('main').getByRole('table').first(),
+    page.getByRole('main').getByRole('table').nth(1),
+  ];
+  await expect(roles.locator('tbody tr')).toHaveText([
+    'buildclaudeopushighmachine',
+    'lightclaudesonnetmediumdefault',
+    'reviewcodexgpt-6xhighlocal',
+    'reviewreview-bot --diff "$(cat)"committed',
+    'verifierclaudeopusmax',
+  ]);
+  await expect(runs.locator('tbody tr')).toHaveText(['maintainOnMon 04:00', 'backlogOff40']);
+  await inBothSchemes(page, 'agents');
+});
+
 test('the Shortcuts view pauses a repository and notes a missing usage report', async ({ page }) => {
   let sent: unknown;
   const report = { code: 'report.missing', params: { path: '/state/cedarloom/report.html' } };
@@ -575,6 +613,7 @@ test('the views group into Work and Setup, the main content takes the focus, and
     'Doctor',
     'Setup',
     'Config',
+    'Agents',
     'Shortcuts',
   ]);
   await page.keyboard.press('Tab');
