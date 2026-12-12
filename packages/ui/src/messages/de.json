@@ -1,5 +1,10 @@
 {
   "messages": {
+    "ui.agents.intro": [
+      "Welches Modell jede Rolle ausführt und was von selbst startet, wie cedarloom config show es ausgibt. Eine Ebene nennt die Konfiguration, die die Rolle festlegt: default, machine, local oder committed."
+    ],
+    "ui.agents.section": [["section", "select", { "roles": ["Modellrollen"], "other": ["Geplante Läufe"] }]],
+    "ui.agents.state": [["state", "select", { "on": ["An"], "other": ["Aus"] }]],
     "ui.checks": [
       [
         "checks",
@@ -58,9 +63,16 @@
           "phase": ["Phase"],
           "share": ["Zeitanteil"],
           "timeline": ["Zeitachse"],
+          "host": ["Host"],
+          "model": ["Modell"],
+          "account": ["Konto"],
           "week": ["Woche"],
           "green": ["Beim ersten Mal grün"],
           "per_merged": ["Tokens je gemergter Änderung"],
+          "role": ["Rolle"],
+          "effort": ["Aufwand"],
+          "layer": ["Ebene"],
+          "merges": ["Merges"],
           "other": [["column"]]
         }
       ]
@@ -127,6 +139,8 @@
         }
       ]
     ],
+    "ui.nav": ["Ansichten"],
+    "ui.nav.group": [["group", "select", { "work": ["Arbeit"], "other": ["Einrichtung"] }]],
     "ui.operation.kind": [
       ["kind", "select", { "create": ["Anlegen"], "replace": ["Ersetzen"], "delete": ["Löschen"], "other": [["kind"]] }]
     ],
@@ -144,22 +158,22 @@
         }
       ]
     ],
-    "ui.overview.ended": ["Sein letztes Ende: ", ["ended"]],
     "ui.overview.health": [
       [
-        "running",
+        "item",
         "select",
-        { "yes": ["Der Watcher läuft als Prozess ", ["pid"], "."], "other": ["Der Watcher läuft nicht."] }
-      ],
-      " Letzte Abfrage: ",
-      ["polled", "select", { "none": ["nie"], "other": [["polled"]] }],
-      ". Laufzeit: ",
-      ["runtime"],
-      ". Worker-Obergrenze: ",
-      ["maxWorkers"],
-      "."
+        {
+          "watcher": ["Watcher"],
+          "polled": ["Letzte Abfrage"],
+          "runtime": ["Laufzeit"],
+          "workers": ["Worker-Obergrenze"],
+          "ended": ["Letztes Ende"],
+          "other": [["item"]]
+        }
+      ]
     ],
     "ui.overview.merged": ["Gemergt seit ", ["since"]],
+    "ui.overview.never": ["Nie"],
     "ui.overview.section": [
       [
         "section",
@@ -167,12 +181,14 @@
         {
           "progress": ["In Arbeit"],
           "pulls": ["Offene Pull Requests"],
+          "merged": ["Gemergt"],
           "held": ["Zurückgehaltene Starts"],
           "next": ["Nächste Starts"],
           "other": [["section"]]
         }
       ]
     ],
+    "ui.overview.watcher": [["running", "select", { "yes": ["Läuft, Prozess ", ["pid"]], "other": ["Gestoppt"] }]],
     "ui.priority": [
       ["priority", "select", { "high": ["Hoch"], "normal": ["Normal"], "low": ["Niedrig"], "other": [["priority"]] }]
     ],
@@ -224,6 +240,7 @@
     "ui.shortcuts.report": ["Nutzungsbericht"],
     "ui.shortcuts.repos": ["Beobachtete Repositorys"],
     "ui.shortcuts.watcher": ["Watcher"],
+    "ui.skip": ["Zum Hauptinhalt springen"],
     "ui.start.started": ["Gestartet"],
     "ui.steps.empty": ["Keine offenen Schritte."],
     "ui.steps.machine": ["Dieser Rechner"],
@@ -231,7 +248,11 @@
       "Dieser Befehl schreibt alle offenen Schritte als ein Bash-Skript, das jeden Schritt erneut prüft und vor dem Ausführen nachfragt:"
     ],
     "ui.tasks.all": [
-      ["filter", "select", { "repo": ["Alle Repositorys"], "model": ["Alle Modelle"], "other": ["Alle"] }]
+      [
+        "filter",
+        "select",
+        { "repo": ["Alle Repositorys"], "model": ["Alle Modelle"], "status": ["Alle Status"], "other": ["Alle"] }
+      ]
     ],
     "ui.tasks.back": ["Alle Aufgaben"],
     "ui.tasks.duration": [["unit", "select", { "minutes": [["amount"], " Min."], "other": [["amount"], " Std."] }]],
@@ -242,12 +263,14 @@
         {
           "repo": ["Repository"],
           "model": ["Modell"],
+          "status": ["Status"],
           "period": ["Zeitraum"],
           "sort": ["Sortierung"],
           "other": [["filter"]]
         }
       ]
     ],
+    "ui.tasks.idle": [["time"], " untätig"],
     "ui.tasks.link": [["kind", "select", { "issue": ["Issue ", ["item"]], "other": ["Pull Request ", ["item"]] }]],
     "ui.tasks.none": ["keine"],
     "ui.tasks.outcome": [
@@ -256,6 +279,7 @@
         "select",
         {
           "running": ["Läuft"],
+          "owner": ["Wartet auf Sie"],
           "merged": ["Gemergt"],
           "closed": ["Geschlossen"],
           "failed": ["Fehlgeschlagen"],
@@ -297,11 +321,7 @@
       ]
     ],
     "ui.tasks.section": [
-      [
-        "section",
-        "select",
-        { "trends": ["Verlauf je Woche"], "timeline": ["Zeitachse der Phasen"], "other": [["section"]] }
-      ]
+      ["section", "select", { "trends": ["Verlauf je Woche"], "phases": ["Zeit je Phase"], "other": [["section"]] }]
     ],
     "ui.tasks.sort": [
       [
@@ -320,8 +340,7 @@
       ]
     ],
     "ui.tasks.summary": [
-      ["outcome"],
-      ". Punkte: ",
+      "Punkte: ",
       ["score"],
       ". Zeit bis zum Merge: ",
       ["toMerge"],
@@ -330,6 +349,13 @@
       ". Tokens: ",
       ["tokens"],
       "."
+    ],
+    "ui.tasks.tab": [
+      [
+        "tab",
+        "select",
+        { "timeline": ["Zeitachse"], "scores": ["Bewertung"], "artifacts": ["Artefakte"], "other": ["Metadaten"] }
+      ]
     ],
     "ui.tasks.trend": [
       [
@@ -343,6 +369,7 @@
         }
       ]
     ],
+    "ui.theme": ["Dunkles Design"],
     "ui.title": ["CedarLoom"],
     "ui.undo": ["Rückgängig machen"],
     "ui.undo.apply": ["Diesen Lauf rückgängig machen"],
@@ -372,6 +399,7 @@
           "queue": ["Warteschlange"],
           "setup": ["Einrichtung"],
           "tasks": ["Aufgaben"],
+          "agents": ["Agenten"],
           "other": [["view"]]
         }
       ]

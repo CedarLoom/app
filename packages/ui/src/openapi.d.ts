@@ -465,6 +465,59 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/agents': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: {
+      parameters: {
+        query?: never;
+        header?: never;
+        path?: never;
+        cookie?: never;
+      };
+      requestBody?: never;
+      responses: {
+        /** @description Default Response */
+        200: {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['AgentSetup'];
+          };
+        };
+        /** @description Default Response */
+        '4XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['Refusal'];
+          };
+        };
+        /** @description Default Response */
+        '5XX': {
+          headers: {
+            [name: string]: unknown;
+          };
+          content: {
+            'application/json': components['schemas']['ApplyRefusal'];
+          };
+        };
+      };
+    };
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/todo': {
     parameters: {
       query?: never;
@@ -1825,6 +1878,23 @@ export interface components {
         fix?: string;
       }[];
     };
+    AgentSetupInput: {
+      roles: {
+        /** @enum {string} */
+        role: 'build' | 'light' | 'review' | 'verifier';
+        host: string | null;
+        model: string | null;
+        command: string | null;
+        effort: string | null;
+        layer: ('default' | 'machine' | 'local' | 'committed') | null;
+      }[];
+      automations: {
+        run: string;
+        on: boolean;
+        time: string | null;
+        merges: number | null;
+      }[];
+    };
     OwnerStepsInput: {
       steps: (
         | {
@@ -2202,9 +2272,11 @@ export interface components {
         };
         jobs: {
           kind: string;
+          host: string | null;
           tokens:
             | {
                 model: string;
+                account: string | null;
                 input_tokens: number;
                 output_tokens: number;
                 cache_creation_input_tokens: number;
@@ -2886,6 +2958,23 @@ export interface components {
         fix?: string;
       }[];
     };
+    AgentSetup: {
+      roles: {
+        /** @enum {string} */
+        role: 'build' | 'light' | 'review' | 'verifier';
+        host: string | null;
+        model: string | null;
+        command: string | null;
+        effort: string | null;
+        layer: ('default' | 'machine' | 'local' | 'committed') | null;
+      }[];
+      automations: {
+        run: string;
+        on: boolean;
+        time: string | null;
+        merges: number | null;
+      }[];
+    };
     OwnerSteps: {
       steps: (
         | {
@@ -3263,9 +3352,11 @@ export interface components {
         };
         jobs: {
           kind: string;
+          host: string | null;
           tokens:
             | {
                 model: string;
+                account: string | null;
                 input_tokens: number;
                 output_tokens: number;
                 cache_creation_input_tokens: number;

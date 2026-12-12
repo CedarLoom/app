@@ -5,6 +5,9 @@
  * @public a catalog lists every id, whether its package reads the list or not.
  */
 export const MESSAGE_IDS = [
+  'ui.agents.intro',
+  'ui.agents.section',
+  'ui.agents.state',
   'ui.checks',
   'ui.column',
   'ui.config.intro',
@@ -20,12 +23,15 @@ export const MESSAGE_IDS = [
   'ui.job.status',
   'ui.loading',
   'ui.merge-state',
+  'ui.nav',
+  'ui.nav.group',
   'ui.operation.kind',
   'ui.operation.status',
-  'ui.overview.ended',
   'ui.overview.health',
   'ui.overview.merged',
+  'ui.overview.never',
   'ui.overview.section',
+  'ui.overview.watcher',
   'ui.priority',
   'ui.queue.later',
   'ui.queue.move',
@@ -48,6 +54,7 @@ export const MESSAGE_IDS = [
   'ui.shortcuts.report',
   'ui.shortcuts.repos',
   'ui.shortcuts.watcher',
+  'ui.skip',
   'ui.start.started',
   'ui.steps.empty',
   'ui.steps.machine',
@@ -56,6 +63,7 @@ export const MESSAGE_IDS = [
   'ui.tasks.back',
   'ui.tasks.duration',
   'ui.tasks.filter',
+  'ui.tasks.idle',
   'ui.tasks.link',
   'ui.tasks.none',
   'ui.tasks.outcome',
@@ -64,7 +72,9 @@ export const MESSAGE_IDS = [
   'ui.tasks.section',
   'ui.tasks.sort',
   'ui.tasks.summary',
+  'ui.tasks.tab',
   'ui.tasks.trend',
+  'ui.theme',
   'ui.title',
   'ui.undo',
   'ui.undo.apply',
@@ -78,6 +88,9 @@ export const MESSAGE_IDS = [
 
 /** The ICU arguments of each message, by id: the parameter names of its code. */
 export interface MessagePlaceholders {
+  'ui.agents.intro': never;
+  'ui.agents.section': 'section';
+  'ui.agents.state': 'state';
   'ui.checks': 'checks';
   'ui.column': 'column';
   'ui.config.intro': never;
@@ -93,12 +106,15 @@ export interface MessagePlaceholders {
   'ui.job.status': 'key' | 'status';
   'ui.loading': never;
   'ui.merge-state': 'state';
+  'ui.nav': never;
+  'ui.nav.group': 'group';
   'ui.operation.kind': 'kind';
   'ui.operation.status': 'status';
-  'ui.overview.ended': 'ended';
-  'ui.overview.health': 'maxWorkers' | 'pid' | 'polled' | 'running' | 'runtime';
+  'ui.overview.health': 'item';
   'ui.overview.merged': 'since';
+  'ui.overview.never': never;
   'ui.overview.section': 'section';
+  'ui.overview.watcher': 'pid' | 'running';
   'ui.priority': 'priority';
   'ui.queue.later': never;
   'ui.queue.move': 'to';
@@ -121,6 +137,7 @@ export interface MessagePlaceholders {
   'ui.shortcuts.report': never;
   'ui.shortcuts.repos': never;
   'ui.shortcuts.watcher': never;
+  'ui.skip': never;
   'ui.start.started': never;
   'ui.steps.empty': never;
   'ui.steps.machine': never;
@@ -129,6 +146,7 @@ export interface MessagePlaceholders {
   'ui.tasks.back': never;
   'ui.tasks.duration': 'amount' | 'unit';
   'ui.tasks.filter': 'filter';
+  'ui.tasks.idle': 'time';
   'ui.tasks.link': 'item' | 'kind';
   'ui.tasks.none': never;
   'ui.tasks.outcome': 'key' | 'outcome';
@@ -136,8 +154,10 @@ export interface MessagePlaceholders {
   'ui.tasks.phase': 'phase';
   'ui.tasks.section': 'section';
   'ui.tasks.sort': 'sort';
-  'ui.tasks.summary': 'outcome' | 'rounds' | 'score' | 'toMerge' | 'tokens';
+  'ui.tasks.summary': 'rounds' | 'score' | 'toMerge' | 'tokens';
+  'ui.tasks.tab': 'tab';
   'ui.tasks.trend': 'trend';
+  'ui.theme': never;
   'ui.title': never;
   'ui.undo': never;
   'ui.undo.apply': never;
