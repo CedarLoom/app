@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.1](https://github.com/CedarLoom/app/compare/v0.5.0...v0.5.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** let Dependabot move the Mantine pair together ([#238](https://github.com/CedarLoom/app/issues/238)) ([c26b6eb](https://github.com/CedarLoom/app/commit/c26b6eb65c8f1a50460ba6ef3555e0d0d9c0a941))
+
 ## [0.5.0](https://github.com/CedarLoom/app/compare/v0.4.0...v0.5.0) (2026-12-11)
 
 
